@@ -25,6 +25,10 @@ export class UI {
     this._bubbleRects = new Map();
     this._hoverBubbleKey = '';
     this._combo = { streak: -1, ratio: -1 };
+    this._trashLabel = null;
+    this._trashLabelKey = '';
+    this._trashLabelWidth = 0;
+    this._trashLabelHeight = 0;
 
     this.onTapStart = null;
     this.onPlay = null;
@@ -141,19 +145,41 @@ export class UI {
   setPlateBUnlocked() { }
   highlightActivePlate() { }
 
-  isOverTrash(clientX, clientY) {
-    const el = document.getElementById('trash-zone');
-    if (!el) return false;
-    const r = el.getBoundingClientRect();
-    const pad = 18;
-    return clientX >= r.left - pad && clientX <= r.right + pad && clientY >= r.top - pad && clientY <= r.bottom + pad;
-  }
-
   setTrashState(armed, over) {
-    const el = document.getElementById('trash-zone');
+    const el = this._trashLabelEl();
     if (!el) return;
     el.classList.toggle('armed', !!armed);
     el.classList.toggle('over', !!over);
+  }
+
+  updateTrashLabel(scene) {
+    const el = this._trashLabelEl();
+    const anchor = scene.getTrashLabelAnchor();
+    if (!el || !anchor) return;
+    const parent = el.offsetParent || document.body;
+    const origin = parent.getBoundingClientRect();
+    if (!this._trashLabelWidth) {
+      this._trashLabelWidth = el.offsetWidth;
+      this._trashLabelHeight = el.offsetHeight;
+    }
+    const width = this._trashLabelWidth;
+    const height = this._trashLabelHeight;
+    const x = Math.max(8, Math.min(origin.width - width - 8, anchor.x - origin.left - width / 2));
+    const y = anchor.y - origin.top - height;
+    const key = `${Math.round(x)}|${Math.round(y)}`;
+    if (key !== this._trashLabelKey) {
+      this._trashLabelKey = key;
+      el.style.setProperty('--trash-x', `${Math.round(x)}px`);
+      el.style.setProperty('--trash-y', `${Math.round(y)}px`);
+    }
+    el.classList.add('visible');
+  }
+
+  _trashLabelEl() {
+    if (!this._trashLabel || !this._trashLabel.isConnected) {
+      this._trashLabel = document.getElementById('trash-label');
+    }
+    return this._trashLabel;
   }
 
   setDragging(active) {
@@ -205,6 +231,7 @@ export class UI {
 
   markLayoutDirty() {
     this._railDirty = true;
+    this._trashLabelWidth = 0;
   }
 
   spawnCustomerBubble(customer) {
@@ -402,6 +429,9 @@ export class UI {
     const layer = document.getElementById('customer-bubbles-layer');
     if (layer) layer.innerHTML = '';
     this.customerBubbles.clear();
+    this._trashLabelKey = '';
+    this._trashLabelWidth = 0;
+    this._trashLabel?.classList.remove('visible', 'armed', 'over');
     this.closeCatalog();
   }
 

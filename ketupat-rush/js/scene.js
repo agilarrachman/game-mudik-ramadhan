@@ -21,6 +21,14 @@ import {
   setCustomerExpression,
 } from './foods3d.js';
 
+const TRASH_RADIUS = 0.24;
+const TRASH_HEIGHT = 0.46;
+const TRASH_TABLE_Y = 1.01;
+const TRASH_LANDSCAPE_POS = new THREE.Vector3(1.95, TRASH_TABLE_Y, 1.46);
+const TRASH_PORTRAIT_Z = 2.62;
+const TRASH_EDGE_MARGIN = 0.18;
+const FLOOR_PLANE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+
 // Initial fallback coordinates (overridden dynamically by _relayoutUnlockedContainers)
 const CONTAINER_LAYOUT = {
   ketupat: { x: -1.42, z: -0.74 },
@@ -67,6 +75,9 @@ export class Scene3D {
     this.plateItemMeshes = { a: new Map(), b: new Map() };
     this.plateHitboxes = [];
     this.trashGroup = null;
+    this.trashMaterial = null;
+    this.trashBaseScale = 1;
+    this.trashState = { armed: false, over: false };
     this.customers3D = new Map();
     this.customerHitboxes = [];
 
@@ -407,7 +418,7 @@ export class Scene3D {
   _buildStall() {
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(30, 30),
-      new THREE.MeshStandardMaterial({ color: 0xC9A682, roughness: 0.92 })
+      new THREE.MeshStandardMaterial({ color: 0x3B2314, roughness: 0.95 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
@@ -717,28 +728,86 @@ export class Scene3D {
       this.plateHitboxes.push(hit);
     });
 
-    const trash = new THREE.Group();
-    const basketMat = new THREE.MeshStandardMaterial({
-      map: this._makeSasakTexture(256, 256, 3, 2),
-      color: 0xC69A6B,
-      roughness: 0.85,
-    });
-    const bin = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.22, 0.17, 0.26, 16),
-      basketMat
-    );
-    bin.position.y = 0.13;
-    bin.castShadow = true;
-    const rim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.22, 0.024, 8, 20),
-      new THREE.MeshStandardMaterial({ color: 0x5D4037, roughness: 0.72 })
-    );
-    rim.rotation.x = Math.PI / 2;
-    rim.position.y = 0.26;
-    trash.add(bin, rim);
-    trash.position.set(1.95, 1.01, 1.46);
+    const { group: trash, bodyMaterial } = this._createTrashBin();
     this.scene.add(trash);
     this.trashGroup = trash;
+    this.trashMaterial = bodyMaterial;
+    this._layoutTrash();
+  }
+
+  _layoutTrash() {
+    const group = this.trashGroup;
+    if (!group || !this.camera) return;
+    const W = this.canvas.clientWidth || window.innerWidth;
+    const H = this.canvas.clientHeight || window.innerHeight;
+    if (H > W) {
+      this.camera.updateMatrixWorld();
+      const row = this._worldTmp.set(0, 0, TRASH_PORTRAIT_Z).project(this.camera);
+      const edge = this._setRay(1, row.y).ray.intersectPlane(FLOOR_PLANE, new THREE.Vector3());
+      this.trashBaseScale = 1;
+      const x = edge ? edge.x - TRASH_RADIUS - TRASH_EDGE_MARGIN : 1.1;
+      group.position.set(x, 0, TRASH_PORTRAIT_Z);
+    } else {
+      this.trashBaseScale = 1;
+      group.position.copy(TRASH_LANDSCAPE_POS);
+    }
+    group.scale.setScalar(this.trashBaseScale);
+  }
+
+  _createTrashBin() {
+    const group = new THREE.Group();
+    const bottomRadius = 0.185;
+    const bodyMaterial = new THREE.MeshStandardMaterial({
+      map: this._makeSasakTexture(256, 256, 3, 3),
+      color: 0xC69A6B,
+      roughness: 0.85,
+      side: THREE.DoubleSide,
+      emissive: new THREE.Color(0xF9A825),
+      emissiveIntensity: 0,
+    });
+    const trimMaterial = new THREE.MeshStandardMaterial({ color: 0x5D4037, roughness: 0.72 });
+    const darkMaterial = new THREE.MeshStandardMaterial({ color: 0x24150C, roughness: 1 });
+
+    const body = new THREE.Mesh(
+      new THREE.CylinderGeometry(TRASH_RADIUS, bottomRadius, TRASH_HEIGHT, 28, 1, true),
+      bodyMaterial
+    );
+    body.position.y = TRASH_HEIGHT / 2;
+    body.castShadow = true;
+
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(bottomRadius, 24), darkMaterial);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = 0.02;
+
+    const depth = new THREE.Mesh(new THREE.CircleGeometry(TRASH_RADIUS - 0.012, 28), darkMaterial);
+    depth.rotation.x = -Math.PI / 2;
+    depth.position.y = TRASH_HEIGHT - 0.07;
+
+    const ring = (radius, tube, y) => {
+      const mesh = new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 8, 28), trimMaterial);
+      mesh.rotation.x = Math.PI / 2;
+      mesh.position.y = y;
+      return mesh;
+    };
+
+    const handle = (side) => {
+      const mesh = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.013, 8, 14, Math.PI), trimMaterial);
+      mesh.rotation.z = -side * Math.PI / 2;
+      mesh.position.set(side * (TRASH_RADIUS + 0.004), TRASH_HEIGHT - 0.1, 0);
+      return mesh;
+    };
+
+    group.add(
+      body,
+      floor,
+      depth,
+      ring(TRASH_RADIUS, 0.027, TRASH_HEIGHT),
+      ring((TRASH_RADIUS + bottomRadius) / 2 + 0.004, 0.015, TRASH_HEIGHT * 0.5),
+      ring(bottomRadius + 0.004, 0.02, 0.03),
+      handle(1),
+      handle(-1)
+    );
+    return { group, bodyMaterial };
   }
 
   _buildSteamPool() {
@@ -844,6 +913,8 @@ export class Scene3D {
         hit.updateMatrixWorld(true);
       }
     });
+
+    this._layoutTrash();
   }
 
   setHoveredContainer(ingredientId) {
@@ -1186,11 +1257,64 @@ export class Scene3D {
     return null;
   }
 
-  isOverTrash(worldPt) {
-    if (!worldPt || !this.trashGroup) return false;
-    const dx = worldPt.x - this.trashGroup.position.x;
-    const dz = worldPt.z - this.trashGroup.position.z;
-    return dx * dx + dz * dz < 0.55 * 0.55;
+  setTrashState(armed, over) {
+    this.trashState.armed = !!armed;
+    this.trashState.over = !!over;
+  }
+
+  _trashMetrics() {
+    const group = this.trashGroup;
+    if (!group) return null;
+    const { x, y, z } = group.position;
+    const scale = this.trashBaseScale;
+    const midY = y + (TRASH_HEIGHT / 2) * scale;
+    const center = this._projectToScreen(new THREE.Vector3(x, midY, z));
+    const edge = this._projectToScreen(new THREE.Vector3(x + TRASH_RADIUS * scale, midY, z));
+    const top = this._projectToScreen(new THREE.Vector3(x, y + TRASH_HEIGHT * scale + 0.2, z));
+    return { center, top, radius: Math.abs(edge.x - center.x) };
+  }
+
+  getTrashScreenPos() {
+    return this._trashMetrics()?.center ?? null;
+  }
+
+  getTrashScreenRadius() {
+    return this._trashMetrics()?.radius ?? 0;
+  }
+
+  getTrashClientPos() {
+    const center = this.getTrashScreenPos();
+    if (!center) return null;
+    const rect = this.canvas.getBoundingClientRect();
+    return { x: center.x + rect.left, y: center.y + rect.top };
+  }
+
+  getTrashLabelAnchor() {
+    const metrics = this._trashMetrics();
+    if (!metrics) return null;
+    const rect = this.canvas.getBoundingClientRect();
+    return { x: metrics.top.x + rect.left, y: metrics.top.y + rect.top };
+  }
+
+  isOverTrash(clientX, clientY) {
+    const metrics = this._trashMetrics();
+    if (!metrics) return false;
+    const rect = this.canvas.getBoundingClientRect();
+    const radius = Math.max(36, metrics.radius * 1.2);
+    return Math.hypot(clientX - (metrics.center.x + rect.left), clientY - (metrics.center.y + rect.top)) <= radius;
+  }
+
+  _updateTrash() {
+    const group = this.trashGroup;
+    if (!group) return;
+    const { armed, over } = this.trashState;
+    const pulse = armed ? 1 + Math.sin(this.time * 7) * 0.05 : 1;
+    const targetScale = this.trashBaseScale * (over ? 1.2 : pulse);
+    group.scale.setScalar(group.scale.x + (targetScale - group.scale.x) * 0.25);
+    const mat = this.trashMaterial;
+    mat.emissive.setHex(over ? 0xE53935 : 0xF9A825);
+    const targetGlow = over ? 0.55 : armed ? 0.2 : 0;
+    mat.emissiveIntensity += (targetGlow - mat.emissiveIntensity) * 0.25;
   }
 
   showDragGhost(ingredientId, worldPt) {
@@ -1283,6 +1407,8 @@ export class Scene3D {
       if (!p) return;
       p.position.lerp(this.plateTargets[k], 0.24);
     });
+
+    this._updateTrash();
 
     for (let i = this.popAnims.length - 1; i >= 0; i--) {
       const a = this.popAnims[i];

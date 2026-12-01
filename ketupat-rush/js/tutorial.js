@@ -10,7 +10,8 @@ const PLATE_RING_PX = 96;
 const CUSTOMER_RING_W = 104;
 const CUSTOMER_RING_H = 124;
 const CUSTOMER_CHEST_HEIGHT = 0.9;
-const RECT_RING_PADDING = 10;
+const TRASH_RING_MIN_PX = 56;
+const TRASH_RING_MAX_PX = 104;
 
 const HAND_SVG = `
   <svg class="gg-hand" viewBox="0 0 24 24" aria-hidden="true">
@@ -106,7 +107,7 @@ export class GestureGuide {
 
         const wrongItem = plate.find(id => !customer.order.includes(id));
         if (wrongItem) {
-            return { kind: 'discard', plateKey, customerId: customer.id, text: 'Bahan keliru, seret piring ke tong sampah' };
+            return { kind: 'discard', plateKey, customerId: customer.id, text: 'Bahan keliru, seret piring ke tong di kanan' };
         }
 
         const missingItem = customer.order.find(id => !plate.includes(id));
@@ -135,7 +136,9 @@ export class GestureGuide {
         }
 
         if (step.kind === 'discard') {
-            const trash = this._rectTarget(document.getElementById('trash-zone'));
+            const point = this.scene.getTrashScreenPos();
+            const size = clamp(this.scene.getTrashScreenRadius() * 2.4, TRASH_RING_MIN_PX, TRASH_RING_MAX_PX);
+            const trash = point && this._fromCanvas(point, size, size, size / 2);
             return trash ? { start: plate, end: trash } : null;
         }
 
@@ -161,20 +164,6 @@ export class GestureGuide {
     _plateTarget(plateKey) {
         const point = this.scene.getPlateScreenPos(plateKey);
         return point ? this._fromCanvas(point, PLATE_RING_PX, PLATE_RING_PX, PLATE_RING_PX / 2) : null;
-    }
-
-    _rectTarget(el) {
-        if (!el) return null;
-        const rect = el.getBoundingClientRect();
-        if (rect.width === 0 || rect.height === 0) return null;
-        const origin = this.root.getBoundingClientRect();
-        return {
-            x: rect.left + rect.width / 2 - origin.left,
-            y: rect.top + rect.height / 2 - origin.top,
-            w: rect.width + RECT_RING_PADDING,
-            h: rect.height + RECT_RING_PADDING,
-            radius: 16,
-        };
     }
 
     _fromCanvas(point, w, h, radius) {

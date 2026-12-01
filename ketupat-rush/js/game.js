@@ -1,4 +1,4 @@
-import { INGREDIENTS, INGREDIENT_MAP, ARCHETYPES, ECONOMY, getDifficulty } from './data.js';
+import { INGREDIENTS, INGREDIENT_MAP, ARCHETYPES, ECONOMY, getDifficulty, lerp } from './data.js';
 
 function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
 function round500(val) { return Math.round(val / 500) * 500; }
@@ -104,7 +104,6 @@ export class GameState {
     if (!this.running || this.paused || this.finished) return;
     const rawDt = now - this.lastTick;
     this.lastTick = now;
-    // Clamp dt >= 0 to avoid negative first-frame rAF delta
     const dt = Math.max(0, Math.min(rawDt, 100));
     this.elapsed += dt;
 
@@ -215,8 +214,8 @@ export class GameState {
     const guided = this.guidedSpawned < this.guidedOrders;
     const order = guided ? [...GUIDED_ORDERS[this.guidedSpawned % GUIDED_ORDERS.length]] : this._generateOrder(archetype);
     if (guided) this.guidedSpawned++;
-    const complexityBonus = 4 * Math.max(0, order.length - 2);
-    const patienceMax = clamp((this.diff.basePatience + complexityBonus) * archetype.patienceMult, 16, 55);
+    const complexityBonus = lerp(4, 2, this.diff.d) * Math.max(0, order.length - 2);
+    const patienceMax = clamp((this.diff.basePatience + complexityBonus) * archetype.patienceMult, 12, 55);
 
     const customer = {
       id: `cust_${++_custIdCounter}`,

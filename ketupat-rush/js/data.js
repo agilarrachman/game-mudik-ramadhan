@@ -33,13 +33,13 @@ export const PLATE_SLOTS = {
 export const ARCHETYPES = {
   kid_boy: { name: 'Anak Laki-laki', patienceMult: 0.9, tipMult: 0.8, maxItems: 3, minTier: 0 },
   kid_girl: { name: 'Anak Perempuan', patienceMult: 0.9, tipMult: 0.8, maxItems: 3, minTier: 0 },
-  teen: { name: 'Remaja', patienceMult: 0.85, tipMult: 1.0, maxItems: 5, minTier: 0 },
-  adult_m: { name: 'Bapak', patienceMult: 1.0, tipMult: 1.0, maxItems: 6, minTier: 0 },
-  adult_f: { name: 'Ibu', patienceMult: 1.0, tipMult: 1.0, maxItems: 6, minTier: 0 },
-  parent: { name: 'Orang Tua', patienceMult: 1.0, tipMult: 1.1, maxItems: 6, minTier: 1 },
+  teen: { name: 'Remaja', patienceMult: 0.85, tipMult: 1.0, maxItems: 4, minTier: 0 },
+  adult_m: { name: 'Bapak', patienceMult: 1.0, tipMult: 1.0, maxItems: 4, minTier: 0 },
+  adult_f: { name: 'Ibu', patienceMult: 1.0, tipMult: 1.0, maxItems: 4, minTier: 0 },
+  parent: { name: 'Orang Tua', patienceMult: 1.0, tipMult: 1.1, maxItems: 4, minTier: 1 },
   elder: { name: 'Sesepuh', patienceMult: 1.25, tipMult: 1.1, maxItems: 4, minTier: 1 },
-  family: { name: 'Keluarga', patienceMult: 1.2, tipMult: 1.3, maxItems: 7, minTier: 2 },
-  vip: { name: 'Tamu VIP', patienceMult: 0.8, tipMult: 2.0, maxItems: 6, minTier: 2, isVip: true },
+  family: { name: 'Keluarga', patienceMult: 1.2, tipMult: 1.3, maxItems: 4, minTier: 2 },
+  vip: { name: 'Tamu VIP', patienceMult: 0.8, tipMult: 2.0, maxItems: 4, minTier: 2, isVip: true },
 };
 
 export const ECONOMY = {
@@ -65,7 +65,7 @@ export const LOAD_TIPS = [
   'Menggoreng bawang...',
 ];
 
-function lerp(a, b, t) {
+export function lerp(a, b, t) {
   return a + (b - a) * Math.max(0, Math.min(1, t));
 }
 
@@ -74,13 +74,13 @@ export function getDifficulty(elapsedSeconds, servedCount) {
   const serveFactor = Math.min(1, servedCount / 32);
   const d = Math.max(0, Math.min(1, timeFactor * 0.55 + serveFactor * 0.45));
 
-  // New tier unlocks every 45s (Day 1 = tier 0 .. Day 4+ = tier 3)
   const dayNumber = Math.floor(elapsedSeconds / 45) + 1;
   const unlockTier = Math.min(3, dayNumber - 1);
   const plateBUnlocked = elapsedSeconds >= 35 || servedCount >= 4;
 
-  const minItems = d < 0.25 ? 2 : d < 0.65 ? 3 : 4;
-  const maxItems = d < 0.15 ? 2 : d < 0.40 ? 4 : d < 0.70 ? 5 : 7;
+  const minItems = d < 0.25 ? 2 : 3;
+  const maxItems = d < 0.15 ? 2 : d < 0.40 ? 3 : 4;
+  const overtime = Math.max(0, elapsedSeconds - 240);
 
   return {
     d,
@@ -89,7 +89,7 @@ export function getDifficulty(elapsedSeconds, servedCount) {
     plateBUnlocked,
     spawnInterval: lerp(14, 5, d),
     maxActive: Math.round(lerp(2, 5, d)),
-    basePatience: lerp(40, 22, d),
+    basePatience: Math.max(12, lerp(40, 20, d) - overtime * 0.03),
     minItems,
     maxItems,
     removeFeeRate: unlockTier >= 2 ? 0.25 : 0,
