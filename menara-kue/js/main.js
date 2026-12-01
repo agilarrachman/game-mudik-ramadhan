@@ -63,6 +63,7 @@
       }
     } else {
       GameEngine.initGame();
+      if (window.GameAudio) GameAudio.startMenuMusic();
       lastTime = performance.now();
       requestAnimationFrame(mainLoop);
 

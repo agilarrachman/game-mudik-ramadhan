@@ -282,6 +282,7 @@
     UI.showMenu();
     UI.setStartBest(Game.getBestKm());
     UI.updateHUD(0, 0, Game.getBestKm());
+    Audio3D.startMenuMusic();
   }
 
   function doStart() {
@@ -333,6 +334,7 @@
     UI.showMenu();
     UI.setStartBest(Game.getBestKm());
     UI.updateHUD(0, 0, Game.getBestKm());
+    Audio3D.startMenuMusic();
   }
 
   function toggleSound() {

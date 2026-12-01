@@ -197,8 +197,8 @@
   }
 
   function toMainMenu() {
-    if (global.GameAudio) GameAudio.stopMusic();
     initGame();
+    if (global.GameAudio) GameAudio.startMenuMusic();
   }
 
   function togglePause() {

@@ -256,6 +256,7 @@ async function init() {
     if (screen.orientation?.lock) await screen.orientation.lock('portrait').catch(() => { });
   } catch { }
 
+  await audio.init();
   goToMenu();
   window.__APP_READY__ = true;
 }
@@ -277,7 +278,7 @@ function goToMenu() {
 }
 
 async function startGame() {
-  stopGame();
+  stopGame({ keepMusic: true });
   if (menuScene) { menuScene.destroy(); menuScene = null; }
   const token = ++startToken;
 
@@ -349,7 +350,7 @@ async function startGame() {
   gameLoopId = requestAnimationFrame(loop);
 }
 
-function stopGame() {
+function stopGame({ keepMusic = false } = {}) {
   startToken++;
   setTurbo(false);
   ui.hideLoading();
@@ -358,7 +359,7 @@ function stopGame() {
   if (gameState) { gameState.destroy(); gameState = null; }
   if (scene3D) { scene3D.destroy(); scene3D = null; }
   dragState = null;
-  audio.stopMusic();
+  if (!keepMusic) audio.stopMusic();
 }
 
 function onGameEvent(event, data) {

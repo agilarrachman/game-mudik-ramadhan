@@ -11,6 +11,9 @@ export class AudioManager {
     this.musicNodes = [];
     this.beatInterval = null;
     this.noteIndex = 0;
+    this.musicShouldPlay = false;
+    this._unlockBound = false;
+    this._bindUnlock();
 
     this.scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00];
     this.bassScale = [65.41, 73.42, 82.41, 98.00, 110.00, 130.81];
@@ -32,11 +35,32 @@ export class AudioManager {
     this.started = true;
   }
 
-  resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); }
+  _bindUnlock() {
+    if (this._unlockBound || typeof window === 'undefined') return;
+    this._unlockBound = true;
+    const onGesture = async () => {
+      if (!this.ctx) await this.init();
+      if (this.ctx && this.ctx.state === 'suspended') {
+        await this.ctx.resume().catch(() => {});
+      }
+      if (this.musicShouldPlay && !this.beatInterval) {
+        this._scheduleLoop();
+      }
+    };
+    ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev =>
+      window.addEventListener(ev, onGesture, { passive: true, capture: true })
+    );
+  }
+
+  resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); }
 
   startMusic() {
+    this.musicShouldPlay = true;
     if (!this.ctx) return;
-    this._stopMusic();
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    if (this.beatInterval) return;
     this._scheduleLoop();
   }
 
@@ -44,7 +68,7 @@ export class AudioManager {
     if (!this.ctx) return;
     let beat = 0;
     const tick = () => {
-      if (!this.ctx) return;
+      if (!this.ctx || this.ctx.state !== 'running') return;
       const t = this.ctx.currentTime;
       this._playMelodyNote(beat, t);
       this._playBassNote(beat, t);
@@ -146,7 +170,10 @@ export class AudioManager {
     }
   }
 
-  stopMusic() { this._stopMusic(); }
+  stopMusic() {
+    this.musicShouldPlay = false;
+    this._stopMusic();
+  }
 
   playSfx(type) {
     if (!this.ctx || this.sfxMuted) return;

@@ -12,7 +12,7 @@
   let noiseBuf = null;
 
   let enabled = true;
-  // idle | playing | paused | over
+  // idle | menu | playing | paused | over
   let mode = 'idle';
 
   let engineOsc1 = null, engineOsc2 = null, engineFilter = null, engineLfo = null;
@@ -71,12 +71,12 @@
       const s = ctx.createBufferSource();
       s.buffer = b; s.connect(ctx.destination); s.start(0);
     } catch (e) { }
-    if (mode === 'playing' || mode === 'paused') startMusicScheduler();
+    if (mode === 'menu' || mode === 'playing' || mode === 'paused') startMusicScheduler();
   }
 
   // Audio baru aktif setelah interaksi pertama pengguna (aturan autoplay browser)
   ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev =>
-    window.addEventListener(ev, unlock, { passive: true })
+    window.addEventListener(ev, unlock, { passive: true, capture: true })
   );
 
   document.addEventListener('visibilitychange', () => {
@@ -230,7 +230,7 @@
   }
 
   function schedulerTick() {
-    if (!ctx || (mode !== 'playing' && mode !== 'paused')) return;
+    if (!ctx || (mode !== 'menu' && mode !== 'playing' && mode !== 'paused')) return;
     if (ctx.state !== 'running') { nextTime = ctx.currentTime + 0.05; return; }
     while (nextTime < ctx.currentTime + 0.25) {
       scheduleStep(stepIdx, nextTime);
@@ -308,14 +308,26 @@
     }
   }
 
-  function startGame() {
+  function startMenuMusic() {
+    mode = 'menu';
     unlock();
     if (!ctx) return;
-    mode = 'playing';
-    stepIdx = 0;
-    stopMusicScheduler();
+    setEngine(false);
     setMusicLevel(1.0, 0.05);
     startMusicScheduler();
+  }
+
+  function startGame() {
+    const wasMenuPlaying = (mode === 'menu' && schedTimer !== null);
+    mode = 'playing';
+    unlock();
+    if (!ctx) return;
+    setMusicLevel(1.0, 0.05);
+    if (!wasMenuPlaying) {
+      stepIdx = 0;
+      stopMusicScheduler();
+      startMusicScheduler();
+    }
     setEngine(true);
   }
 
@@ -359,7 +371,7 @@
     // Kompatibel dengan pemanggil lama
     resume: unlock,
     unlock,
-    startGame, pauseGame, resumeGame, stopGame, gameOver,
+    startMenuMusic, startGame, pauseGame, resumeGame, stopGame, gameOver,
     updateEngine,
     playSFX,
     setEnabled, isEnabled,

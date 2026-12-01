@@ -250,15 +250,27 @@
         }
     }
 
-    function startGame() {
+    function startMenuMusic() {
+        mode = 'menu';
+        intensity = 0;
         unlock();
         if (!ctx) return;
-        mode = 'playing';
-        intensity = 0;
-        stepIdx = 0;
-        stopScheduler();
         setMusicLevel(1.0, 0.05);
         startScheduler();
+    }
+
+    function startGame() {
+        const wasMenuPlaying = (mode === 'menu' && schedTimer !== null);
+        mode = 'playing';
+        intensity = 0;
+        unlock();
+        if (!ctx) return;
+        setMusicLevel(1.0, 0.05);
+        if (!wasMenuPlaying) {
+            stepIdx = 0;
+            stopScheduler();
+            startScheduler();
+        }
     }
     function pauseGame() {
         if (mode !== 'playing') return;
@@ -287,7 +299,7 @@
     }
 
     global.GameAudio = {
-        unlock, startGame, pauseGame, resumeGame, stopMusic, gameOver,
+        unlock, startMenuMusic, startGame, pauseGame, resumeGame, stopMusic, gameOver,
         setIntensity, playSFX, setEnabled, isEnabled: () => enabled,
     };
 
