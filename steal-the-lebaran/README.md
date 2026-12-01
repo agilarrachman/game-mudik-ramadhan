@@ -5,6 +5,172 @@ terjaga, kabur dari **Penjaga Jahat** (monster golem batu bersayap), sampai ke
 Safe Zone, lalu buka hadiah. Versi ini hasil split file dari export artifact
 terbaru — lihat riwayat perubahan di bawah untuk apa yang berubah di tiap ronde.
 
+## Perubahan 2026-12-01 (v19: tombol AMBIL di sebelah avatar)
+
+- **Tombol AMBIL pindah dari tengah bawah ke sebelah kanan avatar**
+  (`css/style.css` baris 389, `js/game.js` baris 638
+  `updateActionButton()`): di tengah bawah tombol sering tidak
+  kelihatan, jadi sekarang posisinya menempel di samping karakter.
+  Tiap frame di `animate()` memanggil `updateActionButton()` yang
+  memproyeksikan posisi avatar ke layar dengan `tutProject()` —
+  fungsi proyeksi 3D-ke-layar yang sama seperti panah tutorial —
+  lalu menaruh tombol di kanan avatar (offset setengah lebar tombol
+  + 44 px), dengan clamping ke viewport supaya tombol tidak keluar
+  layar. Tombol tetap kontekstual seperti di v18: hanya tampil
+  (class `.show`, `visibility:visible`, `enabled`) saat pemain
+  berada dalam radius 2,6 unit dari item yang bisa dicuri
+  (`nearestItem()`, baris 633) dan belum membawa / mengekstrak
+  item; di luar itu `visibility:hidden` + `disabled`. Tombol tetap
+  polos tanpa emoji ("AMBIL").
+- **Teks tutorial disesuaikan:** langkah 3 tutorial
+  (`js/game.js` baris 1076) sekarang berbunyi "tombol AMBIL akan
+  muncul di sebelah avatarmu", sesuai posisi baru tombol.
+- **Dipertahankan:** hiasan gantung Zona Aman terhapus, hadiah
+  auto-buka 700 ms setelah ekstraksi (0 referensi `btnOpen`),
+  semua tombol tanpa emoji, tutorial 6 langkah + `localStorage`
+  `stl_tutorial_done_v1` (baris 1069), Hijab Pink v15 (ciput putih,
+  gamis abu-abu gelap — BUKAN gaya hijab halus tanpa ciput yang
+  pernah ditolak user), katalog 20 file, speed ×3, 4 skin penjaga +
+  nama + glow + ukuran berjenjang [0.82, 1.0, 1.28, 1.65], Secret
+  room tersembunyi + reveal gempa di katalog ke-15, nama room baru,
+  hero row tetap dihapus, dock kanan, tombol LARI tetap dihapus,
+  teks mobile kecil, tombol CHARACTER, joystick transparan tak
+  terlihat fullscreen, Three.js lokal, 0 jejak Tung Tung/sahur,
+  dialog Tutorial Completed z-index 70. `catImg()` tetap di
+  `js/game.js` baris 62.
+
+**File yang berubah di ronde ini (v19):**
+
+| File | Sebelum | Sesudah | Yang berubah |
+|---|---|---|---|
+| `index.html` | 10.698 byte | 10.698 byte | Tidak berubah |
+| `css/style.css` | 36.503 byte | 36.742 byte | Blok v19: `#btnAction` jadi `position:fixed` + mengikuti avatar (left/top diatur tiap frame); blok v18 di tengah bawah diganti |
+| `js/game.js` | 93.123 byte | 93.269 byte | `updateActionButton()` (baris 638) memakai `tutProject()` untuk menaruh tombol di kanan avatar + clamping viewport; teks tutorial langkah 3 disesuaikan; `catImg()` baris 62 dikembalikan |
+| `js/three.min.js` | 865.452 byte | 865.452 byte | Tidak berubah (hash MD5 sama) |
+| `assets/` + `assets/catalog/` | tidak berubah | tidak berubah | 15 gambar HD + 20 katalog transparan 480×480 tetap utuh (md5 identik dengan v18) |
+| `README.md` | 46.978 byte | 49.914 byte | Bagian v19 ini + nomor baris tutorial dan AMBIL di tabel "Yang paling sering diubah" diperbarui |
+
+## Perubahan 2026-12-01 (v18: plaza Zona Aman bersih, tombol AMBIL kontekstual di tengah, hadiah auto-buka, tombol tanpa emoji)
+
+- **Hiasan gantung Zona Aman dihapus** (`js/game.js` baris 534):
+  loop lampion gantung + ketupat gantung di atas plaza Zona Aman
+  dihapus dari `buildWorld()` — plaza dibiarkan bersih, karena
+  hiasannya tampil terpotong dan tidak terlihat menggantung
+  selayaknya hiasan. `decorGroup` tetap dibuat (kosong) supaya
+  kode lain yang merujuknya tidak rusak. Etalase markas, gerbang,
+  dan elemen Zona Aman lainnya tidak berubah.
+- **Tombol AMBIL pindah ke tengah bawah dan hanya muncul saat
+  dekat item** (`index.html` baris 55, `css/style.css` baris 390,
+  `js/game.js` baris 636 `updateActionButton()`): `#controls`
+  sekarang `justify-content:center`, tombol AMBIL polos tanpa emoji
+  (`<button id="btnAction" disabled>AMBIL</button>`, awalnya
+  `disabled`). Tiap frame di `animate()` memanggil
+  `updateActionButton()`: tombol hanya tampil (class `.show`,
+  `visibility:visible`, `enabled`) saat pemain berada dalam radius
+  2,6 unit dari item yang bisa dicuri (`nearestItem()`, baris 633)
+  dan belum membawa / mengekstrak item; di luar itu
+  `visibility:hidden` + `disabled`, jadi tidak bisa difokus atau
+  dipencet. Teks tombol lama yang berubah-ubah (`MASUK TAMAN!`,
+  `KABUR!`, `BUKA`) dihapus — tombol ini sekarang selalu "AMBIL".
+- **Tombol BUKA dihilangkan, hadiah langsung terbuka otomatis**
+  (`js/game.js` baris 700-740): 0 referensi `btnOpen` di seluruh
+  kode. Begitu pemain membawa item melewati batas Zona Aman
+  (`onExtracted()`), setelah 700 ms modal "Buka Barang Curian"
+  langsung tampil dan animasi goyang + roll reward berjalan sendiri
+  (`doOpenAnimation()`), tanpa tombol apa pun. Pemain tinggal tekan
+  **KOLEKSI** untuk mengambil koin + koleksi. `doAction()` tidak
+  lagi membuka modal saat `S.extracted`. Tutorial langkah 6
+  disesuaikan: judulnya "Hadiah Langsung Terbuka!", teksnya
+  menjelaskan hadiah auto-buka dan tombol KOLEKSI, dan langkah
+  selesai setelah reward dikoleksi (panah menunjuk tombol KOLEKSI).
+- **Semua tombol dan kartu fitur tanpa emoji:** AMBIL, KATALOG,
+  BELI SPEED, RUANGAN, MARKAS, CHARACTER, MULAI MAIN, KOLEKSI,
+  UPGRADE SPEED, Lewati Tutorial, PUTAR TUTORIAL, dan ketiga kartu
+  fitur opening (KATALOG / BELI SPEED / HADIAH OTOMATIS) sekarang
+  teks polos. Teks "🪙" di dock dan shop diganti "koin" / "KOIN".
+  Catatan: emoji dekoratif non-tombol masih ada (misalnya ikon
+  rumah di pill Zona Aman, banner kejar-kejaran, dan judul langkah
+  tutorial) — yang dihapus hanya emoji di tombol dan kartu fitur,
+  sesuai permintaan.
+- **Dipertahankan:** tutorial 6 langkah + `localStorage`
+  `stl_tutorial_done_v1` (baris 1058), Hijab Pink v15 (ciput putih,
+  gamis abu-abu gelap — BUKAN gaya hijab halus tanpa ciput yang
+  pernah ditolak user), katalog 20 file, speed ×3, 4 skin penjaga +
+  nama + glow + ukuran berjenjang [0.82, 1.0, 1.28, 1.65], Secret
+  room tersembunyi + reveal gempa di katalog ke-15, nama room baru,
+  hero row tetap dihapus, dock kanan di atas Ambil, tombol LARI
+  tetap dihapus, teks mobile kecil, tombol CHARACTER, joystick
+  transparan tak terlihat fullscreen, Three.js lokal, 0 jejak
+  Tung Tung/sahur, dialog Tutorial Completed z-index 70.
+  `catImg()` tetap di `js/game.js` baris 62.
+
+**File yang berubah di ronde ini (v18):**
+
+| File | Sebelum | Sesudah | Yang berubah |
+|---|---|---|---|
+| `index.html` | 10.835 byte | 10.698 byte | Tombol AMBIL polos di tengah (`disabled`, tanpa emoji); tombol BUKA dihapus; semua tombol dock / start / fitur tanpa emoji; kartu fitur ketiga jadi "HADIAH OTOMATIS"; hint "ambil & buka" jadi "ambil" |
+| `css/style.css` | 35.912 byte | 36.503 byte | Blok v18: `#controls` ke tengah, `#btnAction` tersembunyi default + `.show` saat dekat item; aturan mati `#joy`/`#joyKnob`/`.heroRow`/`#tapDir`/`body.ui-hidden` dari export tidak disalin lagi |
+| `js/game.js` | 93.215 byte | 93.123 byte | Loop hiasan gantung Zona Aman dihapus; `updateActionButton()` baru (baris 636) + dipanggil tiap frame; `btnOpen` dihapus total, `doOpenAnimation()` + auto-buka 700 ms setelah ekstraksi; tutorial langkah 6 disesuaikan; tombol & teks tanpa emoji; `catImg()` baris 62 dikembalikan |
+| `js/three.min.js` | 865.452 byte | 865.452 byte | Tidak berubah (hash MD5 sama) |
+| `assets/` + `assets/catalog/` | tidak berubah | tidak berubah | 15 gambar HD + 20 katalog transparan 480×480 tetap utuh (md5 identik dengan v17) |
+| `README.md` | 41.933 byte | 46.978 byte | Bagian v18 ini + nomor baris tutorial di tabel "Yang paling sering diubah" diperbarui (bergeser +5 baris) |
+
+## Perubahan 2026-12-01 (v17: First-Time Player Tutorial interaktif + opening clean)
+
+- **Tutorial interaktif 6 langkah untuk pemain baru** (`js/game.js`
+  baris 1058, `var TUT_KEY='stl_tutorial_done_v1'`, `TUT_STEPS` baris
+  1062, `startTutorial()` baris 1070, `updateTutorialFrame()` baris
+  1117): mulai otomatis saat pemain baru menekan MULAI MAIN; panah
+  kuning animasi + ring highlight berdenyut (`#tutRing`/`#tutArrow`,
+  `css/style.css` baris 357) mengikuti target 3D/UI tiap langkah;
+  kartu instruksi singkat + titik progres. Langkah: 1 gerak
+  (seret layar / WASD, lanjut setelah bergerak >3,2 unit), 2 panah ke
+  item terdekat, 3 tekan AMBIL, 4 waspada Penjaga Jahat (bukan Tung
+  Tung Tung Sahur — 0 jejak itu di kode), 5 kabur ke Zona Aman, 6 tekan
+  BUKA untuk reward. Langkah hanya lanjut setelah aksi dilakukan;
+  kalau tertangkap / barang jatuh, tutorial mundur ke langkah item.
+- **Lewati + selesai:** tombol "Lewati Tutorial ⏭" di kartu tutorial;
+  selesai menampilkan "Tutorial Completed! Selamat bermain!" dan
+  status disimpan di `localStorage` key `stl_tutorial_done_v1`, jadi
+  tutorial tidak muncul lagi di kunjungan berikutnya. Tombol
+  "🎓 PUTAR TUTORIAL" di opening (`index.html` baris 93) memutar
+  ulang tutorial kapan pun.
+- **Cara reset tutorial (buat ngetes lagi):** buka DevTools (F12) >
+  Console, jalankan `localStorage.removeItem('stl_tutorial_done_v1')`,
+  lalu refresh halaman. Atau di DevTools > Application > Local
+  Storage, hapus key `stl_tutorial_done_v1`.
+- **Opening clean:** paragraf panjang "Jelajahi 3 ruangan…" + grid 4
+  langkah (`.steps`) + fineprint panjang dihapus dari
+  `index.html`. Tersisa judul, 3 kartu fitur (KATALOG / BELI SPEED /
+  BUKA HADIAH), MULAI MAIN, BELI SPEED DULU, dan PUTAR TUTORIAL.
+- **Perbaikan z-index dialog selesai (ditemukan saat render live
+  390px):** dialog "Tutorial Completed!" (`#tutDone`,
+  `css/style.css` baris 378) z-index-nya 46 → **70**, di atas modal
+  "Buka Barang Curian" (`.modal`, z-index 50). Sebelumnya dialog
+  selesai tertutup modal hadiah yang terbuka bersamaan di langkah 6,
+  jadi pemain tidak melihat pesan selesainya. Diverifikasi live:
+  dialog 🎉 kini tampil di depan modal hadiah.
+- **Dipertahankan:** Hijab Pink v15 (ciput putih, gamis abu-abu
+  gelap — BUKAN gaya hijab halus tanpa ciput yang pernah ditolak
+  user), katalog 20 file, speed ×3, 4 skin penjaga + nama + glow +
+  ukuran berjenjang [0.82, 1.0, 1.28, 1.65], Secret room tersembunyi
+  + reveal gempa di katalog ke-15, nama room baru, hero row tetap
+  dihapus, dock kanan di atas Ambil, tombol LARI tetap dihapus, teks
+  mobile kecil, tombol CHARACTER, joystick transparan tak terlihat
+  fullscreen, Three.js lokal, 0 jejak Tung Tung/sahur. `catImg()`
+  tetap di `js/game.js` baris 62.
+
+**File yang berubah di ronde ini (v17):**
+
+| File | Sebelum | Sesudah | Yang berubah |
+|---|---|---|---|
+| `index.html` | 11.074 byte | 10.835 byte | Opening clean (paragraf + steps + fineprint dihapus, tombol PUTAR TUTORIAL ditambah); overlay tutorial `#tutUI` + `#tutDone` |
+| `css/style.css` | 32.186 byte | 35.912 byte | Blok tutorial v16 ditambah (panah, ring, kartu, done dialog); `#tutDone` z-index 46 → 70 supaya dialog selesai tampil di depan modal hadiah; aturan mati `#joy`/`#joyKnob`/`.heroRow`/`#tapDir`/`body.ui-hidden` dari export tidak disalin lagi |
+| `js/game.js` | 87.098 byte | 93.215 byte | Blok tutorial (TUT_KEY, TUT_STEPS, start/endTutorial, updateTutorialFrame); `btnStart` memanggil tutorial untuk pemain baru, `btnTutReplay` memutar ulang; `catImg()` baris 62 dikembalikan |
+| `js/three.min.js` | 865.452 byte | 865.452 byte | Tidak berubah (hash MD5 sama) |
+| `assets/` + `assets/catalog/` | tidak berubah | tidak berubah | 15 gambar HD + 20 katalog transparan 480×480 tetap utuh (md5 identik dengan v15) |
+| `README.md` | 37.662 byte | 41.933 byte | Bagian v17 ini + baris tutorial di tabel "Yang paling sering diubah" + catatan perbaikan z-index `#tutDone` |
+
 ## Perubahan 2026-11-26 (v15: karakter perempuan Hijab Pink)
 
 - **OUTFITS[1] sekarang "Hijab Pink"** — menggantikan "Sweater Merah"
@@ -466,6 +632,9 @@ steal-the-lebaran/
 
 | Mau ubah apa | File & baris |
 |---|---|
+| Tutorial pemain baru (6 langkah, panah + ring, localStorage) | `js/game.js` baris 1069 (`var TUT_KEY='stl_tutorial_done_v1'`, `TUT_STEPS` baris 1073, `startTutorial()` baris 1081, `updateTutorialFrame()` baris 1128); reset: `localStorage.removeItem('stl_tutorial_done_v1')` di Console lalu refresh |
+| Tombol AMBIL kontekstual (di sebelah kanan avatar, muncul saat dekat item) | `js/game.js` baris 638 (`updateActionButton()`, dipanggil tiap frame di `animate()`), radius 2,6 unit (`nearestItem()` baris 633); CSS `#btnAction` / `.show` di `css/style.css` baris 389 |
+| Hadiah auto-buka di Zona Aman (tanpa tombol BUKA) | `js/game.js`: `onExtracted()` memanggil `openOpening()` setelah 700 ms, `doOpenAnimation()`; 0 referensi `btnOpen` |
 | Daftar ruangan (nama, warna lantai, tingkat kesulitan, syarat buka) | `js/game.js` baris 50 (`var ROOMS=[...]`) — 4 ruangan: Ruangan Pemula (buka, 0), Ruangan Penakluk (2 ekstraksi), Ruangan Sang Legenda (5 ekstraksi), Ruangan Rahasia Mythic (15 katalog, tersembunyi sampai reveal) |
 | Ukuran penjaga tiap ruangan | `js/game.js` baris 224 (`makeMonster()`): `g.scale.setScalar([0.82,1.0,1.28,1.65][room.id-1]\|\|1)` — Pemula ×0,82, Penakluk ×1,0, Sang Legenda ×1,28, Rahasia Mythic ×1,65 |
 | Reveal Ruangan Rahasia Mythic (gempa + banner AWAS) | `js/game.js` baris 675 (`startSecretReveal()`) dan 681 (`updateSecretReveal()`); banner `#secretAlert` di `index.html` + `css/style.css` |
