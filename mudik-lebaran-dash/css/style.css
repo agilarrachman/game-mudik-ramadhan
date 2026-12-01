@@ -1,12 +1,5 @@
-/* style.css — Mudik Lebaran Dash
-   Gaya stiker mainan: blok solid, outline gelap, bayangan offset keras, sudut membulat.
-   Tanpa glassmorphism, tanpa gradient ungu-biru, tanpa emoji.
-*/
-
-/* ---- Font ---- */
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;600;700&display=swap');
 
-/* ---- Reset ---- */
 *,
 *::before,
 *::after {
@@ -28,7 +21,6 @@ body {
   -webkit-user-select: none;
 }
 
-/* ---- Canvas ---- */
 #game-canvas {
   display: block;
   position: fixed;
@@ -38,7 +30,6 @@ body {
   height: 100%;
 }
 
-/* ---- Lapisan UI ---- */
 #ui-layer {
   position: fixed;
   top: 0;
@@ -49,7 +40,6 @@ body {
   z-index: 10;
 }
 
-/* ---- HUD ---- */
 #hud {
   position: absolute;
   top: 0;
@@ -116,7 +106,6 @@ body {
   color: #A98BF0;
 }
 
-/* ---- Chip Kota Permanen di HUD ---- */
 #hud-city {
   min-width: 130px;
   max-width: 175px;
@@ -175,7 +164,6 @@ body {
   line-height: 1.1;
 }
 
-/* ---- Tombol jeda (pojok kanan atas) ---- */
 #btn-pause {
   position: absolute;
   top: 12px;
@@ -199,7 +187,6 @@ body {
   box-shadow: 1px 1px 0 #1F2A44;
 }
 
-/* ---- Tombol suara (pojok kiri atas) ---- */
 #btn-sound {
   position: absolute;
   top: 12px;
@@ -223,7 +210,6 @@ body {
   box-shadow: 1px 1px 0 #1F2A44;
 }
 
-/* ---- Panel modal (menu, jeda, game over) ---- */
 .modal-overlay {
   position: absolute;
   inset: 0;
@@ -310,7 +296,6 @@ body {
   display: block;
 }
 
-/* ---- Tombol utama ---- */
 .btn-primary {
   font-family: 'Fredoka', sans-serif;
   font-size: 22px;
@@ -361,7 +346,6 @@ body {
   box-shadow: 1px 1px 0 #1F2A44;
 }
 
-/* ---- Popup Pergantian Kota ---- */
 #city-popup {
   position: absolute;
   top: 86px;
@@ -451,7 +435,6 @@ body {
   }
 }
 
-/* Responsif Mobile untuk HUD & Chip Kota */
 @media (max-width: 480px) {
   #hud {
     padding: 8px 52px 0 52px;
@@ -514,7 +497,6 @@ body {
   }
 }
 
-/* ---- Pesan putar layar (mobile landscape) ---- */
 #rotate-msg {
   display: none;
   position: fixed;
@@ -538,7 +520,6 @@ body {
   }
 }
 
-/* ---- Safe area ---- */
 @supports (padding: env(safe-area-inset-top)) {
   #hud {
     padding-top: calc(12px + env(safe-area-inset-top));
@@ -555,7 +536,6 @@ body {
   }
 }
 
-/* ---- Preview mode ---- */
 #preview-bar {
   position: fixed;
   bottom: 0;
@@ -584,7 +564,6 @@ body {
   font-size: 11px;
 }
 
-/* ---- Rekor baru highlight ---- */
 .new-record {
   color: #FF9A3C !important;
   animation: record-pulse 0.5s ease infinite alternate;
@@ -600,16 +579,10 @@ body {
   }
 }
 
-/* ---- Hidden helper ---- */
 .hidden {
   display: none !important;
 }
 
-/* =========================================================
-   HALAMAN AWAL
-   Latar: scene 3D hidup (mobil + jalan bergulir). Tanpa overlay gelap.
-   Lapisan UI tidak menangkap sentuhan kecuali tombol.
-========================================================= */
 #screen-start {
   position: absolute;
   inset: 0;
@@ -799,7 +772,6 @@ body {
   }
 }
 
-/* ---- Panel Cara Bermain ---- */
 .howto-box {
   max-width: 440px;
   gap: 14px;
@@ -851,7 +823,6 @@ body {
   line-height: 1.3;
 }
 
-/* ---- Halaman awal: layar kecil / pendek ---- */
 @media (max-width: 480px) {
   .start-title-card {
     padding: 12px 22px 10px;

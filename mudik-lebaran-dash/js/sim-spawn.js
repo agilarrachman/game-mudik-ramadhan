@@ -64,7 +64,8 @@ speeds.forEach(function(spd) {
     var emptyLane = result.empty;
     var laneChange = Math.abs(emptyLane - lane);
     var gap = computeMinGapForChange(spd, laneChange);
-    var gapUsed = computeMinGap(spd); // gap yang sebenarnya diberikan (worst-case)
+    // Gap yang sebenarnya diberikan (worst-case)
+    var gapUsed = computeMinGap(spd);
 
     var relSpeed = spd - CONFIG.OBSTACLE_SPEED;
     var timeAvail = relSpeed > 0 ? gapUsed / relSpeed : 999;

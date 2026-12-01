@@ -1,10 +1,6 @@
-// input.js — Keyboard, sentuh, mouse
-// touch-action: none, tidak ada zoom dua ketukan, respons < 50 ms.
-
 (function() {
   'use strict';
 
-  // ---- State ----
   const state = {
     left:  false,
     right: false,
@@ -12,21 +8,19 @@
     enter: false,
   };
 
-  // Buffer satu input saat animasi sedang berlangsung
-  let bufferedDir = 0;  // -1 kiri, +1 kanan, 0 kosong
+  // Buffer satu input saat animasi berlangsung (-1 kiri, +1 kanan, 0 kosong)
+  let bufferedDir = 0;
 
-  let onShiftCallback  = null;  // dipanggil dengan (dir) = -1 atau +1
+  let onShiftCallback  = null;
   let onPauseCallback  = null;
   let onConfirmCallback = null;
 
-  // Waktu terakhir touch untuk debounce
   let lastTouchTime = 0;
   let touchStartX   = 0;
   let touchStartY   = 0;
-  const SWIPE_MIN   = 30;  // px minimum untuk dianggap swipe
+  const SWIPE_MIN   = 30;
   const DEBOUNCE_MS = 80;
 
-  // ---- Keyboard ----
   function onKeyDown(e) {
     switch (e.code) {
       case 'ArrowLeft':
@@ -52,7 +46,6 @@
     }
   }
 
-  // ---- Touch ----
   function onTouchStart(e) {
     if (e.target.closest('button, .modal-box')) return;
     e.preventDefault();
@@ -73,30 +66,26 @@
     const dy = touch.clientY - touchStartY;
 
     if (Math.abs(dx) >= SWIPE_MIN) {
-      // Swipe horizontal
       requestShift(dx > 0 ? 1 : -1);
       return;
     }
 
     if (Math.abs(dx) < 10 && Math.abs(dy) < 20) {
-      // Tap — kiri atau kanan layar
       const half = window.innerWidth / 2;
       requestShift(touch.clientX < half ? -1 : 1);
     }
   }
 
-  // ---- Mouse ----
   function onMouseClick(e) {
     if (e.target.closest('button, .modal-box, #ui-layer')) return;
     const half = window.innerWidth / 2;
     requestShift(e.clientX < half ? -1 : 1);
   }
 
-  // ---- API ----
   function requestShift(dir) {
     if (onShiftCallback) {
       const consumed = onShiftCallback(dir);
-      // consumed = false berarti sedang animasi, buffer input
+      // consumed = false berarti sedang animasi, simpan ke buffer
       if (consumed === false) bufferedDir = dir;
     }
   }

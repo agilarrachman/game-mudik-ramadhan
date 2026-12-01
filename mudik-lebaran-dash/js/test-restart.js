@@ -1,6 +1,4 @@
-// test-restart.js — Skrip pengujian 20 kali crash dan restart berturut-turut
-// Jalankan di console browser setelah game dimuat.
-// Usage: testRestart()
+// Skrip uji 20x crash dan restart di console browser: testRestart()
 
 function testRestart() {
   console.log('=== MULAI UJI RESTART 20x ===');
@@ -18,7 +16,6 @@ function testRestart() {
     run++;
     console.log('Run ke-' + run + '...');
 
-    // Simpan state kamera sebelum restart
     const camPosBefore = {
       x: window._camera ? window._camera.position.x : '?',
       y: window._camera ? window._camera.position.y : '?',
@@ -27,7 +24,6 @@ function testRestart() {
 
     const errors = [];
 
-    // Pantau error konsol
     const origError = console.error;
     console.error = function() {
       errors.push(Array.from(arguments).join(' '));
@@ -35,11 +31,9 @@ function testRestart() {
     };
 
     try {
-      // Trigger restart
       Game.resetGame();
       Game.start();
 
-      // Cek state kamera kembali normal
       setTimeout(function() {
         console.error = origError;
 
@@ -58,14 +52,11 @@ function testRestart() {
           fovOk: fovOk,
         });
 
-        // Trigger crash cepat
         if (run < MAX_RUNS) {
           setTimeout(function() {
-            // Simulasi crash
             if (window.Game && window.Game._triggerCrashForTest) {
               window.Game._triggerCrashForTest();
             }
-            // Tunggu crash selesai lalu restart
             setTimeout(doRun, 1500);
           }, 100);
         } else {
@@ -103,6 +94,4 @@ function testRestart() {
   doRun();
 }
 
-// Auto-expose _camera di main.js (tambahkan ke window)
-// Panggil di console: testRestart()
 console.log('test-restart.js dimuat. Ketik testRestart() di console untuk memulai.');

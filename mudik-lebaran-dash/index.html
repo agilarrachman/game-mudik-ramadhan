@@ -14,17 +14,14 @@
 
   <canvas id="game-canvas"></canvas>
 
-  <!-- Lapisan UI -->
   <div id="ui-layer">
 
-    <!-- HUD skor (saat bermain) -->
     <div id="hud" class="hidden">
       <div class="hud-block" id="hud-speed">
         <span class="hud-label">Kecepatan</span>
         <span class="hud-value">0<span class="hud-unit"> km/j</span></span>
       </div>
 
-      <!-- Chip Kota Permanen -->
       <div class="hud-block" id="hud-city">
         <div class="hud-city-top">
           <svg class="city-pin-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -50,7 +47,6 @@
       </div>
     </div>
 
-    <!-- Tombol jeda -->
     <button id="btn-pause" class="hidden" aria-label="Jeda">
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
         <rect x="4" y="3" width="4" height="14" rx="2" fill="#1F2A44" />
@@ -58,7 +54,6 @@
       </svg>
     </button>
 
-    <!-- Tombol suara -->
     <button id="btn-sound" aria-label="Suara">
       <svg id="icon-sound-on" width="22" height="20" viewBox="0 0 22 20" fill="none" aria-hidden="true">
         <path d="M2 7h4l5-5v18L6 13H2V7z" fill="#1F2A44" />
@@ -72,7 +67,6 @@
       </svg>
     </button>
 
-    <!-- Popup Pergantian Kota -->
     <div id="city-popup" class="city-popup-hidden" aria-live="polite">
       <div class="city-popup-card">
         <div class="city-popup-badge">
@@ -88,7 +82,6 @@
       </div>
     </div>
 
-    <!-- Halaman Awal -->
     <main id="screen-start">
       <div class="start-top">
         <span class="start-badge">
@@ -128,7 +121,6 @@
       </div>
     </main>
 
-    <!-- Panel Cara Bermain -->
     <div id="panel-howto" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="howto-title">
       <div class="modal-box howto-box">
         <div class="modal-title" id="howto-title">Cara Bermain</div>
@@ -155,7 +147,6 @@
       </div>
     </div>
 
-    <!-- Panel Jeda -->
     <div id="panel-pause" class="modal-overlay hidden">
       <div class="modal-box">
         <div class="modal-title">Jeda</div>
@@ -164,7 +155,6 @@
       </div>
     </div>
 
-    <!-- Panel Game Over -->
     <div id="panel-gameover" class="modal-overlay hidden">
       <div class="modal-box">
         <div class="modal-title" style="color:#F0525C;">Game Over</div>
@@ -190,9 +180,8 @@
       </div>
     </div>
 
-  </div><!-- /ui-layer -->
+  </div>
 
-  <!-- Pesan putar layar (mobile landscape) -->
   <div id="rotate-msg">
     <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
       <rect x="12" y="4" width="40" height="56" rx="8" stroke="#FFF4DA" stroke-width="4" />
@@ -202,7 +191,7 @@
     <div>Putar layar ke mode potret<br>untuk bermain.</div>
   </div>
 
-  <!-- Scripts — urutan penting -->
+  <!-- Urutan pemuatan script penting -->
   <script src="js/lib/three.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/car.js"></script>

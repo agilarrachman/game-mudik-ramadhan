@@ -1,11 +1,6 @@
-// audio.js — Audio prosedural via Web Audio API (tanpa berkas audio)
-// Berisi: backsound (musik latar), dengung mesin, dan efek suara (SFX).
-// Audio baru aktif setelah interaksi pertama pengguna (aturan autoplay browser).
-
 (function () {
   'use strict';
 
-  // ---- Volume (bisa diubah di config.js) ----
   const MUSIC_VOL = (typeof CONFIG !== 'undefined' && CONFIG.MUSIC_VOLUME != null) ? CONFIG.MUSIC_VOLUME : 0.5;
   const SFX_VOL = (typeof CONFIG !== 'undefined' && CONFIG.SFX_VOLUME != null) ? CONFIG.SFX_VOLUME : 0.8;
   const ENGINE_VOL = (typeof CONFIG !== 'undefined' && CONFIG.ENGINE_VOLUME != null) ? CONFIG.ENGINE_VOLUME : 0.5;
@@ -16,16 +11,13 @@
   let masterGain = null, musicBus = null, musicDuck = null, sfxBus = null, engineBus = null;
   let noiseBuf = null;
 
-  let enabled = true;          // preferensi suara (tombol speaker)
-  let mode = 'idle';           // idle | playing | paused | over
+  let enabled = true;
+  // idle | playing | paused | over
+  let mode = 'idle';
 
-  // Mesin
   let engineOsc1 = null, engineOsc2 = null, engineFilter = null, engineLfo = null;
   let engineSpeedT = 0;
 
-  // =========================================================
-  // KONTEKS AUDIO
-  // =========================================================
   function ensureCtx() {
     if (ctx) return true;
     try {
@@ -33,7 +25,6 @@
       if (!AC) return false;
       ctx = new AC();
 
-      // Rantai: bus -> master -> kompresor -> speaker
       const comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -14;
       comp.ratio.value = 4;
@@ -56,10 +47,9 @@
       sfxBus.connect(masterGain);
 
       engineBus = ctx.createGain();
-      engineBus.gain.value = 0.0;           // dinyalakan saat bermain
+      engineBus.gain.value = 0.0;
       engineBus.connect(masterGain);
 
-      // Buffer noise (dipakai ulang)
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -72,7 +62,6 @@
     }
   }
 
-  // Dipanggil dari gesture pengguna. Aman dipanggil berulang.
   function unlock() {
     if (!ensureCtx()) return;
     if (ctx.state === 'suspended') ctx.resume();
@@ -85,7 +74,7 @@
     if (mode === 'playing' || mode === 'paused') startMusicScheduler();
   }
 
-  // Buka audio pada interaksi pertama apa pun
+  // Audio baru aktif setelah interaksi pertama pengguna (aturan autoplay browser)
   ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev =>
     window.addEventListener(ev, unlock, { passive: true })
   );
@@ -96,9 +85,6 @@
     else if (ctx.state === 'suspended') ctx.resume();
   });
 
-  // =========================================================
-  // HELPER SUARA
-  // =========================================================
   function tone(freq, t, dur, type, vol, dest, o) {
     o = o || {};
     const osc = ctx.createOscillator();
@@ -139,9 +125,6 @@
     src.stop(t + dur + 0.05);
   }
 
-  // =========================================================
-  // MESIN
-  // =========================================================
   function buildEngine() {
     engineOsc1 = ctx.createOscillator();
     engineOsc2 = ctx.createOscillator();
@@ -161,9 +144,10 @@
     engineFilter.frequency.value = 800;
     engineFilter.Q.value = 3;
 
-    eg.gain.value = 0.14;                 // dasar
+    eg.gain.value = 0.14;
     engineLfo.type = 'sine';
-    engineLfo.frequency.value = 14;       // getaran "putt-putt"
+    // Getaran "putt-putt" mesin
+    engineLfo.frequency.value = 14;
     lfoDepth.gain.value = 0.05;
     engineLfo.connect(lfoDepth);
     lfoDepth.connect(eg.gain);
@@ -181,7 +165,6 @@
     engineBus.gain.setTargetAtTime(on ? ENGINE_VOL : 0.0, ctx.currentTime, on ? 0.15 : 0.08);
   }
 
-  // Dipanggil tiap frame dari game.js
   function updateEngine(speed) {
     if (!ctx || !engineOsc1) return;
     const span = (CONFIG.SPEED_MAX - CONFIG.SPEED_START) || 1;
@@ -195,27 +178,25 @@
     engineLfo.frequency.setTargetAtTime(12 + t * 22, now, 0.1);
   }
 
-  // =========================================================
-  // BACKSOUND (musik latar: ceria ala mudik, C - Am - F - G)
-  // =========================================================
   const BPM = 132;
-  const STEP = 60 / BPM / 2;             // not seperdelapan
-  const SCALE = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50]; // C D E G A C6
+  const STEP = 60 / BPM / 2;
+  const SCALE = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
 
   const CHORDS = [
-    { root: 130.81, notes: [261.63, 329.63, 392.00] },   // C
-    { root: 110.00, notes: [220.00, 261.63, 329.63] },   // Am
-    { root: 87.31, notes: [174.61, 220.00, 261.63] },   // F
-    { root: 98.00, notes: [196.00, 246.94, 293.66] },   // G
+    { root: 130.81, notes: [261.63, 329.63, 392.00] },
+    { root: 110.00, notes: [220.00, 261.63, 329.63] },
+    { root: 87.31, notes: [174.61, 220.00, 261.63] },
+    { root: 98.00, notes: [196.00, 246.94, 293.66] },
   ];
-  // Melodi: 4 bar x 8 langkah, -1 = jeda
+  // 4 bar x 8 langkah, -1 = jeda
   const MELODY = [
     [2, -1, 4, 2, 3, -1, 2, 0],
     [1, -1, 2, 0, 1, -1, 2, 4],
     [0, -1, 2, 3, 2, -1, 0, -1],
     [3, -1, 4, 5, 4, -1, 3, 2],
   ];
-  const BASS = [1, 0, 1, 0, 1.5, 0, 1, 0]; // pengali nada dasar, 0 = jeda
+  // Pengali nada dasar, 0 = jeda
+  const BASS = [1, 0, 1, 0, 1.5, 0, 1, 0];
 
   let schedTimer = null;
   let nextTime = 0;
@@ -226,27 +207,21 @@
     const s = idx % 8;
     const chord = CHORDS[bar];
 
-    // Kick
     if (s === 0 || s === 4 || s === 6) {
       tone(150, t, 0.22, 'sine', 0.9, musicBus, { slideTo: 45 });
     }
-    // Snare/tepuk
     if (s === 2 || s === 6) {
       noise(t, 0.14, 0.35, 'highpass', 1500, null, musicBus, 0.7);
     }
-    // Hi-hat di ketukan ganjil
     if (s % 2 === 1) {
       noise(t, 0.05, 0.16, 'highpass', 7000, null, musicBus, 0.7);
     }
-    // Bass
     if (BASS[s] > 0) {
       tone(chord.root * BASS[s] * 2, t, STEP * 1.6, 'sawtooth', 0.32, musicBus, { lp: 900 });
     }
-    // Chord stab di off-beat
     if (s % 2 === 1) {
       chord.notes.forEach(f => tone(f, t, STEP * 0.8, 'square', 0.06, musicBus, { lp: 2200 }));
     }
-    // Melodi
     const m = MELODY[bar][s];
     if (m >= 0) {
       tone(SCALE[m], t, STEP * 1.5, 'triangle', 0.30, musicBus, { attack: 0.008 });
@@ -279,9 +254,6 @@
     musicDuck.gain.setTargetAtTime(level, ctx.currentTime, tc || 0.1);
   }
 
-  // =========================================================
-  // EFEK SUARA (SFX)
-  // =========================================================
   function playSFX(type) {
     if (!ctx || !enabled) return;
     const t = ctx.currentTime;
@@ -294,17 +266,15 @@
         break;
       }
       case 'crash': {
-        // Mesin & musik berhenti, lalu bunyi tabrakan
         setEngine(false);
         setMusicLevel(0.0, 0.15);
         noise(t, 0.7, 1.0, 'lowpass', 2500, 150, out, 0.7);
         tone(130, t, 0.45, 'sine', 0.9, out, { slideTo: 40 });
         tone(220, t, 0.25, 'square', 0.25, out, { slideTo: 90, lp: 1200 });
-        tone(1800, t + 0.02, 0.18, 'square', 0.08, out, { slideTo: 700 }); // dentang logam
+        tone(1800, t + 0.02, 0.18, 'square', 0.08, out, { slideTo: 700 });
         break;
       }
       case 'horn': {
-        // Klakson "tin-tin"
         [0, 0.17].forEach(d => {
           tone(440, t + d, 0.13, 'square', 0.18, out, { lp: 2400 });
           tone(554, t + d, 0.13, 'square', 0.14, out, { lp: 2400 });
@@ -338,9 +308,6 @@
     }
   }
 
-  // =========================================================
-  // ALUR GAME (dipanggil dari main.js)
-  // =========================================================
   function startGame() {
     unlock();
     if (!ctx) return;
@@ -356,7 +323,8 @@
     if (mode !== 'playing') return;
     mode = 'paused';
     setEngine(false);
-    setMusicLevel(0.25, 0.1);       // musik pelan saat jeda
+    // Musik dipelankan saat jeda
+    setMusicLevel(0.25, 0.1);
   }
 
   function resumeGame() {
@@ -370,22 +338,19 @@
     mode = 'over';
     stopMusicScheduler();
     setEngine(false);
-    setMusicLevel(1.0, 0.05);       // siap untuk main lagi
+    setMusicLevel(1.0, 0.05);
     playSFX(isNewRecord ? 'record' : 'gameover');
   }
 
-  // =========================================================
-  // TOGGLE SUARA
-  // =========================================================
   function setEnabled(val) {
     enabled = !!val;
     if (ctx) masterGain.gain.setTargetAtTime(enabled ? 1.0 : 0.0, ctx.currentTime, 0.05);
   }
   function isEnabled() { return enabled; }
 
-  // Ekspor global
   window.Audio3D = {
-    resume: unlock,          // kompatibel dengan kode lama
+    // Kompatibel dengan pemanggil lama
+    resume: unlock,
     unlock,
     startGame, pauseGame, resumeGame, gameOver,
     updateEngine,
