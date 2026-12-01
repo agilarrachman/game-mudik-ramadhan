@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script>/* Fonts load via JS injection so a slow/blocked font CDN can never stall page parsing or first paint; font-display=swap in the URL handles the swap. */
 (function(){var fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap';document.head.appendChild(fl);})();</script>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css"/>
 </head>
 <body>
 <div id="game" aria-label="Arena 3D Steal the Lebaran"></div>
@@ -42,59 +42,55 @@
   <div class="inner">
     <img class="hd-ic" src="assets/hd-speed.png" alt="Ikon petir kecepatan">
     <p><b>BELI SPEED biar gampang mencuri!</b><br>Penjaga makin cepat di ruangan jauh. Naikkan speed mulai 100 koin — tombolnya ada di sisi kanan 👉</p>
-    <button id="btnSpeedAlert">⚡ BELI</button>
+    <button id="btnSpeedAlert">BELI</button>
   </div>
   <button id="speedAlertClose" aria-label="Tutup pengingat speed">✕</button>
 </div>
 
 <div class="hud" id="carryBar"></div>
-<div id="hint">⌨️ WASD / panah: jalan • Shift: lari • E / Spasi: ambil &amp; buka • 🖱️ Seret mouse: putar kamera • 📱 Sentuh &amp; seret layar ke segala arah: bergerak (joystick tak terlihat di seluruh layar)</div>
+<div id="hint">⌨️ WASD / panah: jalan • Shift: lari • E / Spasi: ambil • 🖱️ Seret mouse: putar kamera • 📱 Sentuh &amp; seret layar ke segala arah: bergerak (joystick tak terlihat di seluruh layar)</div>
 
 <div id="controls">
   <div id="actions">
-    <button id="btnAction">MASUK<br>TAMAN!</button>
+    <button id="btnAction" disabled>AMBIL</button>
   </div>
 </div>
 
 <div id="dock" aria-label="Menu utama game">
   <button class="dockbtn" id="btnCatalog" aria-label="Buka katalog koleksi — hadiah Basic sampai Secret">
     <img class="hd-ic" src="assets/hd-chest.png" alt="">
-    <span class="txt"><b>📖 KATALOG</b><small id="dockColSub">20 item • Basic–Secret</small></span>
+    <span class="txt"><b>KATALOG</b><small id="dockColSub">20 item • Basic–Secret</small></span>
   </button>
   <button class="dockbtn speed attention" id="btnSpeed" aria-label="Beli upgrade speed — biar gampang kabur saat mencuri">
     <span class="badge">BUAT KABUR!</span>
     <img class="hd-ic" src="assets/hd-speed.png" alt="">
-    <span class="txt"><b>⚡ BELI SPEED</b><small id="dockSpeedSub">Lv 1 • mulai 100 🪙</small></span>
+    <span class="txt"><b>BELI SPEED</b><small id="dockSpeedSub">Lv 1 • mulai 100 koin</small></span>
   </button>
   <button class="dockbtn hadiah" id="btnRooms" aria-label="Peta ruangan Pemula, Penakluk, Sang Legenda, dan ruangan rahasia">
     <img class="hd-ic" src="assets/hd-portal.png" alt="">
-    <span class="txt"><b>🚪 RUANGAN</b><small>Pemula – Legenda</small></span>
+    <span class="txt"><b>RUANGAN</b><small>Pemula – Legenda</small></span>
   </button>
   <button class="dockbtn" id="btnUpg" aria-label="Buka upgrade markas">
     <img class="hd-ic" src="assets/hd-crown.png" alt="">
-    <span class="txt"><b>👑 MARKAS</b><small>Luck &amp; etalase</small></span>
+    <span class="txt"><b>MARKAS</b><small>Luck &amp; etalase</small></span>
   </button>
   <button class="dockbtn outfit" id="btnOutfit" aria-label="Ganti character pemain">
     <img class="hd-ic" src="assets/hd-character.png" alt="">
-    <span class="txt"><b>🧒 CHARACTER</b><small id="dockOutfitSub">GANTI CHARACTER</small></span>
+    <span class="txt"><b>CHARACTER</b><small id="dockOutfitSub">GANTI CHARACTER</small></span>
   </button>
 </div>
 
 <div id="start">
   <div id="startCard">
     <h1>STEAL THE <span>LEBARAN</span></h1>
-    <p>Jelajahi <b>3 ruangan</b> — <b>Ruangan Pemula</b>, <b>Ruangan Penakluk</b>, dan <b>Ruangan Sang Legenda</b> — tiap ruangan dijaga monster berbeda ukuran: <b>Si Penjaga Jahat</b> yang kecil, <b>Penjaga Sangat Jahat</b> yang sedang, dan <b>Mister Penjaga Sangat Jahat</b> yang besar, masing-masing dengan skin &amp; glow sendiri. Di balik tebing raksasa di utara konon ada ruangan rahasia berisi 5 katalog spesial, dijaga bos <b>Ketua Para Penjaga Jahat</b> yang RAKSASA — tapi wujudnya belum terlihat. Lengkapi <b>15 katalog</b> dan saksikan sendiri ruangan itu muncul dari dalam bumi! Total cuma <b>20 katalog</b> untuk tamat!</p>
     <div class="featRow">
-      <div class="feat"><img src="assets/hd-chest.png" alt="Peti katalog koleksi"><b>📖 KATALOG</b><small>20 hadiah<br>Basic – Secret</small></div>
-      <div class="feat"><img src="assets/hd-speed.png" alt="Petir beli speed"><b>⚡ BELI SPEED</b><small>Biar gampang kabur<br>mulai 100 🪙</small></div>
-      <div class="feat"><img src="assets/hd-gift.png" alt="Kotak hadiah Lebaran"><b>🎁 BUKA HADIAH</b><small>Cuma bisa dibuka<br>di Zona Aman</small></div>
+      <div class="feat"><img src="assets/hd-chest.png" alt="Peti katalog koleksi"><b>KATALOG</b><small>20 hadiah<br>Basic – Secret</small></div>
+      <div class="feat"><img src="assets/hd-speed.png" alt="Petir beli speed"><b>BELI SPEED</b><small>Biar gampang kabur<br>mulai 100 koin</small></div>
+      <div class="feat"><img src="assets/hd-gift.png" alt="Kotak hadiah Lebaran"><b>HADIAH OTOMATIS</b><small>Langsung terbuka<br>di Zona Aman</small></div>
     </div>
-    <div class="steps">
-      <span class="step"><i>1</i>Masuk ruangan</span><span class="step"><i>2</i>Ambil barang</span><span class="step"><i>3</i>Penjaga ngejar terus — kabur ke zona aman!</span><span class="step"><i>4</i>Buka hadiah &amp; upgrade speed</span>
-    </div>
-    <button class="bigbtn" id="btnStart">▶ MULAI MAIN</button>
-    <button id="btnStartSpeed">⚡ BELI SPEED DULU — BIAR GAMPANG MENCURI!</button>
-    <p class="fineprint">Hadiah HANYA bisa dibuka setelah selamat sampai zona aman. Ruangan Penakluk &amp; Sang Legenda terbuka dari ekstraksi berhasil; ruangan rahasia masih tersembunyi di dalam bumi — kumpulkan 15 katalog untuk membukanya. Tertangkap = barang jatuh! Di HP: sentuh &amp; seret layar ke segala arah untuk bergerak — joystick-nya tak terlihat, seluruh layar adalah joystick.</p>
+    <button class="bigbtn" id="btnStart">MULAI MAIN</button>
+    <button id="btnStartSpeed">BELI SPEED DULU — BIAR GAMPANG MENCURI!</button>
+    <button id="btnTutReplay" type="button">PUTAR TUTORIAL</button>
   </div>
 </div>
 
@@ -107,8 +103,7 @@
       <div id="rarityBig"></div>
       <div id="rewardName">Siap dibuka…</div>
       <div id="rewardMeta">Goyang-goyang dulu biar seru!</div>
-      <button class="bigbtn" id="btnOpen">BUKA SEKARANG!</button>
-      <button class="bigbtn" id="btnCollect" style="display:none;background:var(--gold);color:var(--ink)">KOLEKSI! +<span id="coinGain">0</span> 🪙</button>
+      <button class="bigbtn" id="btnCollect" style="display:none;background:var(--gold);color:var(--ink)">KOLEKSI! +<span id="coinGain">0</span> KOIN</button>
     </div>
   </div>
 </div>
@@ -163,6 +158,26 @@
   <div class="sheet" style="max-width:460px">
     <header><h2>Upgrade Markas</h2><button class="xbtn" data-close="upgModal" aria-label="Tutup">✕</button></header>
     <div class="body" id="upgList"></div>
+  </div>
+</div>
+
+<!-- FIRST-TIME TUTORIAL OVERLAY -->
+<div id="tutUI" aria-live="polite">
+  <div id="tutRing" aria-hidden="true"></div>
+  <div id="tutArrow" aria-hidden="true"><div class="arr-in"><svg viewBox="0 0 54 64" width="100%" height="100%"><path d="M27 60 L8 30 L20 30 L20 6 Q20 3 23 3 L31 3 Q34 3 34 6 L34 30 L46 30 Z" fill="#ffb627" stroke="#2b2118" stroke-width="3.5" stroke-linejoin="round"/></svg></div></div>
+  <div id="tutCard">
+    <div id="tutStepLabel">TUTORIAL • LANGKAH 1 / 6</div>
+    <div id="tutTitle">👋 Ayo Bergerak!</div>
+    <p id="tutText"></p>
+    <div id="tutDots"><button id="tutSkip" type="button">Lewati Tutorial</button></div>
+  </div>
+</div>
+<div id="tutDone" role="dialog" aria-label="Tutorial selesai">
+  <div class="td-card">
+    <div class="td-emo">🎉</div>
+    <h2>Tutorial Completed!</h2>
+    <p>Selamat bermain! Curi item, kabur dari Penjaga Jahat, dan lengkapi 20 katalog Lebaran!</p>
+    <button class="bigbtn" id="btnTutDone">MULAI BERMAIN</button>
   </div>
 </div>
 
