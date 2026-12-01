@@ -315,7 +315,7 @@ async function startGame() {
   gameState = new GameState(audio, onGameEvent, DEBUG_OPTS);
   scene3D.setUnlockedTier(gameState.diff.unlockTier, gameState.diff.plateBUnlocked);
   scene3D.setActivePlate('a');
-  ui.initContainerLabels(gameState.diff.unlockTier);
+  ui.initMenuCatalog(gameState.diff.unlockTier);
 
   // Ensure progress bar hits 100% and first frame paints before hiding loading
   ui.setLoadingProgress(1);
@@ -340,7 +340,6 @@ async function startGame() {
     }
 
     ui.updateBubblePositions(scene3D);
-    ui.updateContainerLabelPositions(scene3D);
     for (const c of gameState.customers) {
       if (c.state === 'WAITING' || c.state === 'IMPATIENT') {
         ui.updateCustomerPatience(c.id, c.patienceLeft / c.patienceMax);
@@ -372,7 +371,7 @@ function onGameEvent(event, data) {
 
     case 'difficulty_step':
       scene3D.setUnlockedTier(data.diff.unlockTier, data.diff.plateBUnlocked);
-      ui.updateContainerLabelsTier(data.diff.unlockTier);
+      ui.updateMenuTier(data.diff.unlockTier);
       if (data.newPlateB) {
         ui.setPlateBUnlocked(true);
         ui.showToast('Piring B Terbuka!', 'success');

@@ -233,8 +233,6 @@
       <div class="combo-decay" id="combo-decay"></div>
     </div>
 
-    <div class="container-labels-layer" id="container-labels-layer"></div>
-
     <div class="unlock-strip hidden" id="unlock-strip"></div>
 
     <div class="customer-bubbles-layer" id="customer-bubbles-layer"></div>
@@ -250,6 +248,17 @@
       </svg>
       <span>Buang</span>
     </div>
+
+    <button class="catalog-btn" id="btn-catalog" aria-label="Daftar menu">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" />
+        <path d="M4 21V5" />
+        <path d="M9 8h6" />
+        <path d="M9 12h6" />
+      </svg>
+      <span>Menu</span>
+    </button>
 
     <div class="drag-hint" id="drag-hint">Seret bahan ke piring, lalu seret piring ke pelanggan</div>
 
@@ -341,6 +350,16 @@
       </ul>
       <div class="modal-buttons">
         <button class="btn btn-primary" id="btn-howto-close">Mengerti!</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-catalog" class="screen overlay">
+    <div class="modal-box catalog-box">
+      <h2>Daftar Menu</h2>
+      <div class="catalog-grid" id="catalog-grid"></div>
+      <div class="modal-buttons">
+        <button class="btn btn-primary" id="btn-catalog-close">Tutup</button>
       </div>
     </div>
   </div>

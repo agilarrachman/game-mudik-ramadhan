@@ -171,7 +171,7 @@ export class Scene3D {
         this.scene.add(c); temp.push(c); customers.push(c);
       }
 
-      try { if (this.renderer.compileAsync) await this.renderer.compileAsync(this.scene, this.camera); } catch {}
+      try { if (this.renderer.compileAsync) await this.renderer.compileAsync(this.scene, this.camera); } catch { }
       this.renderer.render(this.scene, this.camera);
     } catch (err) {
       console.warn('[warmUp] dilewati:', err);
@@ -994,13 +994,6 @@ export class Scene3D {
     return home ? this._projectToScreen(home) : null;
   }
 
-  getContainerLabelScreenPos(ingredientId) {
-    const entry = this.containers.get(ingredientId);
-    if (!entry || !entry.unlocked) return null;
-    const depth = 0.30 * (this.baseContainerScale || 1);
-    return this._projectToScreen(new THREE.Vector3(entry.basePos.x, entry.basePos.y + 0.01, entry.basePos.z + depth));
-  }
-
   // Align 3D customers directly underneath their Order Rail card centers
   alignCustomersToScreenX(centerXMap) {
     if (!this.camera || !centerXMap) return;
@@ -1530,7 +1523,7 @@ export class MenuScene {
       this._uploadTextures(m);
       try {
         if (this.renderer.compileAsync) await this.renderer.compileAsync(this.scene, this.camera);
-      } catch {}
+      } catch { }
       if (this._destroyed) return;
 
       entry.spawnAt = this.time;

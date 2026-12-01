@@ -14,14 +14,12 @@ export class UI {
     this.currentScreen = 'loading';
     this.thumbnails = {};
     this.customerBubbles = new Map();
-    this.containerLabels = new Map();
+    this.unlockTier = 0;
     this.hintsEnabled = true;
     this._hud = {};
     this._railDirty = true;
     this._railFrame = 0;
     this._bubbleRects = new Map();
-    this._labelsDirty = true;
-    this._labelFrame = 0;
     this._hoverBubbleKey = '';
     this._combo = { streak: -1, ratio: -1 };
 
@@ -137,8 +135,8 @@ export class UI {
   }
 
   // Plates are selected by tapping 3D plates directly; no separate tab UI
-  setPlateBUnlocked() {}
-  highlightActivePlate() {}
+  setPlateBUnlocked() { }
+  highlightActivePlate() { }
 
   isOverTrash(clientX, clientY) {
     const el = document.getElementById('trash-zone');
@@ -156,69 +154,54 @@ export class UI {
   }
 
   setDragging(active) {
-    document.getElementById('container-labels-layer')?.classList.toggle('dragging', !!active);
+    document.getElementById('btn-catalog')?.classList.toggle('dragging', !!active);
   }
 
-  initContainerLabels(unlockTier) {
-    const layer = document.getElementById('container-labels-layer');
-    if (!layer) return;
-    layer.innerHTML = '';
-    this.containerLabels.clear();
-
-    for (const ing of INGREDIENTS) {
-      const el = document.createElement('div');
-      el.className = 'container-label';
-      el.dataset.ingredientId = ing.id;
-      layer.appendChild(el);
-      this.containerLabels.set(ing.id, el);
-    }
-    this.updateContainerLabelsTier(unlockTier);
+  initMenuCatalog(unlockTier) {
+    this.closeCatalog();
+    this.updateMenuTier(unlockTier);
   }
 
-  updateContainerLabelsTier(unlockTier) {
-    this._labelsDirty = true;
-    for (const ing of INGREDIENTS) {
-      const el = this.containerLabels.get(ing.id);
-      if (!el) continue;
-      const unlocked = ing.unlockAt <= unlockTier;
-      el.classList.toggle('hidden', !unlocked);
-      if (unlocked) {
-        const kPrice = (ing.price / 1000).toFixed(ing.price % 1000 === 0 ? 0 : 1);
-        el.innerHTML = `<span class="cl-name">${ing.name}</span><span class="cl-price">${kPrice}rb</span>`;
-      }
-    }
+  updateMenuTier(unlockTier) {
+    this.unlockTier = unlockTier;
     const strip = document.getElementById('unlock-strip');
-    if (strip) {
-      if (unlockTier < 3) {
-        strip.classList.remove('hidden');
-        strip.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z"/></svg><span>Menu baru di Hari ${unlockTier + 2}</span>`;
-      } else {
-        strip.classList.add('hidden');
-      }
+    if (!strip) return;
+    if (unlockTier < 3) {
+      strip.classList.remove('hidden');
+      strip.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z"/></svg><span>Menu baru di Hari ${unlockTier + 2}</span>`;
+    } else {
+      strip.classList.add('hidden');
     }
+  }
+
+  renderCatalog() {
+    const grid = document.getElementById('catalog-grid');
+    if (!grid) return;
+    grid.innerHTML = INGREDIENTS.map(ing => {
+      const unlocked = ing.unlockAt <= this.unlockTier;
+      const src = this.thumbnails[ing.id] || getFallbackThumb(ing.id);
+      const meta = unlocked
+        ? `Rp ${ing.price.toLocaleString('id-ID')}`
+        : `Hari ${ing.unlockAt + 1}`;
+      return `<div class="catalog-item${unlocked ? '' : ' locked'}">
+        <img src="${src}" alt="" draggable="false">
+        <span class="catalog-name">${ing.name}</span>
+        <span class="catalog-meta">${meta}</span>
+      </div>`;
+    }).join('');
+  }
+
+  openCatalog() {
+    this.renderCatalog();
+    this.showOverlay('catalog');
+  }
+
+  closeCatalog() {
+    this.hideOverlay('catalog');
   }
 
   markLayoutDirty() {
     this._railDirty = true;
-    this._labelsDirty = true;
-  }
-
-  updateContainerLabelPositions(scene3D) {
-    if (!scene3D) return;
-    // Static camera & containers: recompute only on tier/resize or periodic safety refresh
-    this._labelFrame++;
-    if (!this._labelsDirty && this._labelFrame % 45 !== 0) return;
-    this._labelsDirty = false;
-    for (const [id, el] of this.containerLabels.entries()) {
-      if (el.classList.contains('hidden')) continue;
-      const pos = scene3D.getContainerLabelScreenPos(id);
-      if (!pos) continue;
-      const x = Math.round(pos.x);
-      const y = Math.round(pos.y);
-      if (el._x === x && el._y === y) continue;
-      el._x = x; el._y = y;
-      el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -2px)`;
-    }
   }
 
   spawnCustomerBubble(customer) {
@@ -413,9 +396,7 @@ export class UI {
     const layer = document.getElementById('customer-bubbles-layer');
     if (layer) layer.innerHTML = '';
     this.customerBubbles.clear();
-    const cl = document.getElementById('container-labels-layer');
-    if (cl) cl.innerHTML = '';
-    this.containerLabels.clear();
+    this.closeCatalog();
   }
 
   _bindButtons() {
@@ -439,11 +420,13 @@ export class UI {
       btn?.setAttribute('aria-label', isMuted ? 'Nyalakan suara' : 'Bisukan suara');
       if (!isMuted) this.audio?.playSfx('button');
     });
+    document.getElementById('btn-catalog')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.onPause?.(); this.openCatalog(); });
+    document.getElementById('btn-catalog-close')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.closeCatalog(); this.onResume?.(); });
     document.getElementById('btn-pause')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.onPause?.(); this.showOverlay('pause'); });
 
-    document.getElementById('btn-resume')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.hideOverlay('pause'); this.onResume?.(); });
-    document.getElementById('btn-restart')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.hideOverlay('pause'); this.onRestart?.(); });
-    document.getElementById('btn-quit-to-menu')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.hideOverlay('pause'); this.onQuitToMenu?.(); });
+    document.getElementById('btn-resume')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.hideOverlay('pause'); this.closeCatalog(); this.onResume?.(); });
+    document.getElementById('btn-restart')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.hideOverlay('pause'); this.closeCatalog(); this.onRestart?.(); });
+    document.getElementById('btn-quit-to-menu')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.hideOverlay('pause'); this.closeCatalog(); this.onQuitToMenu?.(); });
 
     document.getElementById('btn-retry-go')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.hideOverlay('gameover'); this.onRestart?.(); });
     document.getElementById('btn-menu-go')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.hideOverlay('gameover'); this.onQuitToMenu?.(); });
