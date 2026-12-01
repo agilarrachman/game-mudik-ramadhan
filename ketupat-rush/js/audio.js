@@ -1,4 +1,4 @@
-// js/audio.js — Web Audio API procedural music & SFX
+const MUSIC_URL = new URL('../assets/audio/ketupat-rush-bgm.wav', import.meta.url).href;
 
 export class AudioManager {
   constructor() {
@@ -10,145 +10,150 @@ export class AudioManager {
     this.musicVol = 0.45;
     this.sfxVol = 0.7;
     this.started = false;
-    this.musicNodes = [];
-    this.beatInterval = null;
-    this.noteIndex = 0;
-
-    // Angklung/gamelan-ish pentatonic scale (Hz)
-    this.scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00];
-    this.bassScale = [65.41, 73.42, 82.41, 98.00, 110.00, 130.81];
-    this.melodyPattern = [0, 2, 4, 5, 2, 4, 7, 5, 4, 2, 0, 4, 5, 7, 4, 2];
-    this.bassPattern = [0, 0, 2, 2, 0, 0, 3, 3];
-    this.bpm = 112;
-    this.beatMs = 60000 / this.bpm;
+    this.musicShouldPlay = false;
+    this.musicBuffer = null;
+    this.musicLoadPromise = null;
+    this.musicSource = null;
+    this.musicOffset = 0;
+    this.musicStartTime = 0;
+    this._unlockBound = false;
+    this._onGestureHandler = null;
+    this._bindUnlock();
   }
 
-  async init() {
-    if (this.ctx) return;
-    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  init() {
+    if (this.ctx) return Promise.resolve();
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return Promise.resolve();
+    this.ctx = new AudioCtx();
     this.musicGain = this.ctx.createGain();
     this.sfxGain = this.ctx.createGain();
-    this.musicGain.gain.value = this.musicVol;
-    this.sfxGain.gain.value = this.sfxVol;
+    this.musicGain.gain.value = this.musicMuted ? 0 : this.musicVol;
+    this.sfxGain.gain.value = this.sfxMuted ? 0 : this.sfxVol;
     this.musicGain.connect(this.ctx.destination);
     this.sfxGain.connect(this.ctx.destination);
+    this.ctx.onstatechange = () => this._handleContextStateChange();
     this.started = true;
+    this._loadMusic();
+    return Promise.resolve();
   }
 
-  resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); }
-
-  startMusic() {
-    if (!this.ctx) return;
-    this._stopMusic();
-    this._scheduleLoop();
-  }
-
-  _scheduleLoop() {
-    if (!this.ctx) return;
-    let beat = 0;
-    const tick = () => {
+  _bindUnlock() {
+    if (this._unlockBound || typeof window === 'undefined') return;
+    this._unlockBound = true;
+    this._onGestureHandler = () => {
+      if (!this.ctx) this.init();
       if (!this.ctx) return;
-      const t = this.ctx.currentTime;
-      this._playMelodyNote(beat, t);
-      this._playBassNote(beat, t);
-      if (beat % 4 === 0) this._playPerc(t, 'kick');
-      if (beat % 4 === 2) this._playPerc(t, 'snare');
-      if (beat % 2 === 1) this._playPerc(t, 'hat');
-      beat++;
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().then(() => this._handleContextStateChange()).catch(() => {});
+      } else {
+        this._handleContextStateChange();
+      }
     };
-    tick();
-    this.beatInterval = setInterval(tick, this.beatMs);
+    ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev =>
+      window.addEventListener(ev, this._onGestureHandler, { passive: true, capture: true })
+    );
   }
 
-  _stopMusic() {
-    clearInterval(this.beatInterval);
-    this.beatInterval = null;
+  _unbindUnlock() {
+    if (!this._unlockBound || typeof window === 'undefined' || !this._onGestureHandler) return;
+    ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev =>
+      window.removeEventListener(ev, this._onGestureHandler, { passive: true, capture: true })
+    );
+    this._unlockBound = false;
+    this._onGestureHandler = null;
   }
 
-  _playMelodyNote(beat, t) {
-    if (this.musicMuted) return;
-    const idx = this.melodyPattern[beat % this.melodyPattern.length];
-    const freq = this.scale[idx];
-    const dur = this.beatMs / 1000 * 0.5;
-
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(gain);
-    gain.connect(this.musicGain);
-    osc.start(t);
-    osc.stop(t + dur + 0.05);
-  }
-
-  _playBassNote(beat, t) {
-    if (this.musicMuted) return;
-    if (beat % 2 !== 0) return;
-    const idx = this.bassPattern[(beat / 2) % this.bassPattern.length];
-    const freq = this.bassScale[idx];
-    const dur = this.beatMs / 1000 * 0.8;
-
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.22, t + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(gain);
-    gain.connect(this.musicGain);
-    osc.start(t);
-    osc.stop(t + dur + 0.05);
-  }
-
-  _getNoise(key, seconds, amp) {
-    this._noiseCache = this._noiseCache || {};
-    const cached = this._noiseCache[key];
-    if (cached && cached.sampleRate === this.ctx.sampleRate) return cached;
-    const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * seconds), this.ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * amp;
-    this._noiseCache[key] = buf;
-    return buf;
-  }
-
-  _playPerc(t, type) {
-    if (this.musicMuted) return;
-    const gain = this.ctx.createGain();
-    gain.connect(this.musicGain);
-
-    if (type === 'kick') {
-      const osc = this.ctx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(150, t);
-      osc.frequency.exponentialRampToValueAtTime(0.01, t + 0.3);
-      gain.gain.setValueAtTime(0.3, t);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
-      osc.connect(gain);
-      osc.start(t); osc.stop(t + 0.35);
-    } else if (type === 'snare') {
-      const src = this.ctx.createBufferSource();
-      src.buffer = this._getNoise('snare', 0.15, 0.5); // buffer derau di-cache, tidak diisi ulang tiap ketukan
-      gain.gain.setValueAtTime(0.15, t);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
-      src.connect(gain);
-      src.start(t);
-    } else if (type === 'hat') {
-      const src = this.ctx.createBufferSource();
-      src.buffer = this._getNoise('hat', 0.05, 0.3);
-      const hpf = this.ctx.createBiquadFilter();
-      hpf.type = 'highpass'; hpf.frequency.value = 8000;
-      src.connect(hpf); hpf.connect(gain);
-      gain.gain.setValueAtTime(0.08, t);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-      src.start(t);
+  _handleContextStateChange() {
+    if (!this.ctx) return;
+    if (this.ctx.state === 'running') {
+      this._unbindUnlock();
+      this._tryStartMusic();
     }
   }
 
-  stopMusic() { this._stopMusic(); }
+  _loadMusic() {
+    if (this.musicBuffer) return Promise.resolve(this.musicBuffer);
+    if (this.musicLoadPromise) return this.musicLoadPromise;
+    if (!this.ctx || typeof fetch === 'undefined') return Promise.resolve(null);
+
+    this.musicLoadPromise = fetch(MUSIC_URL)
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status} loading BGM`);
+        return res.arrayBuffer();
+      })
+      .then(buf => this.ctx.decodeAudioData(buf))
+      .then(decoded => {
+        this.musicBuffer = decoded;
+        this._tryStartMusic();
+        return decoded;
+      })
+      .catch(err => {
+        console.warn('[AudioManager] Gagal memuat musik latar:', err);
+        this.musicLoadPromise = null;
+        return null;
+      });
+    return this.musicLoadPromise;
+  }
+
+  resume() {
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().then(() => this._handleContextStateChange()).catch(() => {});
+    }
+  }
+
+  startMusic() {
+    this.musicShouldPlay = true;
+    if (!this.ctx) this.init();
+    if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().then(() => this._handleContextStateChange()).catch(() => {});
+    }
+    this._loadMusic();
+    this._tryStartMusic();
+  }
+
+  _tryStartMusic() {
+    if (!this.musicShouldPlay || !this.ctx || this.ctx.state !== 'running') return;
+    if (!this.musicBuffer || this.musicSource) return;
+    this._startBufferLoop();
+  }
+
+  _startBufferLoop() {
+    if (!this.ctx || !this.musicBuffer || this.musicSource) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.musicBuffer;
+    src.loop = true;
+    src.connect(this.musicGain);
+
+    const dur = this.musicBuffer.duration || 0;
+    const offset = dur > 0 ? (this.musicOffset % dur) : 0;
+    src.start(0, offset);
+    this.musicStartTime = this.ctx.currentTime - offset;
+    this.musicSource = src;
+  }
+
+  _stopMusic({ reset = false } = {}) {
+    if (this.musicSource) {
+      if (this.ctx && this.musicBuffer && this.musicBuffer.duration > 0) {
+        this.musicOffset = reset
+          ? 0
+          : (this.ctx.currentTime - this.musicStartTime) % this.musicBuffer.duration;
+      } else if (reset) {
+        this.musicOffset = 0;
+      }
+      try { this.musicSource.stop(); } catch {}
+      try { this.musicSource.disconnect(); } catch {}
+      this.musicSource = null;
+    } else if (reset) {
+      this.musicOffset = 0;
+    }
+  }
+
+  stopMusic(options) {
+    this.musicShouldPlay = false;
+    this._stopMusic(options);
+  }
 
   playSfx(type) {
     if (!this.ctx || this.sfxMuted) return;

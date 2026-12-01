@@ -1,4 +1,3 @@
-// js/food/noise.js — Seeded PRNG, 2D/3D value/fBm noise, geometry displacement & Poisson sampling
 import * as THREE from 'three';
 
 export function mulberry32(seed = 1) {
@@ -100,10 +99,7 @@ export function fbm3D(x, y, z, octaves = 3, seed = 1) {
   return val / norm;
 }
 
-/**
- * Displace geometry vertices organically using seeded 3D fBm noise.
- * Uses vertex position (not normal) for seam-free displacement on closed spheres/icosahedrons.
- */
+// Uses vertex position instead of normal for seam-free displacement on closed meshes
 export function displaceGeometry(geo, amount = 0.08, freq = 2.4, seed = 1, octaves = 2) {
   const pos = geo.attributes.position;
   const v = new THREE.Vector3();
@@ -121,9 +117,6 @@ export function displaceGeometry(geo, amount = 0.08, freq = 2.4, seed = 1, octav
   return geo;
 }
 
-/**
- * Create a rounded cube (no sharp BoxGeometry edges) by normalizing/blending a subdivided BoxGeometry.
- */
 export function createRoundedBoxGeo(w = 1, h = 1, d = 1, segs = 4, radiusRatio = 0.28) {
   const geo = new THREE.BoxGeometry(w, h, d, segs, segs, segs);
   const pos = geo.attributes.position;
@@ -158,9 +151,6 @@ export function createRoundedBoxGeo(w = 1, h = 1, d = 1, segs = 4, radiusRatio =
   return geo;
 }
 
-/**
- * Rejection / Poisson-disc sampling inside a 2D disk of `radius`.
- */
 export function samplePoissonDisk(radius, count, minDist, rng, maxAttempts = 45) {
   const pts = [];
   const minDistSq = minDist * minDist;

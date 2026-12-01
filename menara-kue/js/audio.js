@@ -1,7 +1,3 @@
-// audio.js — Audio prosedural Menara Kue via Web Audio API (tanpa berkas audio)
-// Berisi: backsound (musik latar), dan efek suara (SFX) untuk semua aksi game.
-// Audio baru aktif setelah interaksi pertama pengguna (aturan autoplay browser).
-
 (function (global) {
     'use strict';
 
@@ -12,13 +8,11 @@
     let masterGain = null, musicDuck = null, musicBus = null, sfxBus = null;
     let noiseBuf = null;
 
-    let enabled = true;        // mengikuti tombol speaker
-    let mode = 'idle';         // idle | playing | paused
-    let intensity = 0;         // skor, membuat musik makin cepat
+    let enabled = true;
+    let mode = 'idle';
+    // Skor mempercepat tempo musik
+    let intensity = 0;
 
-    // =========================================================
-    // KONTEKS AUDIO
-    // =========================================================
     function ensureCtx() {
         if (ctx) return true;
         try {
@@ -60,7 +54,8 @@
     function unlock() {
         if (!ensureCtx()) return;
         if (ctx.state === 'suspended') ctx.resume();
-        try { // Trik iOS
+        // Trik iOS agar Web Audio aktif
+        try {
             const b = ctx.createBuffer(1, 1, 22050);
             const s = ctx.createBufferSource();
             s.buffer = b; s.connect(ctx.destination); s.start(0);
@@ -68,12 +63,11 @@
         if (mode !== 'idle') startScheduler();
     }
 
-    // Buka audio pada interaksi pertama (fase capture agar tidak terhalang handler lain)
+    // Fase capture agar tidak terhalang handler lain (aturan autoplay browser)
     ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev =>
         global.addEventListener(ev, unlock, { passive: true, capture: true })
     );
 
-    // Bunyi klik untuk semua tombol (kecuali tombol suara)
     global.addEventListener('pointerdown', e => {
         const b = e.target && e.target.closest && e.target.closest('button, a.sticker-btn');
         if (b && b.id !== 'btn-sound') playSFX('click');
@@ -85,9 +79,6 @@
         else if (ctx.state === 'suspended') ctx.resume();
     });
 
-    // =========================================================
-    // HELPER SUARA
-    // =========================================================
     function tone(freq, t, dur, type, vol, dest, o) {
         o = o || {};
         const osc = ctx.createOscillator();
@@ -126,22 +117,18 @@
         src.stop(t + dur + 0.05);
     }
 
-    // Nada ala marimba/lonceng: sedikit harmonik, peluruhan cepat
     function bell(freq, t, dur, vol, dest) {
         tone(freq, t, dur, 'sine', vol, dest);
         tone(freq * 2, t, dur * 0.6, 'sine', vol * 0.35, dest);
         tone(freq * 3.01, t, dur * 0.3, 'sine', vol * 0.12, dest);
     }
 
-    // =========================================================
-    // BACKSOUND (ceria, lembut, ala Lebaran: C - G - Am - F)
-    // =========================================================
-    const SCALE = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50]; // C D E G A C6
+    const SCALE = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
     const CHORDS = [
-        { bass: 130.81, notes: [261.63, 329.63, 392.00] },  // C
-        { bass: 196.00, notes: [246.94, 293.66, 392.00] },  // G
-        { bass: 220.00, notes: [261.63, 329.63, 440.00] },  // Am
-        { bass: 174.61, notes: [261.63, 349.23, 440.00] },  // F
+        { bass: 130.81, notes: [261.63, 329.63, 392.00] },
+        { bass: 196.00, notes: [246.94, 293.66, 392.00] },
+        { bass: 220.00, notes: [261.63, 329.63, 440.00] },
+        { bass: 174.61, notes: [261.63, 349.23, 440.00] },
     ];
     const MELODY = [
         [2, -1, 3, 4, 3, -1, 2, -1],
@@ -153,7 +140,8 @@
     let schedTimer = null, nextTime = 0, stepIdx = 0;
 
     function stepLen() {
-        const bpm = 112 + Math.min(intensity, 40) * 0.6;   // 112 -> 136 BPM
+        // 112 -> 136 BPM
+        const bpm = 112 + Math.min(intensity, 40) * 0.6;
         return 60 / bpm / 2;
     }
 
@@ -162,20 +150,15 @@
         const s = idx % 8;
         const ch = CHORDS[bar];
 
-        // Kick lembut + tepukan
         if (s === 0 || s === 4) tone(140, t, 0.2, 'sine', 0.7, musicBus, { slideTo: 45 });
         if (s === 4) noise(t, 0.10, 0.18, 'highpass', 1800, null, musicBus, 0.7);
-        // Shaker di ketukan ganjil
         if (s % 2 === 1) noise(t, 0.04, 0.10, 'highpass', 8000, null, musicBus, 0.7);
-        // Bass
         if (s === 0 || s === 3 || s === 4 || s === 7) {
             tone(ch.bass * 2, t, len * 1.8, 'triangle', 0.38, musicBus, { lp: 800 });
         }
-        // Petikan akor
         if (s === 2 || s === 6) {
             ch.notes.forEach(f => tone(f, t, len * 1.2, 'triangle', 0.10, musicBus));
         }
-        // Melodi marimba
         const m = MELODY[bar][s];
         if (m >= 0) bell(SCALE[m], t, len * 2.2, 0.26, musicBus);
     }
@@ -203,9 +186,6 @@
         if (ctx) musicDuck.gain.setTargetAtTime(v, ctx.currentTime, tc || 0.1);
     }
 
-    // =========================================================
-    // EFEK SUARA (SFX)
-    // =========================================================
     function playSFX(type, arg) {
         if (!ctx || !enabled) return;
         const t = ctx.currentTime;
@@ -216,39 +196,40 @@
                 tone(900, t, 0.06, 'square', 0.12, out, { lp: 3000 });
                 break;
 
-            case 'spawn': {   // Capit membawa kue baru turun
+            case 'spawn': {
                 noise(t, 0.28, 0.22, 'bandpass', 400, 1400, out, 1.5);
                 bell(1046.5, t + 0.22, 0.25, 0.12, out);
                 break;
             }
-            case 'release': { // Capit membuka lalu kue dijatuhkan
+            case 'release': {
                 tone(1500, t, 0.03, 'square', 0.14, out, { lp: 4000 });
                 tone(1100, t + 0.04, 0.03, 'square', 0.12, out, { lp: 4000 });
                 noise(t + 0.02, 0.14, 0.30, 'bandpass', 2200, 500, out, 1.0);
                 break;
             }
-            case 'land': {    // Kue mendarat
+            case 'land': {
                 tone(150, t, 0.18, 'sine', 0.9, out, { slideTo: 50 });
                 noise(t, 0.06, 0.35, 'lowpass', 1200, null, out, 0.7);
                 break;
             }
-            case 'perfect': { // arg = jumlah combo, nada naik tiap combo
+            case 'perfect': {
+                // arg = jumlah combo, nada naik tiap combo
                 const c = Math.min(arg || 1, 8);
                 const k = Math.pow(2, (c - 1) * 2 / 12);
                 tone(150, t, 0.18, 'sine', 0.8, out, { slideTo: 50 });
                 [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
                     bell(f * k, t + 0.04 + i * 0.065, 0.32, 0.30, out);
                 });
-                if (c >= 3) bell(2093 * k, t + 0.34, 0.40, 0.14, out);   // kilau pemulihan lebar
+                if (c >= 3) bell(2093 * k, t + 0.34, 0.40, 0.14, out);
                 break;
             }
-            case 'slice': {   // Kue terpotong, potongan jatuh
+            case 'slice': {
                 tone(150, t, 0.18, 'sine', 0.8, out, { slideTo: 50 });
                 noise(t, 0.09, 0.40, 'highpass', 2500, null, out, 0.8);
                 tone(700, t + 0.05, 0.35, 'triangle', 0.16, out, { slideTo: 160 });
                 break;
             }
-            case 'miss': {    // Kue meleset total
+            case 'miss': {
                 tone(800, t, 0.7, 'sine', 0.30, out, { slideTo: 110 });
                 noise(t, 0.5, 0.20, 'bandpass', 1800, 300, out, 1.0);
                 break;
@@ -269,23 +250,33 @@
         }
     }
 
-    // =========================================================
-    // ALUR GAME
-    // =========================================================
-    function startGame() {
+    function startMenuMusic() {
+        mode = 'menu';
+        intensity = 0;
         unlock();
         if (!ctx) return;
-        mode = 'playing';
-        intensity = 0;
-        stepIdx = 0;
-        stopScheduler();
         setMusicLevel(1.0, 0.05);
         startScheduler();
+    }
+
+    function startGame() {
+        const wasMenuPlaying = (mode === 'menu' && schedTimer !== null);
+        mode = 'playing';
+        intensity = 0;
+        unlock();
+        if (!ctx) return;
+        setMusicLevel(1.0, 0.05);
+        if (!wasMenuPlaying) {
+            stepIdx = 0;
+            stopScheduler();
+            startScheduler();
+        }
     }
     function pauseGame() {
         if (mode !== 'playing') return;
         mode = 'paused';
-        setMusicLevel(0.25, 0.1);       // musik pelan saat jeda
+        // Musik dipelankan saat jeda
+        setMusicLevel(0.25, 0.1);
     }
     function resumeGame() {
         if (mode !== 'paused') return;
@@ -308,7 +299,7 @@
     }
 
     global.GameAudio = {
-        unlock, startGame, pauseGame, resumeGame, stopMusic, gameOver,
+        unlock, startMenuMusic, startGame, pauseGame, resumeGame, stopMusic, gameOver,
         setIntensity, playSFX, setEnabled, isEnabled: () => enabled,
     };
 

@@ -9,8 +9,8 @@
 ## Cara Main
 
 1. Buka `index.html` di browser modern (Chrome/Firefox/Edge/Safari)
-2. Ketuk **"Ketuk untuk Mulai"** di layar loading
-3. Klik **Main** atau pilih level
+2. Klik **Main** — layar loading tampil sampai semua aset (tekstur, thumbnail, shader) siap, lalu game langsung berjalan mulus
+3. Pilih level bila diminta
 4. Baca pesanan pelanggan dari **bubble di atas kepala mereka**
 5. Klik bahan makanan di tray bawah untuk menaruhnya ke piring
 6. Klik **SAJIKAN** untuk menyajikan ke pelanggan

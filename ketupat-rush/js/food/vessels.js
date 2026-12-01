@@ -1,4 +1,3 @@
-// js/food/vessels.js — Procedural LatheGeometry bowls/plates, curved banana leaf & contact AO shadow
 import * as THREE from 'three';
 import { mergeGeometries } from '../lib/BufferGeometryUtils.js';
 import {
@@ -69,9 +68,6 @@ export function createContactShadow(radius = 0.28) {
   return m;
 }
 
-/**
- * Build a thick-walled LatheGeometry bowl/plate with foot ring and rounded rim.
- */
 function buildLatheVesselGeo(key, outerR, height, wallThick, footR, floorY, segs = 28) {
   return getGeo(key, () => {
     const r0 = footR;
@@ -199,12 +195,6 @@ export function mangkukKecil(shadow = true) {
   return { mesh: m, innerR: 0.18, floorY: 0.032, rimY: 0.138, brothY: 0.11 };
 }
 
-/**
- * Curved banana leaf (`daunPisang`) in 3 modes:
- * - 'wide': wide base leaf on table (for ketupat)
- * - 'plate': oval-pointed leaf resting inside piringKayu
- * - 'back': 2 pointed leaf tips tucked behind food inside bowls
- */
 export function daunPisang(mode = 'plate', shadow = true) {
   const mat = getBananaLeafMat();
   const group = new THREE.Group();
@@ -217,7 +207,6 @@ export function daunPisang(mode = 'plate', shadow = true) {
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i);
         const z = pos.getZ(i);
-        // Taper ends into organic leaf shape & add gentle cos wave
         const nx = x / 0.32;
         const nz = z / 0.23;
         const taper = Math.max(0.28, 1 - nx * nx * 0.55);
@@ -277,7 +266,6 @@ export function daunPisang(mode = 'plate', shadow = true) {
     m.receiveShadow = shadow;
     group.add(m);
   } else {
-    // 'back': two leaf tips peeking from behind the bowl rim (merged into 1 draw call)
     const tipGeo = getGeo('leaf_back_merged', () => {
       const makeTip = () => {
         const g = new THREE.PlaneGeometry(0.16, 0.22, 4, 6);

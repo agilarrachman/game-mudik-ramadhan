@@ -1,52 +1,51 @@
-// ui.js — HUD, menu, jeda, game over, chip kota, popup pergantian kota
-// Gaya stiker mainan: blok solid, outline gelap, bayangan offset keras.
-// Tanpa emoji. Ikon SVG inline.
-
-(function() {
+(function () {
   'use strict';
 
-  // ---- Elemen DOM ----
-  const $  = id => document.getElementById(id);
+  const $ = id => document.getElementById(id);
   const el = {
-    hud:        $('hud'),
-    hudSpeed:   $('hud-speed'),
-    hudDist:    $('hud-dist'),
-    hudBest:    $('hud-best'),
-    hudCityTitle:   $('hud-city-title'),
+    hud: $('hud'),
+    hudSpeed: $('hud-speed'),
+    hudDist: $('hud-dist'),
+    hudBest: $('hud-best'),
+    hudCityTitle: $('hud-city-title'),
     hudCityBarFill: $('hud-city-bar-fill'),
-    hudCityNext:    $('hud-city-next'),
-    btnPause:   $('btn-pause'),
-    btnSound:   $('btn-sound'),
-    iconOn:     $('icon-sound-on'),
-    iconOff:    $('icon-sound-off'),
-    cityPopup:      $('city-popup'),
+    hudCityNext: $('hud-city-next'),
+    btnPause: $('btn-pause'),
+    btnSound: $('btn-sound'),
+    iconOn: $('icon-sound-on'),
+    iconOff: $('icon-sound-off'),
+    cityPopup: $('city-popup'),
     cityPopupTitle: $('city-popup-title'),
-    cityPopupDesc:  $('city-popup-desc'),
-    panelMenu:  $('panel-menu'),
+    cityPopupDesc: $('city-popup-desc'),
+    screenStart: $('screen-start'),
+    panelHowto: $('panel-howto'),
+    btnHowto: $('btn-howto'),
+    btnHowtoClose: $('btn-howto-close'),
+    startBest: $('start-best'),
+    startRoute: $('start-route-text'),
     panelPause: $('panel-pause'),
-    panelGO:    $('panel-gameover'),
-    btnStart:   $('btn-start'),
-    btnResume:  $('btn-resume'),
+    panelGO: $('panel-gameover'),
+    btnStart: $('btn-start'),
+    btnResume: $('btn-resume'),
     btnRestartPause: $('btn-restart-pause'),
-    btnRestart:      $('btn-restart'),
-    goDist:     $('go-dist'),
-    goBest:     $('go-best'),
-    goNewRec:   $('go-new-record'),
+    btnMenuPause: $('btn-menu-pause'),
+    btnRestart: $('btn-restart'),
+    goDist: $('go-dist'),
+    goBest: $('go-best'),
+    goNewRec: $('go-new-record'),
   };
 
-  // ---- Antrean Popup ----
   const popupQueue = [];
   let popupActive = false;
   let popupTimer = null;
   let popupExitTimer = null;
 
-  // ---- Tampilkan / sembunyikan ----
   function show(e) { e && e.classList.remove('hidden'); }
   function hide(e) { e && e.classList.add('hidden'); }
 
-  // ---- State panel ----
   function showMenu() {
-    show(el.panelMenu);
+    show(el.screenStart);
+    hide(el.panelHowto);
     hide(el.panelPause);
     hide(el.panelGO);
     hide(el.hud);
@@ -54,13 +53,15 @@
   }
 
   function showPause() {
-    hide(el.panelMenu);
+    hide(el.screenStart);
+    hide(el.panelHowto);
     show(el.panelPause);
     hide(el.panelGO);
   }
 
   function showGameOver(distKm, bestKm, isNewRecord) {
-    hide(el.panelMenu);
+    hide(el.screenStart);
+    hide(el.panelHowto);
     hide(el.panelPause);
     show(el.panelGO);
     hide(el.hud);
@@ -77,47 +78,61 @@
       el.goBest.classList.remove('new-record');
     }
 
-    // Animasi ulang panel
+    // Trigger reflow agar animasi CSS bisa diputar ulang
     el.panelGO.querySelector('.modal-box').style.animation = 'none';
     void el.panelGO.querySelector('.modal-box').offsetHeight;
     el.panelGO.querySelector('.modal-box').style.animation = '';
   }
 
   function showPlaying() {
-    hide(el.panelMenu);
+    hide(el.screenStart);
+    hide(el.panelHowto);
     hide(el.panelPause);
     hide(el.panelGO);
     show(el.hud);
     show(el.btnPause);
   }
 
-  // ---- Update HUD nilai ----
+  function showHowto() { show(el.panelHowto); }
+  function hideHowto() { hide(el.panelHowto); }
+  function isHowtoOpen() {
+    return !!el.panelHowto && !el.panelHowto.classList.contains('hidden');
+  }
+
+  function setStartBest(bestKm) {
+    if (el.startBest) el.startBest.textContent = bestKm.toFixed(2) + ' km';
+  }
+
+  function setStartRoute() {
+    if (!el.startRoute) return;
+    const cps = CONFIG.CHECKPOINTS;
+    const last = cps[cps.length - 1];
+    el.startRoute.textContent =
+      cps[0].nama + ' ke ' + last.nama + ' \u00b7 ' + last.km + ' km \u00b7 ' + cps.length + ' kota';
+  }
+
   function updateHUD(speedKmh, distKm, bestKm) {
     _setHudValue(el.hudSpeed, Math.round(speedKmh), ' km/j');
-    _setHudValue(el.hudDist,  distKm.toFixed(2), ' km');
-    _setHudValue(el.hudBest,  bestKm.toFixed(2), ' km');
+    _setHudValue(el.hudDist, distKm.toFixed(2), ' km');
+    _setHudValue(el.hudBest, bestKm.toFixed(2), ' km');
   }
 
   function _setHudValue(block, val, unit) {
-    const valEl  = block.querySelector('.hud-value');
+    const valEl = block.querySelector('.hud-value');
     const unitEl = block.querySelector('.hud-unit');
     if (!valEl) return;
     valEl.firstChild.nodeValue = String(val);
     if (unitEl) unitEl.textContent = unit;
   }
 
-  // ---- Update Chip Kota ----
   function updateCityChip(kotaState) {
     if (!kotaState) return;
-    // Nama kota
     if (el.hudCityTitle) {
       el.hudCityTitle.textContent = kotaState.nama;
     }
-    // Progress bar via transform scaleX
     if (el.hudCityBarFill) {
       el.hudCityBarFill.style.transform = 'scaleX(' + kotaState.progres.toFixed(4) + ')';
     }
-    // Teks sisa jarak
     if (el.hudCityNext) {
       if (kotaState.isLast) {
         el.hudCityNext.textContent = 'Sudah sampai di kampung halaman';
@@ -127,7 +142,6 @@
     }
   }
 
-  // ---- Popup Pergantian Kota ----
   function showCityPopup(nama, desc) {
     popupQueue.push({ nama, desc });
     if (!popupActive) _processPopupQueue();
@@ -147,22 +161,17 @@
     const popup = el.cityPopup;
     if (!popup) return;
 
-    // Set konten
     if (el.cityPopupTitle) el.cityPopupTitle.textContent = nama;
-    if (el.cityPopupDesc)  el.cityPopupDesc.textContent  = desc || '';
+    if (el.cityPopupDesc) el.cityPopupDesc.textContent = desc || '';
 
-    // Reset kelas animasi
     popup.classList.remove('city-popup-hidden', 'city-popup-enter', 'city-popup-exit');
-    // Trigger reflow
+    // Trigger reflow agar animasi CSS bisa diputar ulang
     void popup.offsetHeight;
-    // Animasi masuk
     popup.classList.add('city-popup-enter');
 
-    // Bersihkan timer lama
     if (popupTimer) clearTimeout(popupTimer);
     if (popupExitTimer) clearTimeout(popupExitTimer);
 
-    // Tampil 2.5 detik lalu keluar
     popupTimer = setTimeout(() => {
       popup.classList.remove('city-popup-enter');
       popup.classList.add('city-popup-exit');
@@ -170,7 +179,8 @@
         popup.classList.add('city-popup-hidden');
         popup.classList.remove('city-popup-exit');
         _processPopupQueue();
-      }, 400); // sesuai durasi animasi exit
+      // 400 ms sesuai durasi animasi exit
+      }, 400);
     }, 2500);
   }
 
@@ -187,29 +197,40 @@
     }
   }
 
-  // ---- Tombol suara ----
   function setSoundIcon(isOn) {
     if (isOn) { show(el.iconOn); hide(el.iconOff); }
-    else       { hide(el.iconOn); show(el.iconOff); }
+    else { hide(el.iconOn); show(el.iconOff); }
   }
 
-  // ---- Pasang event handler tombol ----
   function init(callbacks) {
     el.btnStart.addEventListener('click', () => callbacks.onStart && callbacks.onStart());
     el.btnResume.addEventListener('click', () => callbacks.onResume && callbacks.onResume());
     el.btnRestart.addEventListener('click', () => callbacks.onRestart && callbacks.onRestart());
     el.btnRestartPause.addEventListener('click', () => callbacks.onRestart && callbacks.onRestart());
+    el.btnMenuPause.addEventListener('click', () => callbacks.onMenu && callbacks.onMenu());
     el.btnPause.addEventListener('click', () => callbacks.onPause && callbacks.onPause());
+
+    el.btnHowto.addEventListener('click', showHowto);
+    el.btnHowtoClose.addEventListener('click', hideHowto);
+    el.panelHowto.addEventListener('click', e => {
+      // Ketuk area gelap untuk menutup
+      if (e.target === el.panelHowto) hideHowto();
+    });
+
+    setStartRoute();
 
     el.btnSound.addEventListener('click', () => {
       if (callbacks.onSound) callbacks.onSound();
     });
   }
 
-  // Ekspor
   window.UI = {
     init,
     showMenu,
+    showHowto,
+    hideHowto,
+    isHowtoOpen,
+    setStartBest,
     showPause,
     showGameOver,
     showPlaying,

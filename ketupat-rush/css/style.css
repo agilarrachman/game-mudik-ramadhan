@@ -1,8 +1,3 @@
-/* ===================================================
-   KETUPAT RUSH — Warm Lebaran Palette (PRD Compliant)
-   Cream #FFF8E1 | Emerald #2E7D32 | Gold #F9A825 | Orange #EF6C00 | Brown #6D4C41
-   =================================================== */
-
 :root {
   --cream: #FFF8E1;
   --cream-dark: #F5E6C4;
@@ -46,7 +41,6 @@ body {
   display: none !important;
 }
 
-/* ===== SCREENS ===== */
 .screen {
   position: fixed;
   inset: 0;
@@ -67,7 +61,6 @@ body {
   backdrop-filter: blur(4px);
 }
 
-/* ===== BUTTONS ===== */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -119,8 +112,9 @@ body {
   padding: 14px 38px;
 }
 
-/* ===== LOADING ===== */
 #screen-loading {
+  /* Above game & overlays while game renders underneath to warm shaders */
+  z-index: 300;
   background: linear-gradient(160deg, var(--green-dark) 0%, var(--green) 55%, #4E342E 100%);
 }
 
@@ -222,7 +216,6 @@ body {
   }
 }
 
-/* ===== MAIN MENU (Lebaran Tradisional Hangat) ===== */
 #screen-menu {
   background:
     radial-gradient(ellipse at 50% 68%, rgba(245, 166, 35, 0.45) 0%, rgba(239, 108, 0, 0.18) 38%, transparent 70%),
@@ -368,7 +361,7 @@ body {
   will-change: transform;
 }
 
-/* Cahaya lentera: gradasi statis (bukan filter drop-shadow yang dihitung ulang tiap frame goyangan) */
+/* Static gradient instead of drop-shadow filter recalculated on each sway frame */
 .lantern-wrap::before {
   content: '';
   position: absolute;
@@ -647,8 +640,7 @@ body {
     0 10px 24px rgba(255, 213, 79, 0.34);
 }
 
-/* Denyut tombol: hanya transform+opacity (jalur GPU). Dulu box-shadow dianimasikan => repaint tiap frame
-   di atas canvas WebGL layar penuh, sehingga menu terasa patah-patah. */
+/* GPU-only transform+opacity pulse; animating box-shadow caused full-screen WebGL repaints */
 .btn-play-hero::after {
   content: '';
   position: absolute;
@@ -857,7 +849,6 @@ body {
   }
 }
 
-/* ===== GAMEPLAY ===== */
 #screen-game {
   background: #2C1A10;
   height: 100dvh;
@@ -884,7 +875,6 @@ body {
   overscroll-behavior: none;
 }
 
-/* ===== HUD TOP ===== */
 .hud-top {
   position: absolute;
   top: 0;
@@ -924,7 +914,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Hanya chip uang yang boleh menyusut (dipotong …) bila angkanya sangat panjang */
+/* Only the money chip may shrink with ellipsis on very long values */
 .hud-money {
   flex: 0 1 auto;
   min-width: 0;
@@ -971,7 +961,6 @@ body {
 
 .hud-pause-btn {
   flex: 0 0 auto;
-  /* jangan ikut menyusut -> tetap bulat */
   width: 44px;
   height: 44px;
   min-width: 44px;
@@ -988,7 +977,6 @@ body {
   box-shadow: var(--shadow-sm);
 }
 
-/* ===== COMBO BADGE ===== */
 .combo-badge {
   position: absolute;
   top: 64px;
@@ -1018,51 +1006,98 @@ body {
   width: 100%;
 }
 
-/* ===== FLOATING 3D-PROJECTED CONTAINER LABELS ===== */
-.container-labels-layer {
+.catalog-btn {
   position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 12;
-  transition: opacity 0.12s ease;
-}
-
-.container-labels-layer.dragging {
-  opacity: 0;
-}
-
-.container-label {
-  position: absolute;
-  left: 0;
-  top: 0;
-  will-change: transform;
-  transform: translate(-50%, -2px);
-  width: max-content;
-  max-width: 118px;
-  text-align: center;
+  left: 8px;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  width: 54px;
+  height: 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  background: rgba(255, 248, 225, 0.94);
-  color: #3E2723;
-  border: 1.5px solid #8D5A36;
-  border-radius: 10px;
-  padding: 2px 8px;
+  gap: 1px;
+  background: rgba(62, 35, 20, 0.94);
+  color: var(--cream);
+  border: 2px solid rgba(212, 155, 56, 0.55);
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(20, 10, 4, 0.4);
   font-family: var(--font-title);
   font-weight: 800;
-  font-size: 0.72rem;
-  line-height: 1.1;
-  white-space: normal;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  box-shadow: 0 2px 6px rgba(28, 14, 6, 0.32);
+  font-size: 0.62rem;
+  z-index: 21;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s, opacity 0.12s ease, border-color 0.15s;
+}
+
+.catalog-btn:active {
+  transform: scale(0.94);
+  border-color: var(--gold);
+}
+
+.catalog-btn.dragging {
+  opacity: 0;
   pointer-events: none;
 }
 
-.container-label .cl-price {
-  color: var(--green-dark);
-  font-weight: 800;
+.catalog-box {
+  width: min(92vw, 440px);
+  max-height: 88vh;
+  padding: 20px 16px;
 }
 
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.catalog-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px 6px;
+  background: var(--cream-dark);
+  border: 1.5px solid rgba(141, 90, 54, 0.45);
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.catalog-item img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.catalog-name {
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 0.74rem;
+  line-height: 1.1;
+  color: var(--brown-dark);
+}
+
+.catalog-meta {
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: var(--green-dark);
+}
+
+.catalog-item.locked {
+  opacity: 0.55;
+  filter: grayscale(0.85);
+}
+
+.catalog-item.locked .catalog-meta {
+  color: var(--brown);
+}
 
 .unlock-strip {
   position: absolute;
@@ -1084,7 +1119,6 @@ body {
   box-shadow: var(--shadow-sm);
 }
 
-/* ===== ORDER RAIL (fixed horizontal row below HUD, zero overlap) ===== */
 .customer-bubbles-layer {
   position: absolute;
   top: calc(max(8px, env(safe-area-inset-top)) + 50px);
@@ -1103,7 +1137,7 @@ body {
   position: relative;
   flex: 1 1 0;
   min-width: 0;
-  max-width: 170px;
+  max-width: 120px;
   background: var(--cream);
   border: 2.5px solid var(--brown);
   border-radius: 12px;
@@ -1161,98 +1195,47 @@ body {
   background: var(--red);
 }
 
-.bubble-tag {
-  font-size: 0.62rem;
-  font-weight: 800;
-  color: var(--brown);
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  margin-bottom: 3px;
-  white-space: normal;
-  line-height: 1.1;
-}
-
 .bubble-items {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px;
   justify-content: center;
+  gap: 3px;
 }
 
 .bubble-food {
-  width: 44px;
-  height: auto;
+  flex: 0 0 calc(50% - 2px);
+  min-width: 0;
   padding: 2px;
   background: var(--cream-dark);
-  border-radius: 8px;
+  border-radius: 7px;
   border: 1.5px solid rgba(109, 76, 65, 0.25);
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  gap: 1px;
 }
 
 .bubble-food img {
-  width: 30px;
-  height: 30px;
+  width: 100%;
+  max-width: 32px;
+  height: auto;
+  aspect-ratio: 1;
   object-fit: contain;
   pointer-events: none;
   display: block;
 }
 
 .bf-name {
-  font-size: 0.54rem;
-  font-weight: 800;
-  color: var(--brown-dark);
-  line-height: 1.05;
-  text-align: center;
   width: 100%;
-  min-height: 2.1em;
-  /* selalu 2 baris agar tinggi kartu konsisten */
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  overflow: visible;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  hyphens: manual;
-}
-
-/* Compact mode when card width < 96px */
-.order-bubble.compact {
-  padding: 4px 3px;
-  border-width: 2px;
-  border-radius: 10px;
-}
-
-.order-bubble.compact .bubble-tag {
-  display: none;
-}
-
-.order-bubble.compact .bf-name {
-  display: none;
-}
-
-.order-bubble.compact .bubble-items {
-  gap: 2px;
-}
-
-.order-bubble.compact .bubble-food {
-  width: 28px;
-  padding: 1px;
-  border-radius: 6px;
-}
-
-.order-bubble.compact .bubble-food img {
-  width: 24px;
-  height: 24px;
-}
-
-.order-bubble.compact .patience-bar-wrap {
-  margin-top: 3px;
-  height: 5px;
+  min-height: 2.2em;
+  font-size: 0.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--brown-dark);
+  overflow-wrap: break-word;
 }
 
 .bubble-food.checked {
@@ -1280,7 +1263,7 @@ body {
 .patience-bar-wrap {
   width: 100%;
   height: 6px;
-  margin-top: 5px;
+  margin-top: 4px;
   background: rgba(109, 76, 65, 0.2);
   border-radius: 6px;
   overflow: hidden;
@@ -1303,7 +1286,6 @@ body {
   background: var(--red);
 }
 
-/* ===== TONG SAMPAH ===== */
 .trash-zone {
   position: absolute;
   right: 8px;
@@ -1372,7 +1354,6 @@ body {
   text-overflow: ellipsis;
 }
 
-/* ===== TOASTS & FLYING MONEY ===== */
 .toast-container {
   position: absolute;
   top: 68px;
@@ -1458,7 +1439,6 @@ body {
   }
 }
 
-/* ===== MODALS ===== */
 .modal-box {
   background: var(--cream);
   color: var(--brown-dark);
@@ -1583,7 +1563,6 @@ body {
   animation: error-shake 0.35s ease !important;
 }
 
-/* ===== MOBILE PORTRAIT TUNING ===== */
 @media (max-width: 600px) {
   .hud-top {
     gap: 4px;
@@ -1628,20 +1607,6 @@ body {
     font-size: 0.85rem;
   }
 
-  .container-label {
-    font-size: 0.6rem;
-    padding: 1px 4px;
-    border-width: 1px;
-    border-radius: 8px;
-    max-width: 64px;
-    letter-spacing: -0.1px;
-    background: rgba(255, 248, 225, 0.9);
-  }
-
-  .container-label .cl-price {
-    display: none;
-  }
-
   .unlock-strip {
     top: auto;
     bottom: calc(max(8px, env(safe-area-inset-bottom)) + 74px);
@@ -1656,7 +1621,7 @@ body {
     display: none;
   }
 
-  /* Alas gelap di belakang tombol bawah: menyatukan area di bawah meja & memastikan tombol terbaca */
+  /* Dark scrim behind bottom buttons for contrast below the table */
   #screen-game::before {
     content: '';
     position: absolute;
@@ -1671,7 +1636,6 @@ body {
 
 }
 
-/* ===== HUD: layar sangat sempit (<= 400px) ===== */
 @media (max-width: 400px) {
   .hud-top {
     gap: 3px;
@@ -1689,7 +1653,6 @@ body {
 
   .hud-money>svg {
     display: none;
-    /* ikon koin disembunyikan, "Rp" sudah jelas */
   }
 
   .hud-lives {
@@ -1709,7 +1672,6 @@ body {
   }
 }
 
-/* ===== HUD: layar ekstra sempit (<= 340px) ===== */
 @media (max-width: 340px) {
   .hud-phase {
     font-size: 0.64rem;
@@ -1718,5 +1680,20 @@ body {
 
   .hud-timer {
     min-width: 0;
+  }
+}
+
+@media (min-width: 601px) and (min-height: 541px) {
+  .customer-bubbles-layer.anchored {
+    align-items: flex-end;
+  }
+
+  .order-bubble {
+    max-width: 156px;
+    transform-origin: bottom center;
+  }
+
+  .bubble-food {
+    flex-basis: calc(33.333% - 2px);
   }
 }

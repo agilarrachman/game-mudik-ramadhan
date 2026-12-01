@@ -1,10 +1,3 @@
-// js/food/thumbs.js — Thumbnail 3D bahan makanan (kartu pesanan), dirender BERTAHAP di waktu senggang
-//
-// Perubahan performa (dulu menu patah-patah tepat setelah hidangan muncul):
-//  - Ukuran 256 -> 128 px: thumbnail hanya tampil 24-30 CSS px, 128 px masih tajam di layar 4x.
-//  - Tanpa readRenderTargetPixels + loop flip/unpremultiply di JS: hasil render langsung digambar ke canvas 2D.
-//  - Satu hidangan per "waktu senggang" browser (requestIdleCallback), bukan 14 sekaligus beruntun.
-//  - Shader konteks kedua dikompilasi paralel (compileAsync) agar tidak membekukan thread utama.
 import * as THREE from 'three';
 import { RoomEnvironment } from '../lib/RoomEnvironment.js';
 import { INGREDIENTS } from '../data.js';
@@ -12,12 +5,38 @@ import { buatMakanan } from './dishes.js';
 import { idleSlice } from './sched.js';
 
 const THUMB_SIZE = 128;
+const THUMB_PADDING = 8;
+const ALPHA_THRESHOLD = 12;
 
-/**
- * @param {*} _externalRenderer tidak dipakai (selalu renderer offscreen sendiri, agar frame menu/game tidak tertimpa)
- * @param {(id:string)=>string} getFallbackThumb
- * @param {{ urgent?: () => boolean }} ctl  urgent() true => pemain sudah menekan Main, jangan menunggu waktu senggang
- */
+function trimToSquare(src, dst, size, padding) {
+  const sctx = src.getContext('2d', { willReadFrequently: true });
+  const { data } = sctx.getImageData(0, 0, size, size);
+  let minX = size, minY = size, maxX = -1, maxY = -1;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      if (data[(y * size + x) * 4 + 3] > ALPHA_THRESHOLD) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  const dctx = dst.getContext('2d');
+  dctx.clearRect(0, 0, size, size);
+  if (maxX < 0) {
+    dctx.drawImage(src, 0, 0);
+    return;
+  }
+  const w = maxX - minX + 1;
+  const h = maxY - minY + 1;
+  const fit = (size - padding * 2) / Math.max(w, h);
+  const dw = w * fit;
+  const dh = h * fit;
+  dctx.imageSmoothingQuality = 'high';
+  dctx.drawImage(src, minX, minY, w, h, (size - dw) / 2, (size - dh) / 2, dw, dh);
+}
+
 export async function renderFoodThumbnails(_externalRenderer, getFallbackThumb, ctl = {}) {
   const size = THUMB_SIZE;
   const urgent = ctl.urgent;
@@ -48,19 +67,21 @@ export async function renderFoodThumbnails(_externalRenderer, getFallbackThumb, 
   scene.add(rim);
 
   const cam = new THREE.PerspectiveCamera(34, 1, 0.1, 20);
-  // ~35 degree 3/4 top-down angle
-  cam.position.set(0.32, 0.62, 0.78);
+  cam.position.set(0.46, 0.88, 1.1);
   cam.lookAt(0, 0.08, 0);
 
   const out = document.createElement('canvas');
   out.width = size;
   out.height = size;
-  const ctx = out.getContext('2d');
+  const ctx = out.getContext('2d', { willReadFrequently: true });
+  const framed = document.createElement('canvas');
+  framed.width = size;
+  framed.height = size;
 
   const thumbnails = {};
   const decodedImages = new Map();
+  let doneCount = 0;
 
-  // Satu bahan per waktu senggang: bangun model -> kompilasi shader paralel -> render -> salin ke canvas 2D.
   for (const ing of INGREDIENTS) {
     await idleSlice(urgent);
     let dataUrl = null;
@@ -69,19 +90,20 @@ export async function renderFoodThumbnails(_externalRenderer, getFallbackThumb, 
       scene.add(model);
       if (renderer.compileAsync) await renderer.compileAsync(scene, cam);
 
-      // Render + salin harus dalam satu task (tanpa await di antaranya) agar drawing buffer masih utuh.
+      // Render and copy in the same task so the drawing buffer stays intact
       renderer.render(scene, cam);
       ctx.clearRect(0, 0, size, size);
       ctx.drawImage(renderer.domElement, 0, 0, size, size);
       scene.remove(model);
-      dataUrl = out.toDataURL('image/png');
+      trimToSquare(out, framed, size, THUMB_PADDING);
+      dataUrl = framed.toDataURL('image/png');
     } catch (err) {
       console.warn('[thumbs] gagal render', ing.id, err);
     }
     thumbnails[ing.id] = dataUrl || (getFallbackThumb ? getFallbackThumb(ing.id) : '');
+    ctl.onProgress?.(++doneCount, INGREDIENTS.length);
   }
 
-  // Decode gambar paralel & asinkron (tidak memblokir).
   await Promise.all(INGREDIENTS.map(async (ing) => {
     const img = new Image();
     img.src = thumbnails[ing.id];

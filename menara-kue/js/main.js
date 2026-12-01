@@ -1,13 +1,9 @@
-// main.js — Inisialisasi, RequestAnimationFrame Loop, Mode Pratinjau (?preview=1), dan Uji Otomatis (?test=1)
-// Spesifikasi tunggal: PRD-Menara-Kue.md v2.0
-
 (function () {
   'use strict';
 
   let lastTime = performance.now();
   const canvas = document.getElementById('game-canvas');
 
-  // Cek Query Parameters
   const urlParams = new URLSearchParams(window.location.search);
   const isPreviewMode = urlParams.get('preview') === '1';
   const isPreviewSide = urlParams.get('preview') === 'side';
@@ -20,19 +16,16 @@
   const isTestCycles = urlParams.get('test_cycles') === '1';
 
   function init() {
-    // 1. Inisialisasi Sistem
     SceneManager.initScene(canvas);
     UIManager.initUI();
     InputManager.initInput(canvas);
 
-    // 2. Window Resize Handler (FR-13 & FR-15)
     window.addEventListener('resize', () => {
       const layers = GameEngine.getStackLayers();
       const topY = (layers && layers.length > 0) ? layers[layers.length - 1].topY : 0.28;
       SceneManager.onResize(topY);
     });
 
-    // 3. Jeda Otomatis saat Tab Tidak Aktif (FR-19)
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         if (GameEngine.getState() === 'MOVING' || GameEngine.getState() === 'DROPPING') {
@@ -46,7 +39,6 @@
       }
     });
 
-    // 4. Branch Mode: Verify, Test, Preview, Autoplay, atau Normal Game
     if (isVerifyMode) {
       runVerificationMeasurements();
     } else if (isTestMode) {
@@ -71,6 +63,7 @@
       }
     } else {
       GameEngine.initGame();
+      if (window.GameAudio) GameAudio.startMenuMusic();
       lastTime = performance.now();
       requestAnimationFrame(mainLoop);
 
@@ -114,7 +107,6 @@
     const camState = SceneManager.getCameraState();
     const cam = SceneManager.getCamera();
 
-    // Hitung proyeksi kue fondasi
     const halfWidthWorld = (CONFIG.BASE_WIDTH * CONFIG.FIELD_UNITS) / 2;
     const foundationY = 0.28;
     const vL = new THREE.Vector3(-halfWidthWorld, foundationY, 0).project(cam);
@@ -142,37 +134,21 @@
     console.log('__VERIFY_STAGE1__:' + JSON.stringify(data));
     window.__VERIFY_STAGE1__ = data;
 
-    // Render 1 frame
     SceneManager.render();
   }
 
-  // =========================================================
-  // MAIN LOOP (60 FPS, SINGLE RAF, DELTA TIME <= 50 MS)
-  // =========================================================
   function mainLoop(now) {
     const dt = Math.min((now - lastTime) / 1000, CONFIG.MAX_DELTA_TIME_SEC);
     lastTime = now;
 
-    // 1. Update animasi dekorasi 3D (lampion, ketupat, bintang)
     SceneManager.updateAnimations(now / 1000);
-
-    // 2. Update kamera lerp
     SceneManager.updateCameraFollow(dt);
-
-    // 3. Update game engine
     GameEngine.update(dt);
-
-    // 4. Render
     SceneManager.render();
 
     requestAnimationFrame(mainLoop);
   }
 
-  // =========================================================
-  // MODE PRATINJAU (?preview=1) (GERBANG TAHAP 2)
-  // Menampilkan 8 kue Fase 1 berputar di atas nampan dengan swatch warna target,
-  // serta 20 contoh pemotongan acak.
-  // =========================================================
   function initPreviewMode() {
     document.getElementById('hud').classList.add('hidden');
     document.getElementById('screen-menu').classList.add('hidden');
@@ -182,11 +158,9 @@
     previewGroup.name = 'previewGroup';
     scene.add(previewGroup);
 
-    // Buat 15 kue berjejer di panggung (8 Fase 1 + 7 Fase 2)
     const allKeys = Cookies3D.PHASE2_IDS || Cookies3D.PHASE1_IDS;
     const cookieMeshes = [];
 
-    // Tampilkan panel HTML swatch warna & instruksi
     const panel = document.createElement('div');
     panel.id = 'preview-panel';
     panel.style.cssText = `
@@ -254,7 +228,6 @@
     cam.position.set(0, 13, 19);
     cam.lookAt(0, 1.2, -1.0);
 
-    // Animasi putar kue
     function previewLoop(time) {
       cookieMeshes.forEach((m, i) => {
         m.rotation.y = time * 0.001 + i * 0.5;
@@ -265,9 +238,6 @@
     requestAnimationFrame(previewLoop);
   }
 
-  // =========================================================
-  // HELPER PEMBUAT MODEL CAPIT DEREK MANDIRI (PREVIEW)
-  // =========================================================
   function createClawModel(cakeWidth, cakeDepth, cakeHeight, openRatio) {
     const clawGrp = new THREE.Group();
     const scale = THREE.MathUtils.clamp(cakeWidth / 3.0, 0.70, 1.20);
@@ -285,7 +255,6 @@
     const railY = (cakeHeight + 4.2) / scale;
     const hubY = (cakeHeight + 0.35) / scale;
 
-    // Kereta (Carriage)
     const car = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.7, 0.7), greenMat);
     car.position.set(0, railY, 0);
     clawGrp.add(car);
@@ -301,14 +270,12 @@
       clawGrp.add(w);
     });
 
-    // Kabel Baja
     const cableLen = Math.max(0.1, railY - 0.35 - (hubY + 0.25));
     const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.0, 8), cableMat);
     cable.position.set(0, hubY + 0.25 + cableLen * 0.5, 0);
     cable.scale.set(1, cableLen, 1);
     clawGrp.add(cable);
 
-    // Hub Emas
     const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.45, 20), brassMat);
     hub.position.set(0, hubY, 0);
     clawGrp.add(hub);
@@ -317,10 +284,9 @@
     hubCap.position.set(0, hubY + 0.25, 0);
     clawGrp.add(hubCap);
 
-    // 4 Lengan Dua-Segmen Menuju Titik Cengkeram Sisi Kue
     const overlap = 0.04;
     const halfH = cakeHeight * 0.5;
-    const targetYLocal = halfH / scale; // Dari dasar kue ke setengah tinggi bodi
+    const targetYLocal = halfH / scale;
     const halfWLocal = (cakeWidth * 0.5 - overlap) / scale;
     const halfDLocal = (cakeDepth * 0.5 - overlap) / scale;
 
@@ -345,20 +311,17 @@
     }
 
     armDefs.forEach(ad => {
-      // 1. Pangkal di lingkar hub
       const pBase = new THREE.Vector3(ad.dirX * 0.52, hubY - 0.15, ad.dirZ * 0.52);
       const baseBall = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), goldMat);
       baseBall.position.copy(pBase);
       clawGrp.add(baseBall);
 
-      // 2. Titik Target Cengkeram Sisi Kue
       const pTarget = new THREE.Vector3(
         ad.dirX * (ad.reach + openDist),
         targetYLocal + openRise,
         ad.dirZ * (ad.reach + openDist)
       );
 
-      // 3. Titik Siku (Elbow) di Luar Bahu Kue
       const pElbow = new THREE.Vector3(
         ad.dirX * (ad.reach + 0.25 + openDist * 0.7),
         (pBase.y + targetYLocal) * 0.5 + 0.18 + openRise * 0.5,
@@ -368,21 +331,18 @@
       elbowBall.position.copy(pElbow);
       clawGrp.add(elbowBall);
 
-      // Segmen Atas (Upper Arm)
       const upperGeo = new THREE.CylinderGeometry(0.08, 0.075, 1.0, 10);
       upperGeo.translate(0, 0.5, 0);
       const upperMesh = new THREE.Mesh(upperGeo, metalMat);
       orientMesh(upperMesh, pBase, pElbow);
       clawGrp.add(upperMesh);
 
-      // Segmen Bawah (Lower Arm)
       const lowerGeo = new THREE.CylinderGeometry(0.075, 0.07, 1.0, 10);
       lowerGeo.translate(0, 0.5, 0);
       const lowerMesh = new THREE.Mesh(lowerGeo, metalMat);
       orientMesh(lowerMesh, pElbow, pTarget);
       clawGrp.add(lowerMesh);
 
-      // Bantalan Karet Hitam di Ujung
       const tipMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.30, 0.12), rubberMat);
       tipMesh.position.copy(pTarget);
       tipMesh.rotation.y = ad.rotY;
@@ -393,10 +353,6 @@
     return clawGrp;
   }
 
-  // =========================================================
-  // MODE PRATINJAU CAPIT DEREK (?preview=claw)
-  // Menampilkan capit memegang 5 kue berbeda dari 3 sudut kamera + pose terbuka
-  // =========================================================
   function initPreviewClaw() {
     document.getElementById('hud').classList.add('hidden');
     document.getElementById('screen-menu').classList.add('hidden');
@@ -409,7 +365,6 @@
     const cakeIds = ['c01', 'c02', 'c03', 'c07', 'c10'];
     const spacing = 4.2;
 
-    // Rel panjang melintang
     const railGeo = new THREE.CylinderGeometry(0.14, 0.14, 35, 16);
     railGeo.rotateZ(Math.PI / 2);
     const railMat = new THREE.MeshStandardMaterial({ color: 0xD9A62E, roughness: 0.35, metalness: 0.65 });
@@ -446,7 +401,6 @@
     openClaw.position.set(openPosX, 0.2, 0);
     previewGroup.add(openClaw);
 
-    // Kamera & 3 Sudut Pandang
     const cam = SceneManager.getCamera();
     function applyCameraAngle(mode) {
       if (mode === 'side') {
@@ -455,7 +409,7 @@
       } else if (mode === 'iso') {
         cam.position.set(12, 10, 20);
         cam.lookAt(0, 2.2, 0);
-      } else { // 'front'
+      } else {
         cam.position.set(0, 3.8, 26);
         cam.lookAt(0, 2.5, 0);
       }
@@ -463,7 +417,6 @@
     const requestedAngle = urlParams.get('angle') || 'front';
     applyCameraAngle(requestedAngle);
 
-    // UI Panel Kontrol
     const panel = document.createElement('div');
     panel.id = 'claw-preview-panel';
     panel.style.cssText = `
@@ -500,11 +453,6 @@
     requestAnimationFrame(clawPreviewLoop);
   }
 
-  // =========================================================
-  // MODE PRATINJAU SISI & AUDIT TOPPING (?preview=side)
-  // Menampilkan kue dari samping mendatar, bodi wireframe, penanda titik terendah,
-  // dan menjalankan uji 15 kue x 30 seed x 10 cut window
-  // =========================================================
   function initPreviewSide() {
     document.getElementById('hud').classList.add('hidden');
     document.getElementById('screen-menu').classList.add('hidden');
@@ -522,7 +470,6 @@
       const cakeData = Cookies3D.buatKue(kId, 2.5, undefined, undefined, 42);
       const meshGroup = cakeData.group;
 
-      // Ubah bodi menjadi wireframe
       meshGroup.traverse(child => {
         if (child.isMesh && child.geometry.type === 'ExtrudeGeometry') {
           child.material = new THREE.MeshBasicMaterial({
@@ -532,7 +479,6 @@
         }
       });
 
-      // Beri penanda titik terendah tiap topping (sphere hijau kecil)
       if (cakeData.toppings) {
         const markMat = new THREE.MeshBasicMaterial({ color: 0x00FF66 });
         const markGeo = new THREE.SphereGeometry(0.02, 6, 6);
@@ -549,12 +495,10 @@
       sideGroup.add(meshGroup);
     });
 
-    // Kamera diarahkan mendatar dari samping (side view)
     const cam = SceneManager.getCamera();
     cam.position.set(0, 1.8, 14);
     cam.lookAt(0, 1.5, 0);
 
-    // Jalankan Uji Otomatis Lengkap: 15 Kue x 30 Seed x 10 Window Potong (4.500 Uji)
     let totalCases = 0;
     let passedCases = 0;
     const tableReport = {};
@@ -623,7 +567,6 @@
       tableReport
     };
 
-    // Tampilkan Panel Ringkasan Uji
     const panel = document.createElement('div');
     panel.id = 'side-preview-panel';
     panel.style.cssText = `
@@ -682,9 +625,6 @@
     requestAnimationFrame(sidePreviewLoop);
   }
 
-  // =========================================================
-  // UJI 20 PEMOTONGAN ACAK (GERBANG TAHAP 2)
-  // =========================================================
   function run20CutTests() {
     let successCount = 0;
     const phase1Keys = Cookies3D.PHASE1_IDS;
@@ -695,14 +635,12 @@
       const width = 3.0;
       const rawOutline = Cookies3D.getRawOutline(def, width);
 
-      // Rentang potong acak
       const cutL = (Math.random() - 0.5) * 1.5;
       const cutR = cutL + 0.8 + Math.random() * 1.2;
 
       const clipped = GeometryUtils.clipPolygonX(rawOutline, cutL, cutR);
       const comp = GeometryUtils.clipPolygonComplement(rawOutline, cutL, cutR);
 
-      // Verifikasi: poligon hasil harus valid (minimal 3 titik)
       if (clipped && clipped.length >= 3) {
         const geo = GeometryUtils.createExtrudedCakeGeometry(clipped, 1.0);
         if (geo && geo.attributes.position && geo.attributes.position.count > 0) {
@@ -714,12 +652,6 @@
     return { successCount };
   }
 
-  // =========================================================
-  // MODE UJI OTOMATIS (?test=1) (POIN 1c & GERBANG TAHAP 3)
-  // (1) Simulasi 200 perfect taps -> 0 game over
-  // (2) Simulasi input bermasalah -> ditolak dengan aman
-  // (3) 1.000 ketukan acak -> game over hanya bila overlapW <= 0
-  // =========================================================
   function runAutomatedTests() {
     console.log('%c--- MENJALANKAN UJI OTOMATIS MENARA KUE (?test=1) ---', 'color:#2E9E6B; font-weight:bold; font-size:1.1rem;');
 
@@ -738,17 +670,15 @@
       scoreTests: { passed: 0, total: 10 }
     };
 
-    // 1. SIMULASI PEMAIN SEMPURNA (200 KUE BERTURUT-TURUT)
     let perfectWidth = CONFIG.BASE_WIDTH;
     let perfectGameOver = 0;
     for (let i = 0; i < 200; i++) {
       const topCenter = 0.5;
-      const cakeCenter = 0.5; // Tepat sejajar
+      const cakeCenter = 0.5;
       const diff = Math.abs(cakeCenter - topCenter);
       const overlapW = perfectWidth;
 
       if (diff <= CONFIG.PERFECT_TOL) {
-        // Perfect stack, tidak pernah game over!
         if (i >= 2) {
           perfectWidth = Math.min(CONFIG.BASE_WIDTH, perfectWidth + CONFIG.REGROW);
         }
@@ -760,14 +690,11 @@
     results.perfectPlayer200.gameOverCount = perfectGameOver;
     results.perfectPlayer200.passed = (perfectGameOver === 0);
 
-    // 2. SIMULASI INPUT BERMASALAH
-    // a) Keydown berulang (repeat = true)
     let repeatActionTriggered = false;
     const fakeRepeatEvent = { code: 'Space', repeat: true, preventDefault: () => { } };
     if (!fakeRepeatEvent.repeat) repeatActionTriggered = true;
     results.faultyInputSim.keyRepeatIgnored = !repeatActionTriggered;
 
-    // b) Sentuh + klik ganda dalam jeda < 200 ms
     let actionCounter = 0;
     let lastT = 1000;
     function simulateTap(t) {
@@ -776,15 +703,13 @@
         lastT = t;
       }
     }
-    simulateTap(1010); // Tap sintetis 10 ms kemudian
+    simulateTap(1010);
     results.faultyInputSim.doubleEventBlocked = (actionCounter === 0);
 
-    // c) Klik tombol Main/Main Lagi (STATE_LOCK)
     const stateLockedUntil = 1000 + CONFIG.STATE_LOCK_MS;
     const isStateLockedAt50ms = (1050 < stateLockedUntil);
     results.faultyInputSim.stateLockProtected = isStateLockedAt50ms;
 
-    // d) Ketukan 50 ms setelah kue muncul (INPUT_LOCK_MS = 150)
     const spawnTime = 2000;
     const inputLockedUntil = spawnTime + CONFIG.INPUT_LOCK_MS;
     const isInputLockedAt50ms = (2050 < inputLockedUntil);
@@ -797,7 +722,6 @@
       results.faultyInputSim.earlyTapBlocked
     );
 
-    // 3. SIMULASI 1.000 KETUKAN ACAK (GAME OVER HANYA BILA overlapW <= 0)
     for (let i = 0; i < 1000; i++) {
       const topL = 0.2 + Math.random() * 0.3;
       const topW = 0.1 + Math.random() * 0.4;
@@ -824,7 +748,6 @@
     }
     results.randomTaps1000.passed = (results.randomTaps1000.invalidGameOver === 0);
 
-    // 4. Uji Rumus Overlap 1.000 Kasus
     for (let i = 0; i < 1000; i++) {
       const aL = Math.random(), aR = aL + Math.random();
       const bL = Math.random(), bR = bL + Math.random();
@@ -833,14 +756,12 @@
       if (Math.abs(ovW - expW) < 1e-6) results.overlapMath1000.passed++;
     }
 
-    // 5. Uji Batas Kecepatan
     for (let n = 0; n < 200; n++) {
       const spd = Math.min(CONFIG.SPEED_MAX, CONFIG.SPEED_START + n * CONFIG.SPEED_STEP);
       if (spd > results.speedTests.maxObserved) results.speedTests.maxObserved = spd;
       if (spd > CONFIG.SPEED_MAX + 1e-6) results.speedTests.passed = false;
     }
 
-    // 6. Uji Rumus Skor pada 10 Skenario
     const scoreScenarios = [
       { perfect: false, combo: 0, expected: 1 },
       { perfect: true, combo: 1, expected: 2 },
@@ -904,7 +825,6 @@
     window.__TEST_RESULTS__ = results;
   }
 
-  // Mulai saat DOM siap
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {

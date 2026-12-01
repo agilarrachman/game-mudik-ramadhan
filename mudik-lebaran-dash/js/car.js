@@ -1,15 +1,8 @@
-// car.js — Model mobil prosedural Mudik Lebaran Dash
-// Semua bodi memakai SphereGeometry, CapsuleGeometry, CylinderGeometry, TorusGeometry.
-// DILARANG BoxGeometry untuk bodi, atap, atau kabin.
-// Konvensi:
-//   Depan = -Z (menghadap ke arah perjalanan / horizon jalan)
-//   Belakang = +Z (menghadap ke kamera pemain / tampilan utama in-game)
-//   Atas = +Y, Pivot di tengah-bawah mobil.
+// Konvensi: depan = -Z, belakang = +Z, atas = +Y, pivot di tengah-bawah.
 
 (function() {
   'use strict';
 
-  // ---- Cache geometri bersama (dibagi antar instance) ----
   const GEO_CACHE = {};
   const MAT_CACHE = {};
   const TEX_CACHE = {};
@@ -35,7 +28,6 @@
     return GEO_CACHE[key];
   }
 
-  // ---- Generator Tekstur Pelat Nomor (CanvasTexture 256x128 Tajam & Utuh) ----
   function getPlateTexture(text) {
     text = text || 'B 1445 MDK';
     if (TEX_CACHE[text]) return TEX_CACHE[text];
@@ -45,16 +37,13 @@
     canvas.height = 128;
     const ctx = canvas.getContext('2d');
 
-    // Latar pelat putih bersih
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, 256, 128);
 
-    // Border hitam tegas ala plat nomor Indonesia
     ctx.lineWidth = 10;
     ctx.strokeStyle = '#1F2A44';
     ctx.strokeRect(6, 6, 244, 116);
 
-    // Garis pemisah tipis
     ctx.lineWidth = 3;
     ctx.strokeStyle = '#777777';
     ctx.beginPath();
@@ -62,14 +51,12 @@
     ctx.lineTo(232, 94);
     ctx.stroke();
 
-    // Teks nomor polisi utama (terbaca utuh tanpa terpotong)
     ctx.fillStyle = '#1F2A44';
     ctx.font = 'bold 42px "Fredoka", "Arial Black", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, 128, 52);
 
-    // Teks masa berlaku kecil (contoh 05.29)
     ctx.font = 'bold 18px "Nunito", sans-serif';
     ctx.fillStyle = '#444444';
     ctx.fillText('05 \u2022 29', 128, 108);
@@ -80,16 +67,15 @@
     return texture;
   }
 
-  // Daftar nomor pelat untuk variasi kendaraan
   const PLATE_LIST = [
-    'B 1445 MDK', // Jakarta
-    'E 2026 CRB', // Cirebon
-    'G 1945 BBS', // Brebes
-    'H 3345 SMG', // Semarang
-    'L 1445 SBY', // Surabaya
-    'D 2026 LBR', // Bandung
-    'AB 1445 ID', // Yogya
-    'AD 2026 MDK', // Solo
+    'B 1445 MDK',
+    'E 2026 CRB',
+    'G 1945 BBS',
+    'H 3345 SMG',
+    'L 1445 SBY',
+    'D 2026 LBR',
+    'AB 1445 ID',
+    'AD 2026 MDK',
   ];
 
   let plateCounter = 0;
@@ -99,7 +85,6 @@
     return p;
   }
 
-  // ---- Material dasar ----
   function makeBodyMat(hexColor) {
     return new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(hexColor).convertSRGBToLinear(),
@@ -162,7 +147,7 @@
     });
   }
 
-  // Tambah mesh ke grup dengan tagging part agar recolor bodi aman
+  // Tag isBody agar recolor bodi aman
   function addMesh(group, geo, mat, px, py, pz, sx, sy, sz, rx, ry, rz, isBody) {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(px || 0, py || 0, pz || 0);
@@ -177,7 +162,7 @@
     return m;
   }
 
-  // Pelat nomor datar (PlaneGeometry) — teks utuh, tidak terpotong lengkungan
+  // PlaneGeometry agar teks pelat nomor utuh, tidak terpotong lengkungan
   function buatPelatNomor(group, text, x, y, z, rotY) {
     const tex = getPlateTexture(text);
     const planeGeo = new THREE.PlaneGeometry(0.44, 0.22);
@@ -190,7 +175,6 @@
     if (rotY) m.rotation.y = rotY;
     group.add(m);
 
-    // Bingkai belakang pelat
     const backingGeo = new THREE.PlaneGeometry(0.46, 0.24);
     const backingMat = makePlasticMat('#1A1C22');
     const backing = new THREE.Mesh(backingGeo, backingMat);
@@ -201,7 +185,6 @@
     return m;
   }
 
-  // Knalpot krom kecil
   function buatKnalpot(group, x, y, z) {
     const pipeMat = makeChromeMat();
     const pipeGeo = getCylGeo(0.052, 0.052, 0.18, 16);
@@ -218,7 +201,6 @@
     group.add(hole);
   }
 
-  // Roda
   function buatRoda() {
     const wheelGroup = new THREE.Group();
 
@@ -289,10 +271,6 @@
     group.add(arch);
   }
 
-  // =========================================================
-  // FUNGSI BERSAMA: BUAT BAGIAN BELAKANG SEMUA MOBIL
-  // Digunakan oleh mobil pemain DAN semua jenis mobil rintangan
-  // =========================================================
   function buatBelakangMobil(root, cfg) {
     const glassMat  = makeGlassMat();
     const chromeMat = makeChromeMat();
@@ -300,21 +278,18 @@
     const hatchLineMat = makePlasticMat('#1A1C22');
     const tailMat   = makeLightMat('#FF202C', '#CC000E', 0.50);
 
-    // 1. Kaca Belakang Kebiruan Jelas (Trapesium Membulat)
     if (cfg.glassW && cfg.glassH) {
       addMesh(root, getSphereGeo(1, 28, 20), glassMat,
         0, cfg.glassY, cfg.glassZ,
         cfg.glassW, cfg.glassH, 0.07,
         cfg.glassRotX || -0.22, 0, 0, false);
 
-      // Bingkai tepi kaca belakang
       const frameGeo = getTorusGeo(cfg.glassW * 0.92, 0.018, 16, 20);
       const frame = new THREE.Mesh(frameGeo, hatchLineMat);
       frame.position.set(0, cfg.glassY, cfg.glassZ);
       frame.scale.set(1.0, cfg.glassH / cfg.glassW, 1.0);
       root.add(frame);
 
-      // Wiper belakang
       if (cfg.hasWiper !== false) {
         const wiperMat = makePlasticMat('#222222');
         addMesh(root, getSphereGeo(1, 8, 6), wiperMat,
@@ -323,13 +298,11 @@
       }
     }
 
-    // 2. Lampu Belakang Merah dengan Bezel Krom di Kedua Sudut
     const tailX = cfg.tailX || 0.53;
     const tailY = cfg.tailY || 0.78;
     const tailZ = cfg.tailZ || 1.28;
 
     if (cfg.tailStyle === 'triple') {
-      // Bus: 3 susun lampu vertikal (merah, oranye, merah)
       const tailOrange = makeLightMat('#FFA020', '#CC6000', 0.40);
       [tailX, -tailX].forEach(x => {
         addMesh(root, getSphereGeo(1, 12, 10), tailMat,    x, tailY + 0.18, tailZ, 0.08, 0.08, 0.04, 0, 0, 0, false);
@@ -342,7 +315,6 @@
         root.add(bezel);
       });
     } else {
-      // Hatchback, Van, Truk: Oval vertikal merah dengan bezel krom
       [tailX, -tailX].forEach(x => {
         addMesh(root, getSphereGeo(1, 16, 14), tailMat,
           x, tailY, tailZ,
@@ -353,14 +325,12 @@
         bezel.scale.set((cfg.tailW || 0.11) / 0.13, (cfg.tailH || 0.17) / 0.13, 1.0);
         root.add(bezel);
 
-        // Reflektor mata kucing kecil di bawah
         addMesh(root, getSphereGeo(1, 10, 8), tailMat,
           x * 0.9, tailY - (cfg.tailH || 0.17) * 1.4, tailZ,
           0.07, 0.03, 0.02, 0, 0, 0, false);
       });
     }
 
-    // 3. Garis Lipatan Pintu Bagasi (Hatch) & Gagang Krom
     if (cfg.hatchY) {
       addMesh(root, getSphereGeo(1, 10, 6), hatchLineMat,
         0, cfg.hatchY, cfg.hatchZ,
@@ -371,18 +341,16 @@
         0.13, 0.028, 0.035, 0, 0, 0, false);
     }
 
-    // 4. Bumper Belakang yang Jelas & Menonjol
     if (cfg.bumperY) {
       addMesh(root, getSphereGeo(1, 20, 14), bumperMat,
         0, cfg.bumperY, cfg.bumperZ,
         cfg.bumperW || 0.75, cfg.bumperH || 0.11, cfg.bumperD || 0.13, 0, 0, 0, false);
     }
 
-    // 5. Pelat Nomor Belakang (Teks utuh, dimajukan sedikit agar tidak terpotong lengkungan)
+    // Dimajukan sedikit agar tidak terpotong lengkungan bodi
     buatPelatNomor(root, cfg.plateText || getRandomPlate(),
       0, cfg.plateY || (cfg.bumperY + 0.06), (cfg.bumperZ || 1.26) + 0.12);
 
-    // 6. Knalpot Krom
     if (cfg.pipeY) {
       buatKnalpot(root, cfg.pipeX || -0.44, cfg.pipeY, cfg.pipeZ || (cfg.bumperZ - 0.02));
       if (cfg.doublePipe) {
@@ -391,9 +359,6 @@
     }
   }
 
-  // =========================================================
-  // 1. MINI HATCHBACK (Mobil Pemain & Rintangan Hatchback)
-  // =========================================================
   function buatHatchback(hexColor, isPlayer, plateText) {
     hexColor = hexColor || CONFIG.COLOR.PLAYER;
     plateText = plateText || (isPlayer ? 'B 1445 MDK' : getRandomPlate());
@@ -404,13 +369,11 @@
     const glassMat  = makeGlassMat();
     const bumperMat = makePlasticMat('#98A8BC');
 
-    // ---- BODI UTAMA (Bodi ditandai isBody = true untuk recolor) ----
     addMesh(root, getSphereGeo(1, 48, 32), bodyMat, 0, 0.62, 0, 0.78, 0.42, 1.32, 0, 0, 0, true);
     addMesh(root, getSphereGeo(1, 32, 24), bodyMat, 0, 0.80, -0.75, 0.70, 0.28, 0.55, 0.12, 0, 0, true);
     addMesh(root, getSphereGeo(1, 36, 26), bodyMat, 0, 0.98, 0.08, 0.68, 0.46, 0.80, 0, 0, 0, true);
     addMesh(root, getSphereGeo(1, 36, 26), bodyMat, 0, 0.96, 0.62, 0.67, 0.50, 0.38, 0, 0, 0, true);
 
-    // ---- BAGIAN BELAKANG (FUNGSI BERSAMA) ----
     buatBelakangMobil(root, {
       tipe: 'hatchback',
       plateText: plateText,
@@ -423,7 +386,6 @@
       hasWiper: true,
     });
 
-    // ---- BAGIAN DEPAN (Depan = -Z) ----
     addMesh(root, getSphereGeo(1, 28, 20), glassMat, 0, 1.10, -0.42, 0.58, 0.30, 0.06, 0.55, 0, 0, false);
     const headMat = makeLightMat('#FFFFFF', '#FFFFE0', 0.65);
     [0.45, -0.45].forEach(x => {
@@ -440,11 +402,9 @@
     addMesh(root, getSphereGeo(0.035, 8, 6), makeLightMat('#FFFFD0'),  0.30, 0.40, -1.34, 1, 1, 1, 0, 0, 0, false);
     addMesh(root, getSphereGeo(1, 20, 14), bumperMat, 0, 0.40, -1.24, 0.74, 0.10, 0.12, 0, 0, 0, false);
 
-    // Kaca samping
     addMesh(root, getSphereGeo(1, 16, 12), glassMat,  0.62, 1.04, 0.08, 0.04, 0.26, 0.50, 0, 0, 0, false);
     addMesh(root, getSphereGeo(1, 16, 12), glassMat, -0.62, 1.04, 0.08, 0.04, 0.26, 0.50, 0, 0, 0, false);
 
-    // Spion & gagang samping
     addMesh(root, getSphereGeo(0.08, 10, 8), bodyMat,  0.78, 0.98, -0.32, 1, 1, 1, 0, 0, 0, true);
     addMesh(root, getSphereGeo(0.08, 10, 8), bodyMat, -0.78, 0.98, -0.32, 1, 1, 1, 0, 0, 0, true);
 
@@ -478,7 +438,7 @@
     const rackMat = makePlasticMat('#2E323B');
     const rackGeo = getSphereGeo(1, 8, 6);
 
-    // Rak atap berada di Z tengah-ke-depan (tidak menutupi kaca belakang)
+    // Rak atap di Z tengah-ke-depan agar tidak menutupi kaca belakang
     addMesh(root, rackGeo, rackMat,  0.58, 1.50, -0.05, 0.03, 0.03, 0.55, 0, 0, 0, false);
     addMesh(root, rackGeo, rackMat, -0.58, 1.50, -0.05, 0.03, 0.03, 0.55, 0, 0, 0, false);
     addMesh(root, rackGeo, rackMat, 0, 1.52, -0.28, 0.56, 0.025, 0.025, 0, 0, 0, false);
@@ -505,9 +465,6 @@
     addMesh(root, getSphereGeo(1, 8, 6), flagMat, 0.50, 1.74, -0.36, 0.07, 0.04, 0.09, 0, 0, 0, false);
   }
 
-  // =========================================================
-  // 2. MINI VAN (Rintangan)
-  // =========================================================
   function buatVan(hexColor, plateText) {
     hexColor = hexColor || '#5BB8F5';
     plateText = plateText || getRandomPlate();
@@ -517,13 +474,11 @@
     const glassMat  = makeGlassMat();
     const bumperMat = makePlasticMat('#98A8BC');
 
-    // Bodi van
     addMesh(root, getSphereGeo(1, 48, 32), bodyMat, 0, 0.72, 0, 0.80, 0.52, 1.60, 0, 0, 0, true);
     addMesh(root, getSphereGeo(1, 36, 26), bodyMat, 0, 1.10, 0.30, 0.75, 0.60, 1.10, 0, 0, 0, true);
     addMesh(root, getSphereGeo(1, 32, 24), bodyMat, 0, 1.08, -0.70, 0.72, 0.56, 0.72, 0, 0, 0, true);
     addMesh(root, getSphereGeo(1, 28, 20), bodyMat, 0, 0.88, -1.10, 0.68, 0.32, 0.46, 0.10, 0, 0, true);
 
-    // BAGIAN BELAKANG (FUNGSI BERSAMA)
     buatBelakangMobil(root, {
       tipe: 'van',
       plateText: plateText,
@@ -536,7 +491,6 @@
       hasWiper: true,
     });
 
-    // Depan & samping van
     addMesh(root, getSphereGeo(1, 24, 16), glassMat, 0, 1.22, -0.78, 0.60, 0.38, 0.06, 0.45, 0, 0, false);
     const headMat = makeLightMat('#FFFFFF', '#FFFFE0', 0.65);
     addMesh(root, getSphereGeo(0.16, 14, 10), headMat,  0.44, 0.78, -1.46, 1, 1, 1, 0, 0, 0, false);
@@ -559,9 +513,6 @@
     return { group: root, wheels };
   }
 
-  // =========================================================
-  // 3. BUS MUDIK (Rintangan)
-  // =========================================================
   function buatBus(hexColor, plateText) {
     hexColor = hexColor || '#5ED3A8';
     plateText = plateText || getRandomPlate();
@@ -572,11 +523,9 @@
     const roofMat   = makePlasticMat('#FFF2D4');
     const bumperMat = makePlasticMat('#98A8BC');
 
-    // Bodi bus & atap
     addMesh(root, getSphereGeo(1, 48, 32), bodyMat, 0, 0.88, 0, 0.85, 0.72, 2.30, 0, 0, 0, true);
     addMesh(root, getSphereGeo(1, 36, 24), roofMat, 0, 1.46, 0, 0.80, 0.26, 2.10, 0, 0, 0, false);
 
-    // BAGIAN BELAKANG (FUNGSI BERSAMA)
     buatBelakangMobil(root, {
       tipe: 'bus',
       plateText: plateText,
@@ -590,13 +539,11 @@
       hasWiper: true,
     });
 
-    // Kisi ventilasi mesin belakang bus
     const ventMat = makePlasticMat('#333333');
     for (let v = 0; v < 3; v++) {
       addMesh(root, getSphereGeo(1, 8, 4), ventMat, 0, 0.58 + v * 0.07, 2.28, 0.42, 0.015, 0.02, 0, 0, 0, false);
     }
 
-    // Depan & jendela samping bus
     addMesh(root, getSphereGeo(1, 24, 16), glassMat, 0, 1.26, -1.74, 0.68, 0.46, 0.06, 0.35, 0, 0, false);
     const headMat = makeLightMat('#FFFFFF', '#FFFFE0', 0.65);
     addMesh(root, getSphereGeo(0.18, 14, 10), headMat,  0.52, 0.80, -2.18, 1, 1, 1, 0, 0, 0, false);
@@ -619,9 +566,6 @@
     return { group: root, wheels };
   }
 
-  // =========================================================
-  // 4. TRUK BAK MINI (Rintangan)
-  // =========================================================
   function buatTruk(hexColor, plateText) {
     hexColor = hexColor || '#FFD34D';
     plateText = plateText || getRandomPlate();
@@ -633,31 +577,25 @@
     const bakMat    = makePlasticMat('#9A6E46');
     const bumperMat = makePlasticMat('#98A8BC');
 
-    // Kabin bulat depan
     addMesh(root, getSphereGeo(1, 40, 28), bodyMat, 0, 0.88, -0.80, 0.80, 0.68, 0.72, 0, 0, 0, true);
     addMesh(root, getSphereGeo(1, 32, 24), bodyMat, 0, 0.82, -1.42, 0.70, 0.40, 0.44, 0.08, 0, 0, true);
     addMesh(root, getSphereGeo(1, 20, 14), glassMat, 0, 1.14, -1.08, 0.58, 0.40, 0.06, 0.42, 0, 0, false);
 
-    // Kaca kabin belakang truk (kebiruan, jelas di atas bak)
     addMesh(root, getSphereGeo(1, 16, 10), glassMat, 0, 1.12, -0.36, 0.52, 0.26, 0.04, -0.10, 0, 0, false);
 
-    // Bak terbuka
     addMesh(root, getSphereGeo(1, 16, 10), bakMat, 0, 0.52, 0.60, 0.80, 0.08, 1.10, 0, 0, 0, false);
     addMesh(root, getSphereGeo(1, 16, 10), bakMat,  0.78, 0.84, 0.60, 0.06, 0.28, 1.08, 0, 0, 0, false);
     addMesh(root, getSphereGeo(1, 16, 10), bakMat, -0.78, 0.84, 0.60, 0.06, 0.28, 1.08, 0, 0, 0, false);
     addMesh(root, getSphereGeo(1, 16, 10), bakMat, 0, 0.84, 1.68, 0.80, 0.28, 0.06, 0, 0, 0, false);
 
-    // Engsel pintu bak
     addMesh(root, getSphereGeo(1, 8, 6), chromeMat, 0, 0.88, 1.74, 0.18, 0.03, 0.03, 0, 0, 0, false);
 
-    // Muatan karung & kardus
     const sackColors = ['#A98BF0', '#5ED3A8', '#FF9A3C'];
     for (let i = 0; i < 3; i++) {
       const sMat = makeBodyMat(sackColors[i]);
       addMesh(root, getSphereGeo(1, 16, 12), sMat, (i - 1) * 0.36, 0.90 + (i % 2) * 0.12, 0.55, 0.30, 0.22, 0.38, 0, 0, 0, false);
     }
 
-    // BAGIAN BELAKANG BAK TRUK (FUNGSI BERSAMA)
     buatBelakangMobil(root, {
       tipe: 'truck',
       plateText: plateText,
@@ -668,7 +606,6 @@
       hasWiper: false,
     });
 
-    // Lampu & bumper depan truk
     const headMat = makeLightMat('#FFFFFF', '#FFFFE0', 0.65);
     addMesh(root, getSphereGeo(0.17, 14, 10), headMat,  0.44, 0.76, -1.84, 1, 1, 1, 0, 0, 0, false);
     addMesh(root, getSphereGeo(0.17, 14, 10), headMat, -0.44, 0.76, -1.84, 1, 1, 1, 0, 0, 0, false);
@@ -684,9 +621,6 @@
     return { group: root, wheels };
   }
 
-  // =========================================================
-  // FACTORY UTAMA
-  // =========================================================
   function buatMobil(opsi) {
     opsi = opsi || {};
     const tipe     = opsi.tipe     || 'hatchback';

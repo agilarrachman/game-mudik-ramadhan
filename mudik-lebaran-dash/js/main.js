@@ -1,12 +1,6 @@
-// main.js — Inisialisasi Three.js, state machine, loop, mode pratinjau
-// State machine: MENU -> PLAYING <-> PAUSED -> GAME_OVER -> PLAYING
-
 (function () {
   'use strict';
 
-  // =========================================================
-  // STATE MACHINE
-  // =========================================================
   const STATE = { MENU: 'MENU', PLAYING: 'PLAYING', PAUSED: 'PAUSED', GAME_OVER: 'GAME_OVER' };
   let currentState = STATE.MENU;
 
@@ -14,9 +8,6 @@
     currentState = newState;
   }
 
-  // =========================================================
-  // THREE.JS SETUP
-  // =========================================================
   const canvas = document.getElementById('game-canvas');
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -31,12 +22,10 @@
   renderer.toneMappingExposure = 1.1;
   renderer.outputEncoding = THREE.sRGBEncoding;
 
-  // Scene
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xc8daf5, CONFIG.FOG_NEAR, CONFIG.FOG_FAR);
   scene.background = new THREE.Color('#7CC8FF');
 
-  // Kamera
   const camera = new THREE.PerspectiveCamera(
     CONFIG.FOV_BASE,
     window.innerWidth / window.innerHeight,
@@ -46,7 +35,6 @@
   camera.position.set(CONFIG.CAMERA_POS.x, CONFIG.CAMERA_POS.y, CONFIG.CAMERA_POS.z);
   camera.lookAt(CONFIG.CAMERA_TARGET.x, CONFIG.CAMERA_TARGET.y, CONFIG.CAMERA_TARGET.z);
 
-  // ---- Pencahayaan ----
   const hemiLight = new THREE.HemisphereLight(0xCBEBFF, 0x8FD14F, 0.7);
   scene.add(hemiLight);
 
@@ -64,14 +52,10 @@
   dirLight.shadow.radius = 4;
   scene.add(dirLight);
 
-  // Fill light dari bawah
   const fillLight = new THREE.DirectionalLight(0xFFF4DA, 0.3);
   fillLight.position.set(-3, 2, 5);
   scene.add(fillLight);
 
-  // =========================================================
-  // RESIZE
-  // =========================================================
   function onResize() {
     const w = window.innerWidth;
     const h = window.innerHeight;
@@ -81,19 +65,14 @@
   }
   window.addEventListener('resize', onResize);
 
-  // =========================================================
-  // MODE PRATINJAU (?preview=1)
-  // =========================================================
   const urlParams = new URLSearchParams(location.search);
   const isPreview = urlParams.get('preview') === '1';
   const kmParam = parseFloat(urlParams.get('km'));
   const hasKmParam = !isNaN(kmParam) && kmParam >= 0;
 
   function initPreview() {
-    // Sembunyikan UI game
     document.getElementById('ui-layer').style.display = 'none';
 
-    // Tampilkan bar pratinjau
     const bar = document.createElement('div');
     bar.id = 'preview-bar';
     bar.innerHTML =
@@ -106,11 +85,9 @@
       '<span style="margin-left:auto;">Klik dan seret untuk memutar bebas</span>';
     document.body.appendChild(bar);
 
-    // Cahaya pratinjau lembut ala toy studio
     const ambPrev = new THREE.AmbientLight(0xfff6ec, 0.75);
     scene.add(ambPrev);
 
-    // Lantai studio hangat (mirip background ref-mobil.jpg)
     scene.background = new THREE.Color('#FCEAD2');
     const floorGeo = new THREE.PlaneGeometry(120, 120);
     const floorMat = new THREE.MeshStandardMaterial({
@@ -122,25 +99,22 @@
     floor.receiveShadow = true;
     scene.add(floor);
 
-    // Mobil utama: Hatchback Oranye (sesuai ref-mobil.jpg) di titik pusat (0,0,0)
     const featured = buatMobil({ tipe: 'hatchback', warna: CONFIG.COLOR.PLAYER });
     featured.group.position.set(0, 0, 0);
     scene.add(featured.group);
 
-    // Kendaraan variasi lainnya ditaruh berjajar rapi di latar belakang
     const otherGroups = [];
     const types = ['hatchback', 'van', 'bus', 'truck'];
     const colors = [
-      CONFIG.COLOR.OBSTACLE[0], // mint
-      CONFIG.COLOR.OBSTACLE[1], // biru
-      CONFIG.COLOR.OBSTACLE[2], // lemon
-      CONFIG.COLOR.OBSTACLE[3], // koral
+      CONFIG.COLOR.OBSTACLE[0],
+      CONFIG.COLOR.OBSTACLE[1],
+      CONFIG.COLOR.OBSTACLE[2],
+      CONFIG.COLOR.OBSTACLE[3],
     ];
 
     types.forEach((type, ti) => {
       colors.forEach((color, ci) => {
         const item = buatMobil({ tipe: type, warna: color });
-        // Taruh di belakang mobil utama
         item.group.position.set(
           (ci - 1.5) * 3.8,
           0,
@@ -151,34 +125,28 @@
       });
     });
 
-    // Preset sudut kamera
     let targetCamPos = new THREE.Vector3(-3.2, 1.85, 3.8);
     let targetCamLook = new THREE.Vector3(0, 0.82, 0);
     let autoRotate = urlParams.get('autorotate') !== '0';
 
     function setAnglePreset(preset) {
       if (preset === 1) {
-        // 3/4 Front-Left view (persis seperti sudut ref-mobil.jpg, depan = -Z)
         targetCamPos.set(-3.2, 1.85, -3.8);
         targetCamLook.set(0, 0.82, 0);
         autoRotate = false;
       } else if (preset === 2) {
-        // Sisi samping (Side view)
         targetCamPos.set(-4.5, 1.15, 0);
         targetCamLook.set(0, 0.82, 0);
         autoRotate = false;
       } else if (preset === 3) {
-        // Depan (Front view)
         targetCamPos.set(0.0, 1.45, -4.4);
         targetCamLook.set(0, 0.75, 0);
         autoRotate = false;
       } else if (preset === 4 || preset === 'rear') {
-        // Belakang (Rear view — tampilan utama in-game pemain, belakang = +Z)
         targetCamPos.set(0.0, 1.85, 4.4);
         targetCamLook.set(0, 0.85, 0);
         autoRotate = false;
       } else {
-        // Tampilan semua kendaraan
         targetCamPos.set(0, 6.0, 14.0);
         targetCamLook.set(0, 0.8, -4.0);
         autoRotate = true;
@@ -187,7 +155,6 @@
       camera.lookAt(targetCamLook);
     }
 
-    // Cek parameter URL
     const angleRaw = urlParams.get('angle');
     if (angleRaw === 'rear' || angleRaw === '4') {
       setAnglePreset(4);
@@ -196,11 +163,10 @@
       if (angleParam >= 1 && angleParam <= 3) {
         setAnglePreset(angleParam);
       } else {
-        setAnglePreset(1); // default sudut 1 (ref-mobil)
+        setAnglePreset(1);
       }
     }
 
-    // Pasang tombol
     const b1 = document.getElementById('prev-ang1');
     const b2 = document.getElementById('prev-ang2');
     const b3 = document.getElementById('prev-ang3');
@@ -212,7 +178,6 @@
     if (bRear) bRear.onclick = () => setAnglePreset(4);
     if (bAll) bAll.onclick = () => setAnglePreset(5);
 
-    // Kontrol drag orbit mouse
     let isDragging = false;
     let prevMX = 0, prevMY = 0;
     let orbitH = -0.7;
@@ -238,7 +203,6 @@
       camera.lookAt(0, 0.82, 0);
     });
 
-    // Loop pratinjau
     let pt = performance.now();
     function previewLoop() {
       requestAnimationFrame(previewLoop);
@@ -263,15 +227,11 @@
     previewLoop();
   }
 
-  // =========================================================
-  // INISIALISASI GAME
-  // =========================================================
   function initGame() {
     World.init(scene);
     Game.init(scene, camera, renderer);
     Input.init();
 
-    // Callback input
     Input.setShiftCallback(dir => {
       if (currentState !== STATE.PLAYING) return true;
       return Game.requestLaneShift(dir);
@@ -280,14 +240,16 @@
     Input.setPauseCallback(() => {
       if (currentState === STATE.PLAYING) doPause();
       else if (currentState === STATE.PAUSED) doResume();
+      else if (currentState === STATE.MENU && UI.isHowtoOpen()) UI.hideHowto();
     });
 
     Input.setConfirmCallback(() => {
-      if (currentState === STATE.MENU) doStart();
-      else if (currentState === STATE.GAME_OVER) doRestart();
+      if (currentState === STATE.MENU) {
+        if (UI.isHowtoOpen()) UI.hideHowto();
+        else doStart();
+      } else if (currentState === STATE.GAME_OVER) doRestart();
     });
 
-    // Callback crash selesai
     window._onCrashComplete = (distKm, bestKm) => {
       const isNewRecord = distKm >= bestKm - 0.001;
       UI.showGameOver(distKm, bestKm, isNewRecord);
@@ -295,16 +257,15 @@
       setState(STATE.GAME_OVER);
     };
 
-    // UI callbacks
     UI.init({
       onStart: doStart,
       onResume: doResume,
       onRestart: doRestart,
+      onMenu: doMenu,
       onPause: doPause,
       onSound: toggleSound,
     });
 
-    // Load preferensi suara
     try {
       const savedSound = localStorage.getItem('mudik_sound');
       if (savedSound === 'off') {
@@ -313,19 +274,17 @@
       }
     } catch (e) { }
 
-    // Bunyi klik pada tombol (kecuali tombol suara)
     document.addEventListener('click', e => {
       const b = e.target.closest && e.target.closest('button');
       if (b && b.id !== 'btn-sound') Audio3D.playSFX('click');
     });
 
     UI.showMenu();
+    UI.setStartBest(Game.getBestKm());
     UI.updateHUD(0, 0, Game.getBestKm());
+    Audio3D.startMenuMusic();
   }
 
-  // =========================================================
-  // STATE TRANSITIONS
-  // =========================================================
   function doStart() {
     Audio3D.startGame();
     Game.resetGame();
@@ -367,6 +326,17 @@
     UI.updateHUD(0, 0, Game.getBestKm());
   }
 
+  function doMenu() {
+    if (currentState !== STATE.PAUSED) return;
+    Audio3D.stopGame();
+    Game.resetGame();
+    setState(STATE.MENU);
+    UI.showMenu();
+    UI.setStartBest(Game.getBestKm());
+    UI.updateHUD(0, 0, Game.getBestKm());
+    Audio3D.startMenuMusic();
+  }
+
   function toggleSound() {
     const wasEnabled = Audio3D.isEnabled();
     Audio3D.setEnabled(!wasEnabled);
@@ -376,12 +346,8 @@
     } catch (e) { }
   }
 
-  // =========================================================
-  // GAME LOOP
-  // =========================================================
   let lastTime = performance.now();
 
-  // Jeda otomatis saat tab tidak aktif
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && currentState === STATE.PLAYING) doPause();
   });
@@ -395,9 +361,10 @@
 
     if (currentState === STATE.PLAYING || currentState === STATE.GAME_OVER) {
       Game.step(rawDt);
+    } else if (currentState === STATE.MENU) {
+      Game.stepMenu(rawDt);
     }
 
-    // Update HUD
     if (currentState === STATE.PLAYING) {
       const kmh = Game.getSpeed() * CONFIG.KMH_FACTOR;
       UI.updateHUD(kmh, Game.getDistKm(), Game.getBestKm());
@@ -406,9 +373,6 @@
     renderer.render(scene, camera);
   }
 
-  // =========================================================
-  // ENTRY POINT
-  // =========================================================
   if (isPreview) {
     initPreview();
   } else {
@@ -416,7 +380,7 @@
     loop();
   }
 
-  // Expose untuk pengujian (debug)
+  // Expose untuk pengujian (test-restart.js)
   window._camera = camera;
   window._renderer = renderer;
 

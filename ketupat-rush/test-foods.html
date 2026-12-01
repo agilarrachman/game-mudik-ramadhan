@@ -104,7 +104,6 @@
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-    // Shared offscreen renderer for grid thumbnails
     const gridRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     gridRenderer.setSize(220, 165);
     gridRenderer.shadowMap.enabled = true;
@@ -140,7 +139,6 @@
       return sc;
     }
 
-    // Auto-fit camera to bounding sphere of food object
     function autoFitCamera(cam, food, camFovDeg) {
       food.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(food);
@@ -241,7 +239,6 @@
       document.getElementById('insp-title').textContent = `Piring: ${ids.join(' + ')}`;
     }
 
-    // Turntable mouse/wheel controls
     let dragging = false, lx = 0, ly = 0;
     ttCanvas.addEventListener('pointerdown', (e) => { dragging = true; lx = e.clientX; ly = e.clientY; });
     window.addEventListener('pointerup', () => { dragging = false; });

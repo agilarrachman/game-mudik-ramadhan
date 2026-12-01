@@ -1,10 +1,10 @@
-// js/main.js — Orchestrator: audio, UI, endless game loop, drag food -> plate & drag plate -> customer
-
 import { AudioManager } from './audio.js';
 import { Scene3D, MenuScene } from './scene.js';
-import { GameState } from './game.js';
+import { GameState, GUIDED_ORDER_COUNT } from './game.js';
+import { GestureGuide } from './tutorial.js';
 import { UI } from './ui.js';
 import { LOAD_TIPS, INGREDIENT_MAP } from './data.js';
+import { setTurbo, paintFrame, delay } from './food/sched.js';
 
 const urlParams = new URLSearchParams(window.location.search);
 const DEBUG_OPTS = {
@@ -26,8 +26,11 @@ const ui = new UI(audio);
 let bestStats = loadStats();
 let gameState = null;
 let scene3D = null;
+let guide = null;
 let menuScene = null;
 let gameLoopId = null;
+// Tracks latest start attempt to cancel stale async loads
+let startToken = 0;
 
 let dragState = null;
 
@@ -63,7 +66,6 @@ function bindCanvasPointerEvents(canvas) {
     scene3D?.setActivePlate(gameState?.activePlate || 'a');
   };
 
-  // Target saji toleran: kartu pesanan di bawah jari/piring, atau lajur customer terdekat
   const findServeTarget = (clientX, liftedY, fingerY, plateKey) => {
     return ui.customerAtPoint(clientX, fingerY)
       || ui.customerAtPoint(clientX, liftedY)
@@ -77,7 +79,6 @@ function bindCanvasPointerEvents(canvas) {
     const { x, y } = toNDC(e.clientX, e.clientY, canvas);
     const isTouch = e.pointerType === 'touch';
 
-    // 1. Food container on counter (screen-space nearest touch radius >= 56px, fallback raycast)
     const containerId = scene3D.pickNearestContainerScreen(e.clientX, e.clientY, isTouch ? 68 : 54) || scene3D.pickContainer(x, y);
     if (containerId) {
       dragState = { type: 'food', ingredientId: containerId, startX: e.clientX, startY: e.clientY, moved: false, isTouch };
@@ -86,7 +87,6 @@ function bindCanvasPointerEvents(canvas) {
       return;
     }
 
-    // 2. Plate (drag plate to customer if it has items, or drag item to trash)
     const plateKey = scene3D.pickPlate(x, y);
     if (plateKey) {
       if (plateKey !== gameState.activePlate) {
@@ -103,13 +103,12 @@ function bindCanvasPointerEvents(canvas) {
         startX: e.clientX,
         startY: e.clientY,
         moved: false,
-        mode: null, // 'servePlate' | 'removeItem'
+        mode: null,
         isTouch,
       };
       return;
     }
 
-    // 3. Customer tap
     const custId = scene3D.pickCustomer(x, y);
     if (custId) gameState.selectCustomer(custId);
   };
@@ -133,7 +132,7 @@ function bindCanvasPointerEvents(canvas) {
     }
     if (!dragState.moved) return;
 
-    // Lift dragged food 56px above finger on touch so it isn't occluded
+    // Lift 56px above finger on touch so dragged item isn't occluded
     const effY = dragState.isTouch ? e.clientY - 56 : e.clientY;
     const effNDC = toNDC(e.clientX, effY, canvas);
 
@@ -148,7 +147,6 @@ function bindCanvasPointerEvents(canvas) {
       scene3D.showDragGhost(dragState.ingredientId, worldPt);
       ui.setTrashState(true, ui.isOverTrash(e.clientX, e.clientY) || ui.isOverTrash(e.clientX, effY));
     } else if (dragState.mode === 'servePlate' || dragState.type === 'plate') {
-      // Di layar sentuh piring diangkat di atas jari agar terlihat dan mudah diarahkan ke customer
       const worldPt = scene3D.raycastServePlane(effNDC.x, effNDC.y);
       scene3D.setPlateDragPosition(dragState.plateKey, worldPt);
       const hasItems = gameState.plates[dragState.plateKey].length > 0;
@@ -207,7 +205,7 @@ function bindCanvasPointerEvents(canvas) {
         if (ds.ingredientId) gameState.removeIngredient(ds.ingredientId, ds.plateKey);
       } else if (gameState.plates[ds.plateKey].length > 0
         && (ui.isOverTrash(e.clientX, e.clientY) || ui.isOverTrash(e.clientX, effY))) {
-        gameState.discardPlate(ds.plateKey); // piring salah: buang ke tong sampah
+        gameState.discardPlate(ds.plateKey);
       } else {
         const custId = findServeTarget(e.clientX, effY, e.clientY, ds.plateKey);
         if (custId && gameState.plates[ds.plateKey].length > 0) {
@@ -235,9 +233,10 @@ function bindCanvasPointerEvents(canvas) {
 let unbindPointer = null;
 
 async function init() {
-  ui.onPlay = async () => {
-    await audio.init();
+  ui.onPlay = () => {
+    audio.init();
     audio.resume();
+    audio.startMusic();
     startGame();
   };
   ui.onPause = () => { gameState?.pause(); audio.stopMusic(); };
@@ -265,15 +264,14 @@ async function init() {
 }
 
 function goToMenu() {
-  stopGame();
+  stopGame({ resetMusic: true });
   ui.showScreen('menu');
   ui.updateMenuStats(bestStats.bestRevenue, bestStats.bestElapsed);
   const menuCanvas = document.getElementById('menu-canvas');
   if (menuCanvas && !menuScene) {
     const scene = new MenuScene(menuCanvas);
     menuScene = scene;
-    // Biarkan menu (CSS) tampil & animasi masuknya jalan dulu; WebGL menyusul setelah frame pertama dipaint.
-    // Pembuatan renderer + lingkungan pencahayaan cukup berat bila bertabrakan dengan animasi masuk.
+    // Defer heavy WebGL init until after the first menu frame paints
     requestAnimationFrame(() => setTimeout(() => {
       if (menuScene === scene) scene.init();
     }, 150));
@@ -282,24 +280,55 @@ function goToMenu() {
 }
 
 async function startGame() {
-  stopGame();
+  stopGame({ keepMusic: true });
+  audio.startMusic();
   if (menuScene) { menuScene.destroy(); menuScene = null; }
+  const token = ++startToken;
+
+  // Render game screen behind loading overlay so canvas has real dimensions
   ui.showScreen('game');
   ui.clearGameUI();
+  ui.showLoading();
+  setTurbo(true);
 
   const canvas = document.getElementById('game-canvas');
-  scene3D = new Scene3D(canvas);
+  const sceneForThisStart = new Scene3D(canvas);
+  scene3D = sceneForThisStart;
   window.__SCENE3D__ = scene3D;
   scene3D.onContextRestoredCallback = (thumbs) => ui.setThumbnails(thumbs);
-  const thumbnails = await scene3D.init();
+
+  let thumbnails;
+  try {
+    thumbnails = await sceneForThisStart.init((p) => { if (token === startToken) ui.setLoadingProgress(p); });
+  } catch (err) {
+    console.error('[startGame] gagal memuat aset:', err);
+    if (token !== startToken) return;
+    setTurbo(false);
+    ui.hideLoading();
+    stopGame();
+    goToMenu();
+    ui.showToast('Gagal memuat game. Coba lagi.', 'error');
+    return;
+  }
+  if (token !== startToken || scene3D !== sceneForThisStart) return;
+  setTurbo(false);
   ui.setThumbnails(thumbnails);
 
   unbindPointer = bindCanvasPointerEvents(canvas);
 
-  gameState = new GameState(audio, onGameEvent, DEBUG_OPTS);
+  const guidedOrders = ui.hintsEnabled && !DEBUG_OPTS.customers5 ? GUIDED_ORDER_COUNT : 0;
+  gameState = new GameState(audio, onGameEvent, { ...DEBUG_OPTS, guidedOrders });
+  guide = new GestureGuide(gameState, scene3D, canvas);
   scene3D.setUnlockedTier(gameState.diff.unlockTier, gameState.diff.plateBUnlocked);
   scene3D.setActivePlate('a');
-  ui.initContainerLabels(gameState.diff.unlockTier);
+  ui.initMenuCatalog(gameState.diff.unlockTier);
+
+  // Ensure progress bar hits 100% and first frame paints before hiding loading
+  ui.setLoadingProgress(1);
+  await delay(220);
+  await paintFrame();
+  if (token !== startToken || scene3D !== sceneForThisStart) return;
+  ui.hideLoading();
 
   gameState.start();
   audio.startMusic();
@@ -317,7 +346,7 @@ async function startGame() {
     }
 
     ui.updateBubblePositions(scene3D);
-    ui.updateContainerLabelPositions(scene3D);
+    guide?.update();
     for (const c of gameState.customers) {
       if (c.state === 'WAITING' || c.state === 'IMPATIENT') {
         ui.updateCustomerPatience(c.id, c.patienceLeft / c.patienceMax);
@@ -327,13 +356,17 @@ async function startGame() {
   gameLoopId = requestAnimationFrame(loop);
 }
 
-function stopGame() {
+function stopGame({ keepMusic = false, resetMusic = false } = {}) {
+  startToken++;
+  setTurbo(false);
+  ui.hideLoading();
   if (gameLoopId) { cancelAnimationFrame(gameLoopId); gameLoopId = null; }
   if (unbindPointer) { unbindPointer(); unbindPointer = null; }
+  if (guide) { guide.destroy(); guide = null; }
   if (gameState) { gameState.destroy(); gameState = null; }
   if (scene3D) { scene3D.destroy(); scene3D = null; }
   dragState = null;
-  audio.stopMusic();
+  if (!keepMusic) audio.stopMusic({ reset: resetMusic });
 }
 
 function onGameEvent(event, data) {
@@ -346,7 +379,7 @@ function onGameEvent(event, data) {
 
     case 'difficulty_step':
       scene3D.setUnlockedTier(data.diff.unlockTier, data.diff.plateBUnlocked);
-      ui.updateContainerLabelsTier(data.diff.unlockTier);
+      ui.updateMenuTier(data.diff.unlockTier);
       if (data.newPlateB) {
         ui.setPlateBUnlocked(true);
         ui.showToast('Piring B Terbuka!', 'success');
@@ -452,6 +485,8 @@ function onGameEvent(event, data) {
     case 'game_over': {
       cancelAnimationFrame(gameLoopId);
       gameLoopId = null;
+      guide?.destroy();
+      guide = null;
       audio.stopMusic();
       if (data.revenue > bestStats.bestRevenue) bestStats.bestRevenue = data.revenue;
       if (data.elapsed > bestStats.bestElapsed) bestStats.bestElapsed = data.elapsed;

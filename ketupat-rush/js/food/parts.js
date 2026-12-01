@@ -1,4 +1,3 @@
-// js/food/parts.js — Reusable procedural 3D food parts (no sharp BoxGeometry, cached geometries/materials)
 import * as THREE from 'three';
 import {
   mulberry32,
@@ -36,9 +35,6 @@ export function disposePartsCache() {
   _matCache.clear();
 }
 
-/**
- * Merge multiple chicken groups (meat + bone) into max 2 draw calls.
- */
 export function mergeChickenGroups(groups, meatMat, shadow = true) {
   const meatMeshes = [];
   const boneMeshes = [];
@@ -66,9 +62,6 @@ export function mergeChickenGroups(groups, meatMat, shadow = true) {
   return out;
 }
 
-/**
- * Merge multiple meshes sharing one material into a single Mesh (preserving smooth normals).
- */
 export function mergeBakedMeshes(meshes, mat, shadow = true) {
   if (!meshes.length) return null;
   const geos = meshes.map(m => {
@@ -85,7 +78,6 @@ export function mergeBakedMeshes(meshes, mat, shadow = true) {
   return out;
 }
 
-/* ───────── 1. Ketupat Anyam ───────── */
 export function createKetupatMesh(scale = 1.0, shadow = true) {
   const group = new THREE.Group();
   const { map, bumpMap } = getKetupatWeaveTextures();
@@ -108,7 +100,6 @@ export function createKetupatMesh(scale = 1.0, shadow = true) {
   body.receiveShadow = shadow;
   group.add(body);
 
-  // 4 curved janur leaf ribbons at the apex (merged into 1 draw call)
   const ribbonMat = getFoodMat('ketupat_ribbon_mat', () => new THREE.MeshStandardMaterial({
     color: new THREE.Color('#7CB342'),
     roughness: 0.48,
@@ -161,7 +152,6 @@ export function createKetupatMesh(scale = 1.0, shadow = true) {
   return group;
 }
 
-/* ───────── 2. Lontong Cylinder ───────── */
 export function createLontongMesh(len = 0.17, rad = 0.056, shadow = true) {
   const mat = getFoodMat('lontong_mat', () => new THREE.MeshStandardMaterial({
     color: new THREE.Color('#EFE5CC'),
@@ -196,7 +186,6 @@ export function createLontongMesh(len = 0.17, rad = 0.056, shadow = true) {
   return m;
 }
 
-/* ───────── 3. Anatomical Chicken Pieces (CatmullRomCurve3 + Variable Profile + Bone) ───────── */
 function computeParallelTransportFrames(curve, tubularSegs) {
   const tangents = [];
   const normals = [];
@@ -277,7 +266,6 @@ function buildSweptProfileGeo(curve, profileFn, tubularSegs = 16, radialSegs = 1
     }
   }
 
-  // Rounded start & end caps with outward CCW winding
   const startProf = profileFn(0);
   const startDome = Math.max(0.004, Math.min(startProf.rx, startProf.ry) * 0.45);
   const startPt = curve.getPointAt(0).addScaledVector(tangents[0], -startDome);
@@ -333,11 +321,6 @@ function getChickenBoneMat() {
   }));
 }
 
-/**
- * buatPotonganAyam(tipe, opsi)
- * @param {'drumstick'|'thigh'|'wing'} tipe
- * @param {object} opsi { mat, scale=1, seed=1, shadow=true, showBone=true }
- */
 export function buatPotonganAyam(tipe = 'drumstick', opsi = {}) {
   const {
     mat,
@@ -352,7 +335,6 @@ export function buatPotonganAyam(tipe = 'drumstick', opsi = {}) {
 
   const meatGeo = getGeo(`chicken_anat_${tipe}_${seed}`, () => {
     if (tipe === 'drumstick') {
-      // Plump teardrop meat mass tapering cleanly onto the bone shaft
       const curve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(-0.085, 0.005, 0.0),
         new THREE.Vector3(-0.035, 0.016, 0.008),
@@ -369,7 +351,6 @@ export function buatPotonganAyam(tipe = 'drumstick', opsi = {}) {
     }
 
     if (tipe === 'thigh') {
-      // Flattened kidney-shaped oval with undulating crispy skin edges
       const curve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(-0.072, 0.0, 0.012),
         new THREE.Vector3(-0.020, 0.010, -0.012),
@@ -386,7 +367,6 @@ export function buatPotonganAyam(tipe = 'drumstick', opsi = {}) {
       }, 15, 12, seed + 7, 0.12);
     }
 
-    // 'wing': 3-segment V-folded wing (plump base -> elbow -> flat mid -> tapered tip)
     const curve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(-0.068, 0.006, 0.025),
       new THREE.Vector3(-0.018, 0.014, -0.035),
@@ -408,7 +388,6 @@ export function buatPotonganAyam(tipe = 'drumstick', opsi = {}) {
   meatMesh.receiveShadow = shadow;
   group.add(meatMesh);
 
-  // Prominent protruding bone tip embedded into meat with twin rounded condyle knobs
   if (showBone && (tipe === 'drumstick' || tipe === 'thigh')) {
     const boneGeo = getGeo(`chicken_bone_${tipe}`, () => {
       const parts = [];
@@ -424,7 +403,6 @@ export function buatPotonganAyam(tipe = 'drumstick', opsi = {}) {
         k2.translate(0.114, -0.007, 0.004);
         parts.push(k1.toNonIndexed(), k2.toNonIndexed());
       } else {
-        // Exposed bone tip embedded into one side of thigh
         const stub = new THREE.CylinderGeometry(0.010, 0.012, 0.042, 8);
         stub.rotateZ(Math.PI / 2);
         stub.translate(0.068, -0.002, 0.016);
@@ -449,7 +427,6 @@ export function createChickenPiece(type = 'drumstick', mat, scale = 1.0, seed = 
   return buatPotonganAyam(type, { mat, scale, seed, shadow, showBone: true });
 }
 
-/* ───────── 4. Organic Beef Chunk (Rendang / Semur) ───────── */
 export function createBeefChunk(mat, size = 0.085, seed = 1, shadow = true) {
   const geo = getGeo(`beef_${size.toFixed(3)}_${seed}`, () => {
     const g = createRoundedBoxGeo(size * 1.15, size * 0.88, size, 4, 0.42);
@@ -462,7 +439,6 @@ export function createBeefChunk(mat, size = 0.085, seed = 1, shadow = true) {
   return m;
 }
 
-/* ───────── 5. Boiled Egg (Ovoid) ───────── */
 export function createEggMesh(mat, scale = 1.0, shadow = true) {
   const geo = getGeo('egg_ovoid', () => {
     const g = new THREE.SphereGeometry(0.056, 18, 14);
@@ -484,7 +460,6 @@ export function createEggMesh(mat, scale = 1.0, shadow = true) {
   return m;
 }
 
-/* ───────── 6. Perkedel Patty ───────── */
 export function createPerkedelPatty(mat, radius = 0.095, height = 0.044, seed = 1, shadow = true) {
   const geo = getGeo(`perkedel_${seed}`, () => {
     const g = new THREE.SphereGeometry(radius, 18, 12);
@@ -498,7 +473,6 @@ export function createPerkedelPatty(mat, radius = 0.095, height = 0.044, seed = 
   return m;
 }
 
-/* ───────── 7. Chili Slices & Strips ───────── */
 export function getChiliMat() {
   return getFoodMat('chili_red_mat', () => new THREE.MeshPhysicalMaterial({
     color: new THREE.Color('#D82215'),
@@ -525,7 +499,6 @@ export function createChiliStripGeo() {
   });
 }
 
-/* ───────── 8. Bawang Goreng (Instanced Curved Shallot Curls) ───────── */
 export function getBawangGorengGeo() {
   return getGeo('bawang_goreng_curl', () => {
     const g = new THREE.TorusGeometry(0.022, 0.0062, 4, 7, Math.PI * 1.25);
@@ -571,7 +544,6 @@ export function createBawangSprinkle(count, radius, yBase, seed = 1, yDome = 0.0
   return inst;
 }
 
-/* ───────── 9. Kerupuk & Emping Chips ───────── */
 export function createKerupukChipGeo(radius = 0.088, seed = 1) {
   return getGeo(`kerupuk_chip_${radius.toFixed(3)}_${seed}`, () => {
     const g = new THREE.CylinderGeometry(radius, radius * 0.98, 0.008, 18, 1);
@@ -612,7 +584,6 @@ export function createEmpingChipGeo(radius = 0.068, seed = 1) {
   });
 }
 
-/* ───────── 10. Glossy Broth / Sauce Surface ───────── */
 export function createBrothSurface(radius, baseHex, oilHex, y, shadow = true) {
   const { map, normalMap } = getSauceTextures(baseHex, oilHex);
   const mat = getFoodMat(`broth_${baseHex}_${oilHex}`, () => new THREE.MeshPhysicalMaterial({
@@ -649,7 +620,6 @@ export function getFriedMat(baseHex = '#D99A3C', hiHex = '#E8AF4A', darkHex = '#
   }));
 }
 
-/* ───────── 11. Celery Sprig (Perkedel garnish) ───────── */
 export function createCelerySprig(shadow = true) {
   const group = new THREE.Group();
   const mat = getFoodMat('celery_mat', () => new THREE.MeshStandardMaterial({

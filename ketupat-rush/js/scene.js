@@ -1,11 +1,11 @@
-// js/scene.js — Three.js 3D warung scene: 3x4-5 dish sprite layout, 3D plate & customers
 import * as THREE from 'three';
 import { RoomEnvironment } from './lib/RoomEnvironment.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
-import { INGREDIENTS, INGREDIENT_MAP, PLATE_SLOTS } from './data.js';
-import { nextSlice, delay } from './food/sched.js';
+import { INGREDIENTS, INGREDIENT_MAP, PLATE_SLOTS, ARCHETYPES } from './data.js';
+import { nextSlice, delay, paintFrame } from './food/sched.js';
 import {
   preloadFoods,
+  setThumbProgress,
   prewarmFoodTextures,
   getDishThumbnails,
   getSteamTexture,
@@ -83,6 +83,7 @@ export class Scene3D {
     this._worldTmp = new THREE.Vector3();
     this._ray = new THREE.Raycaster();
     this._ndcTmp = new THREE.Vector2();
+    this.customerBaseY = 0.52;
     this._custHitGeo = new THREE.CylinderGeometry(0.62, 0.62, 2.0, 12);
     this._custHitMat = new THREE.MeshBasicMaterial({ visible: false });
     this._lastFrameT = 0;
@@ -92,12 +93,13 @@ export class Scene3D {
     this._onResizeBound = () => this._onResize();
   }
 
-  async init() {
+  async init(onProgress = null) {
+    const report = async (p) => { if (onProgress) { onProgress(p); await paintFrame(); } };
     const W = this.canvas.clientWidth || window.innerWidth;
     const H = this.canvas.clientHeight || window.innerHeight;
 
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' });
-    // Resolusi awal dibatasi 1.5x (layar 3x tidak perlu 3x piksel); turun otomatis bila FPS drop (lihat _adaptQuality)
+    // Cap initial DPR at 1.5x; _adaptQuality scales down on FPS drops
     this._pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
     this._maxPixelRatio = this._pixelRatio;
     this.renderer.setPixelRatio(this._pixelRatio);
@@ -109,18 +111,30 @@ export class Scene3D {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     this.scene = new THREE.Scene();
+    await report(0.04);
 
-    this.thumbnails = await preloadFoods(this.renderer);
+    await prewarmFoodTextures();
+    await report(0.30);
+
+    setThumbProgress(onProgress ? (i, n) => onProgress(0.30 + 0.35 * (i / n)) : null);
+    try { this.thumbnails = await preloadFoods(this.renderer); } finally { setThumbProgress(null); }
+    await report(0.65);
 
     this.camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 60);
     this._updateCameraFraming(W, H);
 
     this._buildLighting();
     this._buildWarmSky();
+    await report(0.72);
     this._buildStall();
+    await report(0.80);
     this._buildContainers();
     this._buildPlatesAndTrash();
     this._buildSteamPool();
+    await report(0.88);
+
+    await this._warmUp();
+    await report(0.98);
 
     window.addEventListener('resize', this._onResizeBound);
     this._onContextLost = (e) => { e.preventDefault(); };
@@ -135,6 +149,41 @@ export class Scene3D {
     return this.thumbnails;
   }
 
+  // Pre-render all gameplay-only objects once so shaders compile before gameplay starts
+  async _warmUp() {
+    const prevTier = this.currentTier ?? 0;
+    const prevB = !!this.plates.b?.visible;
+    // Temporarily show all tiers so their materials compile
+    this.setUnlockedTier(3, true);
+
+    const temp = [];
+    const ghosts = [];
+    const customers = [];
+    try {
+      for (const ing of INGREDIENTS) {
+        const portion = createFood3D(ing.id, { variant: 'portion', width: 0.42, seed: 1, shadow: false });
+        this.scene.add(portion); temp.push(portion);
+        const ghost = createFood3D(ing.id, { variant: 'portion', width: 0.36, seed: 1, shadow: false });
+        setFoodGhost(ghost, 0.85);
+        this.scene.add(ghost); temp.push(ghost); ghosts.push(ghost);
+      }
+      for (const id of Object.keys(ARCHETYPES)) {
+        const c = createCustomer3D(id, 0);
+        this.scene.add(c); temp.push(c); customers.push(c);
+      }
+
+      try { if (this.renderer.compileAsync) await this.renderer.compileAsync(this.scene, this.camera); } catch { }
+      this.renderer.render(this.scene, this.camera);
+    } catch (err) {
+      console.warn('[warmUp] dilewati:', err);
+    } finally {
+      for (const o of temp) this.scene.remove(o);
+      ghosts.forEach(disposeClonedMaterials);
+      customers.forEach(disposeCustomer3D);
+      this.setUnlockedTier(prevTier, prevB);
+    }
+  }
+
   _updateCameraFraming(W, H) {
     const isPortrait = H > W;
     this.camera.aspect = W / H;
@@ -143,11 +192,13 @@ export class Scene3D {
       this.camera.fov = 52;
       this.camera.position.set(0, 5.35, 5.95);
       this.camera.lookAt(0, 1.0, -0.42);
+      this.customerBaseY = 0.52;
     } else {
       // Close 3/4 view so dishes are >= 110px wide on 1920x1080
       this.camera.fov = 40;
       this.camera.position.set(0, 4.15, 4.55);
       this.camera.lookAt(0, 1.0, 0.08);
+      this.customerBaseY = 0.36;
     }
     this.camera.updateProjectionMatrix();
   }
@@ -362,7 +413,6 @@ export class Scene3D {
     floor.receiveShadow = true;
     this.scene.add(floor);
 
-    // 1. Meja kayu halus kontras rendah + tepi kayu gelap + taplak batik di area saji
     const woodMat = new THREE.MeshStandardMaterial({
       map: this._makeFineCounterWoodTexture(), roughness: 0.62, metalness: 0.04,
     });
@@ -397,7 +447,6 @@ export class Scene3D {
     counterBase.receiveShadow = true;
     this.scene.add(counterBase);
 
-    // 2. Dinding Anyaman Bambu Sasak dengan Jendela Terbuka & Panel Kayu (merged)
     const sasakMat = new THREE.MeshStandardMaterial({
       map: this._makeSasakTexture(512, 512, 4, 2), roughness: 0.88,
     });
@@ -409,7 +458,6 @@ export class Scene3D {
       g.translate(x, y, z);
       arr.push(g);
     };
-    // Lower wall + center wall + side pillars (leaving 2 open window bays at x=±2.15, y=1.6..2.85)
     addBox(wallParts, 9.0, 1.65, 0.16, 0, 0.825, -2.55);
     addBox(wallParts, 2.6, 1.35, 0.16, 0, 2.32, -2.55);
     addBox(wallParts, 1.8, 1.35, 0.16, -3.6, 2.32, -2.55);
@@ -421,14 +469,12 @@ export class Scene3D {
     wallMesh.receiveShadow = true;
     this.scene.add(wallMesh);
 
-    // Wooden frame, posts, window bars, wall shelf & roof beams (merged into 1 draw call)
     const frameParts = [];
     [-3.05, 3.05].forEach(x => {
       const p = new THREE.CylinderGeometry(0.11, 0.12, 3.8, 10).toNonIndexed();
       p.translate(x, 1.9, -1.35);
       frameParts.push(p);
     });
-    // Window frames & vertical bamboo bars
     [-2.0, 2.0].forEach(wx => {
       addBox(frameParts, 1.45, 0.08, 0.20, wx, 1.66, -2.52);
       addBox(frameParts, 1.45, 0.08, 0.20, wx, 2.96, -2.52);
@@ -453,7 +499,6 @@ export class Scene3D {
     frameMesh.receiveShadow = true;
     this.scene.add(frameMesh);
 
-    // 3. Atap Genteng/Rumbia Hangat di atas (merged 1 draw call)
     const roofParts = [];
     for (let row = 0; row < 4; row++) {
       addBox(roofParts, 7.2, 0.08, 0.52, 0, 3.85 - row * 0.16, -2.55 + row * 0.44, 0.36);
@@ -465,7 +510,6 @@ export class Scene3D {
     }));
     this.scene.add(roofMesh);
 
-    // 4. Papan Nama "WARUNG LEBARAN"
     const signMesh = new THREE.Mesh(
       new THREE.BoxGeometry(1.95, 0.44, 0.06),
       new THREE.MeshStandardMaterial({ map: this._makeSignTexture(), roughness: 0.55 })
@@ -473,7 +517,6 @@ export class Scene3D {
     signMesh.position.set(0, 3.06, -1.24);
     this.scene.add(signMesh);
 
-    // 5. Tirai kain di tiang kiri-kanan & Umbul-umbul Lebaran (merged)
     const curtainMat = new THREE.MeshStandardMaterial({ color: 0x2E7D32, roughness: 0.85 });
     const curtainParts = [];
     [-2.92, 2.92].forEach(cx => {
@@ -504,7 +547,6 @@ export class Scene3D {
     }
     flagGeo.dispose();
 
-    // 6. Lentera & Ketupat Gantung (bergoyang pelan)
     [-2.2, 2.2].forEach((x, idx) => {
       const lantern = this._createLanternMesh();
       lantern.position.set(x, 2.48, -1.2);
@@ -526,12 +568,10 @@ export class Scene3D {
       this.decorSwingers.push({ mesh: wrap, phase: idx * 2.1 + 0.5 });
     });
 
-    // 7. Dekorasi Warung (di luar area interaksi: rak dinding & tepi meja)
     this._buildWarungDecor(darkWoodMat);
   }
 
   _buildWarungDecor(darkWoodMat) {
-    // Stoples kue kering di rak dinding (3 stoples) + toples kerupuk di sudut kanan meja
     const glassMat = new THREE.MeshPhysicalMaterial({
       color: 0xFFFDF5, roughness: 0.15, transmission: 0.0, transparent: true, opacity: 0.45, clearcoat: 0.8,
     });
@@ -542,7 +582,7 @@ export class Scene3D {
       { x: -0.62, y: 2.22, z: -2.30, r: 0.11, h: 0.24 },
       { x: 0.00, y: 2.22, z: -2.30, r: 0.11, h: 0.24 },
       { x: 0.62, y: 2.22, z: -2.30, r: 0.11, h: 0.24 },
-      { x: 2.36, y: 1.24, z: -0.28, r: 0.19, h: 0.44 }, // Toples kerupuk besar di kanan meja
+      { x: 2.36, y: 1.24, z: -0.28, r: 0.19, h: 0.44 },
     ];
     const glassParts = [], lidParts = [], fillParts = [];
     jarSpecs.forEach(j => {
@@ -561,7 +601,6 @@ export class Scene3D {
     this.scene.add(new THREE.Mesh(mergeGeometries(glassParts), glassMat));
     [...fillParts, ...lidParts, ...glassParts].forEach(p => p.dispose());
 
-    // Tumpukan piring cadangan di sudut kiri meja (x=-2.38, z=0.68)
     const stackParts = [];
     for (let i = 0; i < 4; i++) {
       const p = new THREE.CylinderGeometry(0.24, 0.16, 0.035, 16).toNonIndexed();
@@ -574,7 +613,6 @@ export class Scene3D {
     stackParts.forEach(p => p.dispose());
     this.scene.add(stackMesh);
 
-    // Termos air panas di sudut kiri meja (x=-2.36, z=-0.12)
     const termosBody = new THREE.Mesh(
       new THREE.CylinderGeometry(0.14, 0.15, 0.44, 14),
       new THREE.MeshStandardMaterial({ color: 0x2E7D32, roughness: 0.35, metalness: 0.15 })
@@ -587,7 +625,6 @@ export class Scene3D {
     termosCap.position.set(-2.36, 1.49, -0.12);
     this.scene.add(termosBody, termosCap);
 
-    // Bedug kecil di sudut kiri belakang (x=-2.48, z=-0.88)
     const bedug = new THREE.Group();
     const drum = new THREE.Mesh(
       new THREE.CylinderGeometry(0.17, 0.17, 0.38, 14),
@@ -680,7 +717,6 @@ export class Scene3D {
       this.plateHitboxes.push(hit);
     });
 
-    // Keranjang sampah anyaman rotan (posisi & hitbox tetap sama)
     const trash = new THREE.Group();
     const basketMat = new THREE.MeshStandardMaterial({
       map: this._makeSasakTexture(256, 256, 3, 2),
@@ -726,7 +762,6 @@ export class Scene3D {
     }
   }
 
-  // ---- Unlock, Dynamic Layout, Hover & Active Plate ----
   setUnlockedTier(tier, plateBUnlocked) {
     this.currentTier = tier;
     this._relayoutUnlockedContainers();
@@ -741,7 +776,7 @@ export class Scene3D {
 
     const unlocked = INGREDIENTS.filter(i => i.unlockAt <= this.currentTier);
     const n = unlocked.length;
-    const BOWL = 0.66; // lebar dasar wadah pada scale 1
+    const BOWL = 0.66;
 
     let cols;
     let xStep;
@@ -750,7 +785,7 @@ export class Scene3D {
     let scale;
 
     if (isPortrait) {
-      // Maksimal 3 baris supaya tidak menumpuk; kolom menyesuaikan jumlah menu.
+      // Max 3 rows to avoid crowding
       if (n <= 3) cols = 3;
       else if (n <= 8) cols = 4;
       else if (n <= 9) cols = 3;
@@ -758,13 +793,13 @@ export class Scene3D {
       else cols = 5;
       const rows = Math.max(1, Math.ceil(n / cols));
 
-      // Lebar dunia yang terlihat di area meja (portrait) ~ 6.5 * aspect
+      // Visible table width in portrait ~ 6.5 * aspect
       const visibleW = 6.5 * Math.min(aspect, 0.62) * 0.92;
       zStep = rows <= 2 ? 0.70 : 0.62;
       const wantScale = cols <= 3 ? 1.15 : cols === 4 ? 1.0 : 0.88;
       const itemW = BOWL * wantScale;
       xStep = cols > 1 ? Math.min(1.0, (visibleW - itemW) / (cols - 1)) : 1.0;
-      // skala akhir: tidak boleh lebih lebar/dalam dari sel (tidak ada tumpang tindih)
+      // Clamp scale so items fit inside each cell without overlap
       scale = Math.max(0.6, Math.min(wantScale, (xStep * 0.98) / BOWL, (zStep * 1.0) / BOWL));
       zCenter = rows === 1 ? 0.05 : -0.08;
     } else {
@@ -779,7 +814,6 @@ export class Scene3D {
     this.baseContainerScale = scale;
     this.containerCell = { xStep, zStep, cols, rows };
 
-    // Hide all first
     for (const entry of this.containers.values()) {
       entry.unlocked = false;
       entry.group.visible = false;
@@ -803,7 +837,7 @@ export class Scene3D {
       const hit = this.containerHitboxes.find(h => h.userData.ingredientId === ing.id);
       if (hit) {
         hit.position.set(x, 1.26, z);
-        // Hitbox tidak boleh melebihi sel agar tidak saling menimpa
+        // Clamp hitbox to cell bounds so neighbors don't overlap
         const bw = hit.geometry.parameters.width;
         const bd = hit.geometry.parameters.depth;
         hit.scale.set(Math.min(1, (xStep * 0.98) / bw), 1, Math.min(1, (zStep * 0.98) / bd));
@@ -849,7 +883,6 @@ export class Scene3D {
     this.plateTargets[plateKey].copy(PLATE_HOMES[plateKey]);
   }
 
-  // ---- Plate Food Synchronization (3D portions composed with collision relaxation) ----
   syncPlateItems(plateKey, itemIds) {
     const plate = this.plates[plateKey];
     if (!plate) return;
@@ -892,17 +925,16 @@ export class Scene3D {
     }
   }
 
-  // ---- 3D Customers ----
   addCustomerMesh(customerId, archetypeId, slotIdx) {
     const slotsX = [-1.8, -0.9, 0, 0.9, 1.8];
     const x = slotsX[slotIdx % slotsX.length];
     const group = createCustomer3D(archetypeId, Math.floor(Math.random() * 10));
-    group.position.set(x - 1.4, 0.52, -1.45);
+    group.position.set(x - 1.4, this.customerBaseY, -1.45);
     group.userData.customerId = customerId;
     this.scene.add(group);
 
     const hit = new THREE.Mesh(this._custHitGeo, this._custHitMat);
-    hit.position.set(x - 1.4, 1.35, -1.45);
+    hit.position.set(x - 1.4, this.customerBaseY + 0.83, -1.45);
     hit.userData.customerId = customerId;
     this.scene.add(hit);
     this.customerHitboxes.push(hit);
@@ -912,7 +944,7 @@ export class Scene3D {
 
   setCustomerHover(customerId, matchState) {
     const key = `${customerId || ''}|${matchState || ''}`;
-    if (key === this._hoverKey) return; // tidak ada perubahan: hindari kerja berulang tiap pointermove
+    if (key === this._hoverKey) return;
     this._hoverKey = key;
     for (const [id, c] of this.customers3D.entries()) {
       const isTarget = id === customerId;
@@ -965,13 +997,6 @@ export class Scene3D {
     return home ? this._projectToScreen(home) : null;
   }
 
-  getContainerLabelScreenPos(ingredientId) {
-    const entry = this.containers.get(ingredientId);
-    if (!entry || !entry.unlocked) return null;
-    const depth = 0.30 * (this.baseContainerScale || 1);
-    return this._projectToScreen(new THREE.Vector3(entry.basePos.x, entry.basePos.y + 0.01, entry.basePos.z + depth));
-  }
-
   // Align 3D customers directly underneath their Order Rail card centers
   alignCustomersToScreenX(centerXMap) {
     if (!this.camera || !centerXMap) return;
@@ -990,7 +1015,6 @@ export class Scene3D {
     }
   }
 
-  // ---- Raycasting & Touch-Friendly Screen Picking ----
   _setRay(ndcX, ndcY) {
     this._ndcTmp.set(ndcX, ndcY);
     this._ray.setFromCamera(this._ndcTmp, this.camera);
@@ -1010,7 +1034,7 @@ export class Scene3D {
     const px = clientX - rect.left;
     const py = clientY - rect.top;
     let bestId = null;
-    // Radius sentuh dibatasi supaya tidak mengambil item tetangga pada layout padat
+    // Cap touch radius so dense layouts don't pick neighbors
     const cellPx = this._containerCellPx?.() || maxRadiusPx;
     let bestDist = Math.min(maxRadiusPx, Math.max(30, cellPx * 0.62));
     for (const [id, entry] of this.containers.entries()) {
@@ -1093,12 +1117,7 @@ export class Scene3D {
     return bestId;
   }
 
-  /**
-   * Pilih customer penerima saat piring dilepas (drop), toleran terhadap jari.
-   * - Jika piring sudah diseret jelas ke atas (area customer), pilih customer terdekat secara HORIZONTAL
-   *   (berbasis lajur/kolom) sehingga tidak perlu tepat di atas badan.
-   * - Jika belum, pakai pick biasa (raycast + radius layar).
-   */
+  // Above plate home: pick nearest customer lane horizontally for touch tolerance
   pickCustomerForServe(clientX, clientY, plateKey) {
     const rect = this.canvas.getBoundingClientRect();
     const px = clientX - rect.left;
@@ -1106,7 +1125,6 @@ export class Scene3D {
     const W = rect.width || window.innerWidth;
     const H = rect.height || window.innerHeight;
 
-    // 1) Hit langsung pada hitbox customer
     const ndcX = (px / W) * 2 - 1;
     const ndcY = -(py / H) * 2 + 1;
     const direct = this._setRay(ndcX, ndcY).intersectObjects(this.customerHitboxes, false);
@@ -1114,11 +1132,9 @@ export class Scene3D {
 
     if (!this.customers3D.size) return null;
 
-    // 2) Zona saji: di atas rumah piring (dengan margin)
     const home = this._projectToScreen(PLATE_HOMES[plateKey || 'a']);
     const inServeZone = py < home.y - Math.max(70, H * 0.09);
 
-    // Posisi layar tiap customer (tinggi dada)
     const list = [];
     for (const [id, c] of this.customers3D.entries()) {
       const sp = this._projectToScreen(new THREE.Vector3(c.group.position.x, c.group.position.y + 0.9, c.group.position.z));
@@ -1127,7 +1143,6 @@ export class Scene3D {
     list.sort((a, b) => a.x - b.x);
 
     if (inServeZone) {
-      // Lajur: customer dengan jarak horizontal terdekat; batas = setengah jarak antar customer (min 56px)
       let minGap = Infinity;
       for (let i = 1; i < list.length; i++) minGap = Math.min(minGap, list[i].x - list[i - 1].x);
       const maxDx = Number.isFinite(minGap) ? Math.max(56, minGap * 0.6) : Math.max(120, W * 0.35);
@@ -1140,7 +1155,6 @@ export class Scene3D {
       return best;
     }
 
-    // 3) Di luar zona: radius layar yang lebih longgar
     let bestId = null;
     let bestDist = 110;
     for (const it of list) {
@@ -1214,9 +1228,9 @@ export class Scene3D {
     );
   }
 
-  /** Turunkan resolusi render bila FPS rendah terus-menerus; naikkan lagi bila sudah lancar. */
   _adaptQuality(frameMs) {
-    if (frameMs > 250) return; // tab baru kembali / jeda: abaikan
+    // Ignore tab-switch or pause spikes
+    if (frameMs > 250) return;
     this._frameAvg += (frameMs - this._frameAvg) * 0.05;
     if (this._frameAvg > 24) { this._slowFrames++; this._fastFrames = 0; }
     else if (this._frameAvg < 17.5) { this._fastFrames++; this._slowFrames = 0; }
@@ -1239,7 +1253,8 @@ export class Scene3D {
     const nowMs = performance.now();
     const frameMs = this._lastFrameT ? nowMs - this._lastFrameT : 16.7;
     this._lastFrameT = nowMs;
-    const dt = Math.min(0.05, Math.max(0.001, frameMs / 1000)); // dt nyata agar animasi tidak melambat saat FPS turun
+    // Real dt prevents animations from slowing down when FPS drops
+    const dt = Math.min(0.05, Math.max(0.001, frameMs / 1000));
     this.time += dt;
     this._adaptQuality(frameMs);
 
@@ -1251,7 +1266,6 @@ export class Scene3D {
       d.mesh.rotation.z = Math.sin(this.time * 1.4 + d.phase) * 0.08;
     }
 
-    // Hover bobbing & scale for 3D table dishes
     for (const [id, entry] of this.containers.entries()) {
       if (!entry.unlocked) continue;
       const isHover = this.hoveredIngredientId === id;
@@ -1264,14 +1278,12 @@ export class Scene3D {
       entry.group.scale.z += (targetScale - entry.group.scale.z) * 0.25;
     }
 
-    // Smooth plate spring-back to home
     ['a', 'b'].forEach(k => {
       const p = this.plates[k];
       if (!p) return;
       p.position.lerp(this.plateTargets[k], 0.24);
     });
 
-    // Pop-in food animations
     for (let i = this.popAnims.length - 1; i >= 0; i--) {
       const a = this.popAnims[i];
       a.t += dt;
@@ -1282,7 +1294,6 @@ export class Scene3D {
       if (p >= 1) this.popAnims.splice(i, 1);
     }
 
-    // Thin steam sprite particles above hot dishes (without covering the dish)
     for (const sp of this.steamParticles) {
       if (!sp.src.unlocked) { sp.mesh.visible = false; continue; }
       sp.mesh.visible = true;
@@ -1304,12 +1315,14 @@ export class Scene3D {
       sp.mesh.scale.set(sc, sc, 1);
     }
 
-    // Customer walk-in & hover scale
     for (const c of this.customers3D.values()) {
       c.group.position.x += (c.targetX - c.group.position.x) * 0.14;
-      // Hitbox harus selalu mengikuti posisi customer (sebelumnya diam di slot awal)
-      if (c.hit) c.hit.position.x = c.group.position.x;
-      c.group.position.y = 0.52 + Math.abs(Math.sin(this.time * 3 + c.slotIdx)) * 0.03;
+      // Keep hitbox synced with customer position
+      if (c.hit) {
+        c.hit.position.x = c.group.position.x;
+        c.hit.position.y = this.customerBaseY + 0.83;
+      }
+      c.group.position.y = this.customerBaseY + Math.abs(Math.sin(this.time * 3 + c.slotIdx)) * 0.03;
       const targetScale = c.hovered ? 1.08 : 1.0;
       c.group.scale.x += (targetScale - c.group.scale.x) * 0.2;
       c.group.scale.y += (targetScale - c.group.scale.y) * 0.2;
@@ -1327,7 +1340,7 @@ export class Scene3D {
     this.clearDragGhost();
     if (this.envRT) this.envRT.dispose();
     if (this.pmremGenerator) this.pmremGenerator.dispose();
-    // Cache tekstur/geometri makanan sengaja DIPERTAHANKAN (dipakai ulang menu & game berikutnya).
+    // Keep food texture/geometry cache for menu & next game
     this.renderer?.dispose();
   }
 }
@@ -1344,7 +1357,6 @@ export class MenuScene {
     this._destroyed = false;
     this._reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
     this._onResize = () => this._handleResize();
-    // Resolusi adaptif (sama seperti Scene3D): turun otomatis bila FPS rendah, naik lagi bila lancar
     this._pixelRatio = 1;
     this._maxPixelRatio = 1;
     this._frameAvg = 16.7;
@@ -1365,7 +1377,7 @@ export class MenuScene {
     const scale = isNarrow ? 0.72 : 0.92;
 
     return Array.from({ length: 6 }, (_, i) => {
-      const norm = (i / 2.5) - 1; // -1 .. +1
+      const norm = (i / 2.5) - 1;
       const x = -spreadX + i * stepX;
       const y = baseY + (1 - norm * norm) * (isNarrow ? 0.14 : 0.22);
       const z = (1 - Math.abs(norm)) * 0.25;
@@ -1398,7 +1410,6 @@ export class MenuScene {
     });
   }
 
-  /** Unggah tekstur sebuah model ke GPU SEKARANG (bukan saat frame pertamanya digambar -> tidak ada patah-patah). */
   _uploadTextures(root) {
     if (!this.renderer?.initTexture) return;
     root.traverse((o) => {
@@ -1416,9 +1427,9 @@ export class MenuScene {
     });
   }
 
-  /** Turunkan resolusi render bila FPS rendah terus-menerus; naikkan lagi bila sudah lancar. */
   _adaptQuality(frameMs) {
-    if (frameMs > 250) return; // tab baru kembali / jeda: abaikan
+    // Ignore tab-switch or pause spikes
+    if (frameMs > 250) return;
     this._frameAvg += (frameMs - this._frameAvg) * 0.05;
     if (this._frameAvg > 24) { this._slowFrames++; this._fastFrames = 0; }
     else if (this._frameAvg < 17.5) { this._fastFrames++; this._slowFrames = 0; }
@@ -1458,11 +1469,9 @@ export class MenuScene {
     this.scene.add(key);
 
     window.addEventListener('resize', this._onResize);
-    this._animate(); // loop jalan segera (scene masih kosong = hampir gratis)
+    this._animate();
 
-    // Semua pekerjaan berat di bawah ini DIPOTONG per frame supaya animasi CSS menu & input tetap mulus:
-    // 1) lingkungan pencahayaan, 2) tekstur prosedural, 3) hidangan satu per satu (bangun -> unggah tekstur ->
-    // kompilasi shader paralel -> baru pop-in). Dulu semuanya sinkron di frame yang sama => patah-patah.
+    // Slice heavy init across frames so menu CSS animations stay smooth
     await nextSlice();
     if (this._destroyed) return;
     this.pmremGenerator = new THREE.PMREMGenerator(this.renderer);
@@ -1511,7 +1520,7 @@ export class MenuScene {
         baseZ: slot.z,
         targetScale: slot.scale,
         spawnAt: 0,
-        ready: false, // baru muncul setelah tekstur & shader siap
+        ready: false,
         delay: 0,
         phase: i * 1.05,
       };
@@ -1520,15 +1529,15 @@ export class MenuScene {
       this._uploadTextures(m);
       try {
         if (this.renderer.compileAsync) await this.renderer.compileAsync(this.scene, this.camera);
-      } catch { /* kompilasi akan terjadi saat render pertama */ }
+      } catch { }
       if (this._destroyed) return;
 
       entry.spawnAt = this.time;
       entry.ready = true;
-      await nextSlice(); // beri frame bersih sebelum hidangan berikutnya dibangun
+      await nextSlice();
     }
 
-    // Thumbnail kartu pesanan dibuat di latar belakang SETELAH animasi pop-in selesai, satu per waktu senggang.
+    // Build order-card thumbnails in background after pop-in animations finish
     await delay(900);
     if (this._destroyed) return;
     preloadFoods(this.renderer, false, { background: true });
@@ -1540,7 +1549,7 @@ export class MenuScene {
     const nowMs = performance.now();
     const frameMs = this._lastFrameT ? nowMs - this._lastFrameT : 16.7;
     this._lastFrameT = nowMs;
-    this.time += Math.min(0.05, Math.max(0.001, frameMs / 1000)); // dt nyata: animasi tidak melambat saat FPS turun
+    this.time += Math.min(0.05, Math.max(0.001, frameMs / 1000));
     this._adaptQuality(frameMs);
 
     for (const o of this.objects) {
@@ -1552,7 +1561,6 @@ export class MenuScene {
         o.mesh.rotation.y = o.phase * 0.4;
       } else {
         const tPop = Math.max(0, Math.min(1, (this.time - o.spawnAt - o.delay) / 0.42));
-        // Soft overshoot pop-in curve
         const ease = tPop === 1 ? 1 : 1 - Math.pow(1 - tPop, 3) * Math.cos(tPop * Math.PI * 1.4);
         s = Math.max(0.001, ease * o.targetScale);
         o.mesh.position.y = o.baseY + Math.sin(this.time * 1.35 + o.phase) * 0.065;

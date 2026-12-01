@@ -1,7 +1,8 @@
-// js/ui.js — DOM UI management: HUD, 3D-projected order bubbles, container labels, modals
-
-import { INGREDIENTS, INGREDIENT_MAP } from './data.js';
+import { INGREDIENTS, INGREDIENT_MAP, LOAD_TIPS } from './data.js';
 import { getFallbackThumb } from './foods3d.js';
+
+const DESKTOP_QUERY = window.matchMedia('(min-width: 601px) and (min-height: 541px)');
+const BUBBLE_HEAD_GAP = 12;
 
 function formatTime(ms) {
   const totalSec = Math.floor(ms / 1000);
@@ -16,14 +17,12 @@ export class UI {
     this.currentScreen = 'loading';
     this.thumbnails = {};
     this.customerBubbles = new Map();
-    this.containerLabels = new Map();
+    this.unlockTier = 0;
     this.hintsEnabled = true;
-    this._hud = {};            // nilai HUD terakhir (hindari tulis DOM bila tidak berubah)
-    this._railDirty = true;    // posisi kartu pesanan perlu dihitung ulang
+    this._hud = {};
+    this._railDirty = true;
     this._railFrame = 0;
     this._bubbleRects = new Map();
-    this._labelsDirty = true;
-    this._labelFrame = 0;
     this._hoverBubbleKey = '';
     this._combo = { streak: -1, ratio: -1 };
 
@@ -57,6 +56,20 @@ export class UI {
     const tipEl = document.getElementById('loading-tip');
     if (fill) fill.style.width = `${pct * 100}%`;
     if (tip && tipEl) tipEl.textContent = tip;
+  }
+
+  showLoading() {
+    this.setLoadingProgress(0);
+    document.getElementById('screen-loading')?.classList.add('active');
+  }
+
+  hideLoading() { document.getElementById('screen-loading')?.classList.remove('active'); }
+
+  setLoadingProgress(p) {
+    const pct = Math.max(0, Math.min(1, p));
+    const tip = LOAD_TIPS[Math.min(LOAD_TIPS.length - 1, Math.floor(pct * LOAD_TIPS.length))];
+    this.updateLoading(pct, tip);
+    document.getElementById('loading-bar')?.setAttribute('aria-valuenow', String(Math.round(pct * 100)));
   }
 
   showStartButton() { document.getElementById('btn-tap-start')?.classList.remove('hidden'); }
@@ -107,7 +120,7 @@ export class UI {
   }
 
   updateCombo(streak, decayRatio) {
-    const q = Math.round(Math.max(0, decayRatio) * 100); // kuantisasi 1% cukup halus untuk bar kecil
+    const q = Math.round(Math.max(0, decayRatio) * 100);
     if (this._combo.streak === streak && this._combo.ratio === q) return;
     this._combo.streak = streak;
     this._combo.ratio = q;
@@ -124,11 +137,10 @@ export class UI {
     }
   }
 
-  // Piring dipilih lewat ketukan langsung pada piring 3D; tidak ada panel/tab terpisah.
-  setPlateBUnlocked() {}
-  highlightActivePlate() {}
+  // Plates are selected by tapping 3D plates directly; no separate tab UI
+  setPlateBUnlocked() { }
+  highlightActivePlate() { }
 
-  // ===== TONG SAMPAH (drop target untuk piring) =====
   isOverTrash(clientX, clientY) {
     const el = document.getElementById('trash-zone');
     if (!el) return false;
@@ -137,7 +149,6 @@ export class UI {
     return clientX >= r.left - pad && clientX <= r.right + pad && clientY >= r.top - pad && clientY <= r.bottom + pad;
   }
 
-  /** armed: sedang menyeret sesuatu yang bisa dibuang; over: pointer tepat di atas tong. */
   setTrashState(armed, over) {
     const el = document.getElementById('trash-zone');
     if (!el) return;
@@ -146,73 +157,56 @@ export class UI {
   }
 
   setDragging(active) {
-    document.getElementById('container-labels-layer')?.classList.toggle('dragging', !!active);
+    document.getElementById('btn-catalog')?.classList.toggle('dragging', !!active);
   }
 
-  // ===== ALWAYS-VISIBLE UNLOCKED CONTAINER LABELS =====
-  initContainerLabels(unlockTier) {
-    const layer = document.getElementById('container-labels-layer');
-    if (!layer) return;
-    layer.innerHTML = '';
-    this.containerLabels.clear();
-
-    for (const ing of INGREDIENTS) {
-      const el = document.createElement('div');
-      el.className = 'container-label';
-      el.dataset.ingredientId = ing.id;
-      layer.appendChild(el);
-      this.containerLabels.set(ing.id, el);
-    }
-    this.updateContainerLabelsTier(unlockTier);
+  initMenuCatalog(unlockTier) {
+    this.closeCatalog();
+    this.updateMenuTier(unlockTier);
   }
 
-  updateContainerLabelsTier(unlockTier) {
-    this._labelsDirty = true;
-    for (const ing of INGREDIENTS) {
-      const el = this.containerLabels.get(ing.id);
-      if (!el) continue;
-      const unlocked = ing.unlockAt <= unlockTier;
-      el.classList.toggle('hidden', !unlocked);
-      if (unlocked) {
-        const kPrice = (ing.price / 1000).toFixed(ing.price % 1000 === 0 ? 0 : 1);
-        el.innerHTML = `<span class="cl-name">${ing.name}</span><span class="cl-price">${kPrice}rb</span>`;
-      }
-    }
+  updateMenuTier(unlockTier) {
+    this.unlockTier = unlockTier;
     const strip = document.getElementById('unlock-strip');
-    if (strip) {
-      if (unlockTier < 3) {
-        strip.classList.remove('hidden');
-        strip.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z"/></svg><span>Menu baru di Hari ${unlockTier + 2}</span>`;
-      } else {
-        strip.classList.add('hidden');
-      }
+    if (!strip) return;
+    if (unlockTier < 3) {
+      strip.classList.remove('hidden');
+      strip.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z"/></svg><span>Menu baru di Hari ${unlockTier + 2}</span>`;
+    } else {
+      strip.classList.add('hidden');
     }
+  }
+
+  renderCatalog() {
+    const grid = document.getElementById('catalog-grid');
+    if (!grid) return;
+    grid.innerHTML = INGREDIENTS.map(ing => {
+      const unlocked = ing.unlockAt <= this.unlockTier;
+      const src = this.thumbnails[ing.id] || getFallbackThumb(ing.id);
+      const meta = unlocked
+        ? `Rp ${ing.price.toLocaleString('id-ID')}`
+        : `Hari ${ing.unlockAt + 1}`;
+      return `<div class="catalog-item${unlocked ? '' : ' locked'}">
+        <img src="${src}" alt="" draggable="false">
+        <span class="catalog-name">${ing.name}</span>
+        <span class="catalog-meta">${meta}</span>
+      </div>`;
+    }).join('');
+  }
+
+  openCatalog() {
+    this.renderCatalog();
+    this.showOverlay('catalog');
+  }
+
+  closeCatalog() {
+    this.hideOverlay('catalog');
   }
 
   markLayoutDirty() {
     this._railDirty = true;
-    this._labelsDirty = true;
   }
 
-  updateContainerLabelPositions(scene3D) {
-    if (!scene3D) return;
-    // Kamera & wadah statis: cukup hitung saat tier/ukuran layar berubah (plus refresh berkala sebagai pengaman)
-    this._labelFrame++;
-    if (!this._labelsDirty && this._labelFrame % 45 !== 0) return;
-    this._labelsDirty = false;
-    for (const [id, el] of this.containerLabels.entries()) {
-      if (el.classList.contains('hidden')) continue;
-      const pos = scene3D.getContainerLabelScreenPos(id);
-      if (!pos) continue;
-      const x = Math.round(pos.x);
-      const y = Math.round(pos.y);
-      if (el._x === x && el._y === y) continue;
-      el._x = x; el._y = y;
-      el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -2px)`; // transform: tanpa reflow
-    }
-  }
-
-  // ===== ORDER RAIL (fixed horizontal row, zero overlap) =====
   spawnCustomerBubble(customer) {
     const layer = document.getElementById('customer-bubbles-layer');
     if (!layer) return;
@@ -225,16 +219,13 @@ export class UI {
       const ing = INGREDIENT_MAP[id];
       const fb = getFallbackThumb(id);
       const src = this.thumbnails[id] || fb;
-      // Nama lengkap (bisa 2 baris) supaya tidak ambigu: "Ayam Goreng" vs "Opor Ayam", "Sambal" vs "Sambal Kentang"
-      const shortName = ing?.name || id;
       return `<div class="bubble-food" data-ingredient="${id}" title="${ing?.name || id}">
         <img src="${src}" alt="${ing?.name || id}" draggable="false" onerror="this.onerror=null;this.src='${fb}'" />
-        <span class="bf-name">${shortName}</span>
+        <span class="bf-name">${ing?.name || id}</span>
       </div>`;
     }).join('');
 
     bubble.innerHTML = `
-      <div class="bubble-tag">${customer.archetype.isVip ? 'VIP' : customer.archetype.name}</div>
       <div class="bubble-items">${itemsHtml}</div>
       <div class="patience-bar-wrap"><div class="patience-bar" id="patience-${customer.id}"></div></div>
       <div class="bubble-match-badge hidden"></div>
@@ -244,27 +235,15 @@ export class UI {
     layer.appendChild(bubble);
     this.customerBubbles.set(customer.id, bubble);
     this._railDirty = true;
-    this._updateOrderRailCompactMode();
-  }
-
-  _updateOrderRailCompactMode() {
-    const cards = [...this.customerBubbles.values()];
-    if (!cards.length) return;
-    const minW = Math.min(...cards.map(c => c.getBoundingClientRect().width || 160));
-    const isCompact = minW < 84;
-    for (const c of cards) {
-      c.classList.toggle('compact', isCompact);
-    }
   }
 
   updateBubblePositions(scene3D) {
     if (!scene3D || !this.customerBubbles.size) return;
-    // Membaca getBoundingClientRect tiap frame memicu reflow. Cukup saat kartu berubah,
-    // dan ~7x/detik selama kartu masih beranimasi masuk.
+    // Throttle getBoundingClientRect to card changes and entry animation to avoid per-frame reflow
     this._railFrame++;
     if (!this._railDirty && this._railFrame % 8 !== 0) return;
     this._railDirty = false;
-    this._updateOrderRailCompactMode();
+    this._anchorBubblesAboveHeads(scene3D);
     const centerXMap = {};
     this._bubbleRects.clear();
     for (const [id, bubble] of this.customerBubbles.entries()) {
@@ -275,12 +254,29 @@ export class UI {
     scene3D.alignCustomersToScreenX(centerXMap);
   }
 
-  /** Customer yang kartu pesanannya berada di titik layar (untuk drop piring ke kartu). */
+  _anchorBubblesAboveHeads(scene3D) {
+    const layer = document.getElementById('customer-bubbles-layer');
+    if (!layer) return;
+    const anchored = DESKTOP_QUERY.matches;
+    layer.classList.toggle('anchored', anchored);
+    if (!anchored) {
+      layer.style.height = '';
+      return;
+    }
+    let headY = Infinity;
+    for (const id of this.customerBubbles.keys()) {
+      const pos = scene3D.getCustomerScreenPos(id);
+      if (pos) headY = Math.min(headY, pos.y);
+    }
+    if (!Number.isFinite(headY)) return;
+    layer.style.height = `${Math.max(0, headY - layer.getBoundingClientRect().top - BUBBLE_HEAD_GAP)}px`;
+  }
+
   customerAtPoint(clientX, clientY) {
     if (!this.customerBubbles.size) return null;
     for (const [id, bubble] of this.customerBubbles.entries()) {
-      const r = this._bubbleRects.get(id) || bubble.getBoundingClientRect(); // rect ter-cache: tanpa reflow tiap pointermove
-      const pad = 6; // sedikit toleransi di sekitar kartu
+      const r = this._bubbleRects.get(id) || bubble.getBoundingClientRect();
+      const pad = 6;
       if (clientX >= r.left - pad && clientX <= r.right + pad && clientY >= r.top - pad && clientY <= r.bottom + pad + 10) {
         return id;
       }
@@ -313,7 +309,7 @@ export class UI {
     const bubble = this.customerBubbles.get(customerId);
     const bar = bubble?._bar || (bubble ? (bubble._bar = bubble.querySelector('.patience-bar')) : null);
     if (!bar) return;
-    const pct = Math.round(Math.max(0, ratio) * 200) / 200; // langkah 0.5%
+    const pct = Math.round(Math.max(0, ratio) * 200) / 200;
     if (bar._pct === pct) return;
     bar._pct = pct;
     bar.style.transform = `scaleX(${pct})`;
@@ -358,7 +354,6 @@ export class UI {
       this.customerBubbles.delete(customerId);
       this._bubbleRects.delete(customerId);
       this._railDirty = true;
-      this._updateOrderRailCompactMode();
     }
   }
 
@@ -407,9 +402,7 @@ export class UI {
     const layer = document.getElementById('customer-bubbles-layer');
     if (layer) layer.innerHTML = '';
     this.customerBubbles.clear();
-    const cl = document.getElementById('container-labels-layer');
-    if (cl) cl.innerHTML = '';
-    this.containerLabels.clear();
+    this.closeCatalog();
   }
 
   _bindButtons() {
@@ -418,26 +411,27 @@ export class UI {
     document.getElementById('btn-settings-menu')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.showOverlay('settings'); });
     document.getElementById('btn-howto')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.showOverlay('howto'); });
     document.getElementById('btn-howto-close')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.hideOverlay('howto'); });
-    document.getElementById('btn-menu-mute')?.addEventListener('click', async () => {
-      if (this.audio && !this.audio.started) {
-        await this.audio.init();
+    document.getElementById('btn-menu-mute')?.addEventListener('click', () => {
+      if (!this.audio) return;
+      if (!this.audio.started) {
+        this.audio.init();
         this.audio.resume();
         this.audio.startMusic();
       }
-      const musicMuted = this.audio?.toggleMuteMusic();
-      const sfxMuted = this.audio?.toggleMuteSfx();
-      const isMuted = Boolean(musicMuted && sfxMuted);
-      const btn = document.getElementById('btn-menu-mute');
-      btn?.querySelector('.icon-sound-on')?.classList.toggle('hidden', isMuted);
-      btn?.querySelector('.icon-sound-off')?.classList.toggle('hidden', !isMuted);
-      btn?.setAttribute('aria-label', isMuted ? 'Nyalakan suara' : 'Bisukan suara');
-      if (!isMuted) this.audio?.playSfx('button');
+      const currentlyAllMuted = Boolean(this.audio.musicMuted && this.audio.sfxMuted);
+      const targetMuted = !currentlyAllMuted;
+      if (this.audio.musicMuted !== targetMuted) this.audio.toggleMuteMusic();
+      if (this.audio.sfxMuted !== targetMuted) this.audio.toggleMuteSfx();
+      this._syncAudioUI();
+      if (!targetMuted) this.audio.playSfx('button');
     });
+    document.getElementById('btn-catalog')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.onPause?.(); this.openCatalog(); });
+    document.getElementById('btn-catalog-close')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.closeCatalog(); this.onResume?.(); });
     document.getElementById('btn-pause')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.onPause?.(); this.showOverlay('pause'); });
 
-    document.getElementById('btn-resume')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.hideOverlay('pause'); this.onResume?.(); });
-    document.getElementById('btn-restart')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.hideOverlay('pause'); this.onRestart?.(); });
-    document.getElementById('btn-quit-to-menu')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.hideOverlay('pause'); this.onQuitToMenu?.(); });
+    document.getElementById('btn-resume')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.hideOverlay('pause'); this.closeCatalog(); this.onResume?.(); });
+    document.getElementById('btn-restart')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.hideOverlay('pause'); this.closeCatalog(); this.onRestart?.(); });
+    document.getElementById('btn-quit-to-menu')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.hideOverlay('pause'); this.closeCatalog(); this.onQuitToMenu?.(); });
 
     document.getElementById('btn-retry-go')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.hideOverlay('gameover'); this.onRestart?.(); });
     document.getElementById('btn-menu-go')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.hideOverlay('gameover'); this.onQuitToMenu?.(); });
@@ -451,13 +445,41 @@ export class UI {
   }
 
   _bindVolumeControls(prefix) {
-    document.getElementById(`${prefix}-music-vol`)?.addEventListener('input', e => this.audio?.setMusicVol(parseFloat(e.target.value)));
-    document.getElementById(`${prefix}-sfx-vol`)?.addEventListener('input', e => this.audio?.setSfxVol(parseFloat(e.target.value)));
-    document.getElementById(`${prefix}-mute-music`)?.addEventListener('click', e => {
-      e.target.textContent = this.audio?.toggleMuteMusic() ? 'Off' : 'On';
+    document.getElementById(`${prefix}-music-vol`)?.addEventListener('input', e => {
+      this.audio?.setMusicVol(parseFloat(e.target.value));
+      this._syncAudioUI();
     });
-    document.getElementById(`${prefix}-mute-sfx`)?.addEventListener('click', e => {
-      e.target.textContent = this.audio?.toggleMuteSfx() ? 'Off' : 'On';
+    document.getElementById(`${prefix}-sfx-vol`)?.addEventListener('input', e => {
+      this.audio?.setSfxVol(parseFloat(e.target.value));
+      this._syncAudioUI();
+    });
+    document.getElementById(`${prefix}-mute-music`)?.addEventListener('click', () => {
+      this.audio?.toggleMuteMusic();
+      this._syncAudioUI();
+    });
+    document.getElementById(`${prefix}-mute-sfx`)?.addEventListener('click', () => {
+      this.audio?.toggleMuteSfx();
+      this._syncAudioUI();
+    });
+  }
+
+  _syncAudioUI() {
+    if (!this.audio) return;
+    const isAllMuted = Boolean(this.audio.musicMuted && this.audio.sfxMuted);
+    const menuBtn = document.getElementById('btn-menu-mute');
+    menuBtn?.querySelector('.icon-sound-on')?.classList.toggle('hidden', isAllMuted);
+    menuBtn?.querySelector('.icon-sound-off')?.classList.toggle('hidden', !isAllMuted);
+    menuBtn?.setAttribute('aria-label', isAllMuted ? 'Nyalakan suara' : 'Bisukan suara');
+
+    ['pause', 'set'].forEach(prefix => {
+      const mBtn = document.getElementById(`${prefix}-mute-music`);
+      if (mBtn) mBtn.textContent = this.audio.musicMuted ? 'Off' : 'On';
+      const sBtn = document.getElementById(`${prefix}-mute-sfx`);
+      if (sBtn) sBtn.textContent = this.audio.sfxMuted ? 'Off' : 'On';
+      const mVol = document.getElementById(`${prefix}-music-vol`);
+      if (mVol) mVol.value = String(this.audio.musicVol);
+      const sVol = document.getElementById(`${prefix}-sfx-vol`);
+      if (sVol) sVol.value = String(this.audio.sfxVol);
     });
   }
 }

@@ -1,19 +1,26 @@
-// js/game.js — Endless progressive gameplay logic with tick-based timers (no setTimeout)
-
 import { INGREDIENTS, INGREDIENT_MAP, ARCHETYPES, ECONOMY, getDifficulty } from './data.js';
 
 function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
 function round500(val) { return Math.round(val / 500) * 500; }
 
+export const GUIDED_ORDER_COUNT = 2;
+const GUIDED_ORDERS = [
+  ['ketupat', 'opor_ayam'],
+  ['ketupat', 'rendang'],
+];
+const GUIDED_PATIENCE_DRAIN = 0.3;
+const GUIDED_RETRY_MS = 600;
+
 let _custIdCounter = 0;
 
 export class GameState {
-  constructor(audio, onStateChange, debugOpts = {}) {
+  constructor(audio, onStateChange, options = {}) {
     this.audio = audio;
     this.onStateChange = onStateChange;
-    this.debugOpts = debugOpts;
+    this.options = options;
+    this.guidedOrders = options.guidedOrders || 0;
+    this.guidedSpawned = 0;
 
-    // Economy & stats
     this.revenue = 0;
     this.tips = 0;
     this.served = 0;
@@ -25,43 +32,44 @@ export class GameState {
     this.comboElapsedMs = 0;
     this.comboWindowMs = ECONOMY.comboWindowSeconds * 1000;
 
-    // Plates
     this.activePlate = 'a';
     this.plates = { a: [], b: [] };
     this.plateRemovals = { a: 0, b: 0 };
 
-    // Customers & slots (0..4)
     this.customers = [];
     this.selectedCustomer = null;
     this.lastOrderSignature = '';
 
-    // Timing (all in ms, driven by tick)
     this.elapsed = 0;
     this.paused = false;
     this.running = false;
     this.finished = false;
     this.lastTick = null;
-    this.pendingTimers = []; // { remainingMs, fn }
+    this.pendingTimers = [];
 
-    // Difficulty & spawn state
     this.diff = this._computeDiff(0, 0);
-    this.nextSpawnMs = 1200; // first customer arrives quickly
-    this.nextRushMs = 50000; // first rush wave around 50s
+    this.nextSpawnMs = 1200;
+    this.nextRushMs = 50000;
   }
 
   _computeDiff(sec, served) {
     const d = getDifficulty(sec, served);
-    if (this.debugOpts?.tierAll) {
+    if (this.options.tierAll) {
       d.unlockTier = 3;
       d.plateBUnlocked = true;
     }
     return d;
   }
 
+  isGuided() {
+    return this.guidedOrders > 0
+      && (this.guidedSpawned < this.guidedOrders || this.customers.some(c => c.guided));
+  }
+
   start() {
     this.running = true;
     this.lastTick = performance.now();
-    if (this.debugOpts?.customers5) {
+    if (this.options.customers5) {
       for (let i = 0; i < 5; i++) this._spawnCustomer();
       this.nextSpawnMs = 999999;
     } else {
@@ -96,10 +104,10 @@ export class GameState {
     if (!this.running || this.paused || this.finished) return;
     const rawDt = now - this.lastTick;
     this.lastTick = now;
-    const dt = Math.max(0, Math.min(rawDt, 100)); // clamp dt >= 0 to avoid negative first-frame rAF delta
+    // Clamp dt >= 0 to avoid negative first-frame rAF delta
+    const dt = Math.max(0, Math.min(rawDt, 100));
     this.elapsed += dt;
 
-    // Process tick-based timers
     for (let i = this.pendingTimers.length - 1; i >= 0; i--) {
       const t = this.pendingTimers[i];
       if (!t) continue;
@@ -112,7 +120,6 @@ export class GameState {
     }
     if (this.finished) return;
 
-    // Update progressive difficulty
     const prevTier = this.diff.unlockTier;
     const prevDay = this.diff.dayNumber;
     const prevPlateB = this.diff.plateBUnlocked;
@@ -127,10 +134,9 @@ export class GameState {
       });
     }
 
-    // Customer patience drain
     for (const c of this.customers) {
       if (c.state === 'WAITING' || c.state === 'IMPATIENT') {
-        c.patienceLeft = Math.max(0, c.patienceLeft - dt);
+        c.patienceLeft = Math.max(0, c.patienceLeft - dt * (c.guided ? GUIDED_PATIENCE_DRAIN : 1));
         if (c.wrongCooldownMs > 0) c.wrongCooldownMs = Math.max(0, c.wrongCooldownMs - dt);
 
         const ratio = c.patienceLeft / c.patienceMax;
@@ -145,7 +151,6 @@ export class GameState {
       }
     }
 
-    // Combo decay
     if (this.comboStreak >= 2) {
       this.comboElapsedMs += dt;
       if (this.comboElapsedMs > this.comboWindowMs) {
@@ -155,28 +160,42 @@ export class GameState {
       }
     }
 
-    // Spawner
-    this.nextSpawnMs -= dt;
-    if (this.nextSpawnMs <= 0) {
-      if (this.customers.length < this.diff.maxActive) {
-        this._spawnCustomer();
-      }
-      const jitter = 0.8 + Math.random() * 0.4;
-      this.nextSpawnMs = this.diff.spawnInterval * 1000 * jitter;
-    }
-
-    // Periodic rush waves
-    this.nextRushMs -= dt;
-    if (this.nextRushMs <= 0) {
-      const waveSize = Math.min(4, 2 + this.diff.unlockTier);
-      this._triggerRushWave(waveSize);
-      this.nextRushMs = Math.max(32000, 52000 - this.diff.d * 18000);
-    }
+    this._updateSpawning(dt);
+    this._updateRush(dt);
 
     this.onStateChange('tick', {
       elapsed: this.elapsed,
       diff: this.diff,
     });
+  }
+
+  _updateSpawning(dt) {
+    this.nextSpawnMs -= dt;
+    if (this.nextSpawnMs > 0) return;
+
+    if (this.isGuided()) {
+      if (this.guidedSpawned < this.guidedOrders && this.customers.length === 0) this._spawnCustomer();
+      this.nextSpawnMs = GUIDED_RETRY_MS;
+      return;
+    }
+
+    if (this.customers.length < this.diff.maxActive) this._spawnCustomer();
+    const jitter = 0.8 + Math.random() * 0.4;
+    this.nextSpawnMs = this.diff.spawnInterval * 1000 * jitter;
+  }
+
+  _updateRush(dt) {
+    this.nextRushMs -= dt;
+    if (this.nextRushMs > 0) return;
+
+    if (this.isGuided()) {
+      this.nextRushMs = GUIDED_RETRY_MS;
+      return;
+    }
+
+    const waveSize = Math.min(4, 2 + this.diff.unlockTier);
+    this._triggerRushWave(waveSize);
+    this.nextRushMs = Math.max(32000, 52000 - this.diff.d * 18000);
   }
 
   _getFreeSlotIdx() {
@@ -190,11 +209,12 @@ export class GameState {
   _spawnCustomer() {
     const slotIdx = this._getFreeSlotIdx();
 
-    // Pick archetype eligible for current unlockTier
     const eligible = Object.entries(ARCHETYPES).filter(([, a]) => a.minTier <= this.diff.unlockTier);
     const [archetypeId, archetype] = eligible[Math.floor(Math.random() * eligible.length)];
 
-    const order = this._generateOrder(archetype);
+    const guided = this.guidedSpawned < this.guidedOrders;
+    const order = guided ? [...GUIDED_ORDERS[this.guidedSpawned % GUIDED_ORDERS.length]] : this._generateOrder(archetype);
+    if (guided) this.guidedSpawned++;
     const complexityBonus = 4 * Math.max(0, order.length - 2);
     const patienceMax = clamp((this.diff.basePatience + complexityBonus) * archetype.patienceMult, 16, 55);
 
@@ -211,6 +231,7 @@ export class GameState {
       wasServedWrong: false,
       wrongCooldownMs: 0,
       spawnElapsed: this.elapsed,
+      guided,
     };
 
     this.customers.push(customer);
@@ -318,7 +339,6 @@ export class GameState {
     });
   }
 
-  // ---- Plate actions ----
   addIngredient(ingredientId, targetPlateKey = null) {
     const ing = INGREDIENT_MAP[ingredientId];
     if (!ing || ing.unlockAt > this.diff.unlockTier) return false;
@@ -379,7 +399,6 @@ export class GameState {
     }
   }
 
-  /** Buang seluruh isi piring ke tong sampah. Makanan yang terbuang mengurangi uang (sebesar harga bahan). */
   discardPlate(plateKey = null) {
     const key = plateKey || this.activePlate;
     const plate = this.plates[key];

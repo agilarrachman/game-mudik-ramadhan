@@ -1,15 +1,10 @@
-// scene.js — Renderer, Kamera (Rumus 7.7 PRD), Pencahayaan, Latar 3D Pastel Imut, Nampan, Meja
-// Spesifikasi tunggal: PRD-Menara-Kue.md v2.0
-// Makeover latar: langit pastel + awan kawaii + pelangi + bulan tidur + balon + bunting + diorama
-// bukit/masjid mini + taplak gingham. Semua prosedural (canvas 2D + Three.js), tanpa aset eksternal.
-
 (function (global) {
   'use strict';
 
   let renderer, scene, camera;
   let dirLight, hemiLight;
-  let backgroundGroup;            // diorama dunia (bukit, masjid, rumah, lampion) — parallax lambat
-  let skyDecor;                   // dekor menempel kamera (awan, pelangi, bulan, balon, kilau)
+  let backgroundGroup;
+  let skyDecor;
   let skyMesh, skyCanvas, skyCtx, skyTexture;
   let lanterns = [];
   let ketupats = [];
@@ -17,11 +12,10 @@
   let currentTheme = 'dusk';
   let lastElapsed = 0;
 
-  const decor = [];               // item dekor layar (sprite)
-  const groundItems = [];         // item diorama berjangkar nx (responsif lebar layar)
-  const hangItems = [];           // lampion & ketupat menggantung berjangkar nx
+  const decor = [];
+  const groundItems = [];
+  const hangItems = [];
 
-  // Target kamera untuk lerp halus
   const cameraState = {
     currentCamY: 0,
     currentCamZ: 20,
@@ -36,9 +30,7 @@
     dist: 35
   };
 
-  // =========================================================
-  // PALET TEMA LANGIT (pastel). Tiga tahap: dusk (0-14), night (15-34), dawn (35+)
-  // =========================================================
+  // Palet tema langit per tahap skor: dusk (0-14), night (15-34), dawn (35+)
   const THEMES = {
     dusk: { stops: ['#C9B8FF', '#FFB8DC', '#FFDDB5'], stars: 0.70, rainbow: 0.95, cloud: '#FFFFFF' },
     night: { stops: ['#7D86EC', '#B093F0', '#F6B0DC'], stars: 1.00, rainbow: 0.40, cloud: '#E6DBFF' },
@@ -89,7 +81,6 @@
   }
 
   function initScene(canvas) {
-    // 1. WebGLRenderer
     renderer = new THREE.WebGLRenderer({
       canvas: canvas,
       antialias: true,
@@ -104,14 +95,14 @@
     renderer.toneMappingExposure = CONFIG.EXPOSURE;
     renderer.outputEncoding = THREE.sRGBEncoding;
 
-    // 2. Scene
     scene = new THREE.Scene();
 
-    // 3. Kamera (FOV = 22). Far diperbesar agar langit & dekor jauh tidak terpotong.
+    // Far diperbesar agar langit & dekor jauh tidak terpotong
     camera = new THREE.PerspectiveCamera(CONFIG.FOV, window.innerWidth / window.innerHeight, 0.1, 600);
-    scene.add(camera); // wajib: dekor layar menjadi anak kamera
+    // Wajib: dekor layar menjadi anak kamera
+    scene.add(camera);
 
-    // 4. Pencahayaan (hangat, lembut, ground pink agar sisi bawah tidak cokelat kusam)
+    // Ground pink agar sisi bawah tidak terlihat kusam
     hemiLight = new THREE.HemisphereLight(CONFIG.COLORS.HEMI_SKY, CONFIG.COLORS.HEMI_GROUND, 0.50);
     scene.add(hemiLight);
 
@@ -130,7 +121,6 @@
     dirLight.shadow.radius = 2;
     scene.add(dirLight);
 
-    // 5. Bangun elemen 3D
     buildBackground();
     buildTableAndTray();
 
@@ -138,15 +128,11 @@
       global.Claw3D.initClaw(scene);
     }
 
-    // Inisialisasi posisi kamera awal pada ketinggian fondasi (y = 0.25)
     recalculateCamera(window.innerWidth, window.innerHeight, 0.25, true);
 
     return { renderer, scene, camera };
   }
 
-  // =========================================================
-  // PABRIK GAMBAR IMUT (CANVAS 2D -> TEKSTUR SPRITE)
-  // =========================================================
   function roundRectPath(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -178,7 +164,6 @@
   }
 
   function drawKawaiiFace(ctx, cx, cy, s) {
-    // mata
     ctx.fillStyle = '#4F3C68';
     [-1, 1].forEach(k => {
       ctx.beginPath();
@@ -190,14 +175,12 @@
       ctx.fill();
       ctx.fillStyle = '#4F3C68';
     });
-    // pipi merona
     ctx.fillStyle = 'rgba(255,140,175,0.65)';
     [-1, 1].forEach(k => {
       ctx.beginPath();
       ctx.ellipse(cx + k * s * 1.55, cy + s * 0.45, s * 0.34, s * 0.2, 0, 0, Math.PI * 2);
       ctx.fill();
     });
-    // senyum
     ctx.strokeStyle = '#4F3C68';
     ctx.lineWidth = s * 0.12;
     ctx.lineCap = 'round';
@@ -224,9 +207,8 @@
         roundRectPath(ctx, w * 0.10, h * 0.56 + dy, w * 0.82, h * 0.30, h * 0.15);
         ctx.fill();
       };
-      drawBody(10, 'rgba(233,215,255,0.85)'); // bayangan lembut ungu
+      drawBody(10, 'rgba(233,215,255,0.85)');
       drawBody(0, '#FFFFFF');
-      // kilau tipis di atas
       ctx.fillStyle = 'rgba(255,255,255,0.9)';
       ctx.beginPath(); ctx.arc(puffs[2][0] * w - 14, puffs[2][1] * h - 16, puffs[2][2] * w * 0.35, 0, Math.PI * 2); ctx.fill();
       if (face) drawKawaiiFace(ctx, w * 0.52, h * 0.66, w * 0.05);
@@ -293,7 +275,6 @@
 
   function balloonTex(color, shade) {
     return makeTex(128, 256, (ctx) => {
-      // tali
       ctx.strokeStyle = '#B9A7DA';
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -301,7 +282,6 @@
       ctx.bezierCurveTo(48, 190, 82, 210, 62, 232);
       ctx.bezierCurveTo(52, 244, 66, 250, 64, 254);
       ctx.stroke();
-      // bodi
       const g = ctx.createRadialGradient(46, 62, 6, 64, 84, 70);
       g.addColorStop(0, '#FFFFFF');
       g.addColorStop(0.25, color);
@@ -312,12 +292,10 @@
       ctx.bezierCurveTo(8, 130, 4, 20, 64, 8);
       ctx.bezierCurveTo(124, 20, 120, 130, 64, 166);
       ctx.fill();
-      // simpul
       ctx.fillStyle = shade;
       ctx.beginPath();
       ctx.moveTo(64, 164); ctx.lineTo(55, 178); ctx.lineTo(73, 178); ctx.closePath();
       ctx.fill();
-      // kilau
       ctx.fillStyle = 'rgba(255,255,255,0.85)';
       ctx.beginPath(); ctx.ellipse(40, 44, 9, 17, 0.5, 0, Math.PI * 2); ctx.fill();
     });
@@ -373,7 +351,6 @@
         ctx.arc(cx, cy, R0 - i * bandW - bandW / 2, Math.PI, 2 * Math.PI);
         ctx.stroke();
       });
-      // gumpalan awan di kedua ujung
       ctx.fillStyle = '#FFFFFF';
       [[cx - R0 + bandW * 1.5, cy], [cx + R0 - bandW * 1.5, cy]].forEach(([x, y]) => {
         [[-40, 6, 44], [0, -14, 58], [44, 8, 44], [78, 22, 30], [-76, 22, 30]].forEach(p => {
@@ -390,7 +367,6 @@
       ctx.globalCompositeOperation = 'destination-out';
       ctx.beginPath(); ctx.arc(128 + 64, 128 - 14, 90, 0, Math.PI * 2); ctx.fill();
       ctx.globalCompositeOperation = 'source-over';
-      // wajah tidur
       ctx.strokeStyle = '#8A6A3B';
       ctx.lineWidth = 6;
       ctx.lineCap = 'round';
@@ -405,9 +381,6 @@
     });
   }
 
-  // =========================================================
-  // LANGIT (anak kamera, selalu memenuhi layar) + DEKOR LAYAR
-  // =========================================================
   function redrawSky() {
     const s = themeState.stops;
     const g = skyCtx.createLinearGradient(0, 0, 0, 256);
@@ -421,7 +394,8 @@
 
   function addDecor(spriteMat, o) {
     const sp = new THREE.Sprite(spriteMat);
-    sp.renderOrder = -(o.off || 0); // jauh digambar lebih dulu
+    // Jauh digambar lebih dulu
+    sp.renderOrder = -(o.off || 0);
     skyDecor.add(sp);
     const d = Object.assign({
       sprite: sp, nx: 0, ny0: 0, off: 80, size: 0.3, aspect: spriteMat.map ? spriteMat.map.aspectRatio : 1,
@@ -444,7 +418,6 @@
   }
 
   function buildSkyAndDecor() {
-    // Langit gradasi (CanvasTexture 8x256) — selalu menutupi seluruh layar
     skyCanvas = document.createElement('canvas');
     skyCanvas.width = 8;
     skyCanvas.height = 256;
@@ -473,7 +446,6 @@
     const R = rng(20241119);
     const pick = (arr) => arr[Math.floor(R() * arr.length)];
 
-    // 1. Bokeh lembut besar (kesan mimpi, ramai tapi tidak mengganggu)
     const dotTex = softDotTex();
     const bokehCols = [0xFFFFFF, 0xFFE3F1, 0xFFF4C2, 0xE6DBFF, 0xD5F5E8];
     for (let i = 0; i < 18; i++) {
@@ -483,13 +455,11 @@
       });
     }
 
-    // 2. Pelangi besar di belakang menara (permanen)
     const rb = addDecor(spriteMaterial(rainbowTex(), 0xFFFFFF, 0.95), {
       kind: 'rainbow', nx: 0, ny0: -0.18, off: 300, pf: 0.10, wrap: false, mode: 'rainbow'
     });
     rb.sprite.material.userData = {};
 
-    // 3. Bulan tidur + halo
     addDecor(spriteMaterial(softDotTex(), 0xFFF0A8, 0.65), {
       kind: 'moonhalo', nx: 0.66, ny0: 0.62, off: 270, size: 0.62, pf: 0.08, wrap: false
     });
@@ -498,7 +468,6 @@
     });
     moon.sprite.material.rotation = -0.3;
 
-    // 4. Awan kawaii (beberapa berwajah)
     const cloudTexs = [cloudTex(0, false), cloudTex(1, false), cloudTex(2, false), cloudTex(0, true), cloudTex(1, true)];
     for (let i = 0; i < 13; i++) {
       const face = i % 4 === 0;
@@ -511,7 +480,6 @@
       });
     }
 
-    // 5. Kilau bintang berkelip
     const spTex = sparkleTex();
     const spCols = [0xFFFFFF, 0xFFF1A0, 0xFFD0E6, 0xDCCBFF, 0xC9F3E0];
     for (let i = 0; i < 40; i++) {
@@ -521,7 +489,6 @@
       });
     }
 
-    // 6. Hati melayang
     const htTex = heartTex();
     const htCols = [0xFF9EC4, 0xFFB8D6, 0xFFC9A8, 0xD3BAFF];
     for (let i = 0; i < 12; i++) {
@@ -532,7 +499,6 @@
       });
     }
 
-    // 7. Gelembung sabun
     const bbTex = bubbleTex();
     for (let i = 0; i < 12; i++) {
       addDecor(spriteMaterial(bbTex, pick([0xFFFFFF, 0xE6F7FF, 0xFFE8F4]), 0.75), {
@@ -542,7 +508,6 @@
       });
     }
 
-    // 8. Balon pastel
     const bColors = [['#FFB3D1', '#F48FB8'], ['#B9A6FF', '#9C86F0'], ['#9FE3C4', '#74CFA6'], ['#FFE48A', '#F5C95A'], ['#9ED8FF', '#78BDF0'], ['#FFC4A3', '#F4A57C']];
     for (let i = 0; i < 7; i++) {
       const c = bColors[i % bColors.length];
@@ -553,7 +518,6 @@
       });
     }
 
-    // 9. Bunting (garis bendera mungil) berulang
     const bunTex = buntingTex();
     [0.86, -0.54].forEach((ny, i) => {
       addDecor(spriteMaterial(bunTex, 0xFFFFFF, 0.98), {
@@ -562,7 +526,6 @@
     });
   }
 
-  // Tata letak per frame: posisi/ukuran dekor layar dihitung dari frustum kamera
   function updateDecor(elapsed, dt) {
     if (!skyDecor) return;
     const D = cameraState.dist;
@@ -570,7 +533,6 @@
     const asp = camera.aspect;
     const lookY = cameraState.currentTargetY;
 
-    // Langit menutup frustum
     const skyT = 480;
     const skyH = skyT * tanH * 2.1;
     skyMesh.position.set(0, 0, -skyT);
@@ -601,7 +563,6 @@
       else w = d.size * u;
       d.sprite.scale.set(w, w / d.aspect, 1);
 
-      // animasi per jenis
       if (d.kind === 'sparkle') {
         const tw = 0.5 + 0.5 * Math.sin(elapsed * d.tw + d.ph);
         d.sprite.material.opacity = (0.25 + 0.75 * tw) * themeState.stars;
@@ -622,7 +583,6 @@
     themeTarget = THEMES[theme];
   }
 
-  // Transisi halus palet langit antar tahap
   function stepTheme(dt) {
     if (!themeState.stops) return;
     const k = 1 - Math.exp(-dt * 2.2);
@@ -641,11 +601,8 @@
     if (moved > 0) redrawSky();
   }
 
-  // =========================================================
-  // LATAR DUNIA: BUKIT PASTEL, MASJID MUNGIL, RUMAH, POHON LOLIPOP, LAMPION & KETUPAT
-  // =========================================================
   function stdMat(color, extra) {
-    // Basis warna jenuh-pastel; sedikit emissive menjaga warna tetap hidup (tidak kusam/abu-abu)
+    // Basis pastel + sedikit emissive agar warna tetap hidup
     const c = new THREE.Color(color).multiplyScalar(0.80);
     const e = new THREE.Color(color).multiplyScalar(0.14);
     return new THREE.MeshStandardMaterial(Object.assign({ color: c, emissive: e, roughness: 0.85, metalness: 0.0 }, extra || {}));
@@ -731,7 +688,6 @@
   function buildDiorama() {
     const P = { mint: 0x7FDDB0, pink: 0xFF9EC6, lemon: 0xFFE675, lav: 0xB79BFF, peach: 0xFFB58A, sky: 0x8FCBFF };
 
-    // Bukit pastel berlapis (dua baris)
     const hills = [
       { nx: -1.00, z: -41, frac: 0.55, h: 0.44, c: P.lav },
       { nx: -0.40, z: -40, frac: 0.60, h: 0.50, c: P.mint },
@@ -752,7 +708,6 @@
       backgroundGroup.add(g);
     });
 
-    // Masjid mungil
     [
       { nx: -0.50, z: -30, frac: 0.26 },
       { nx: 0.66, z: -31, frac: 0.18 }
@@ -762,7 +717,6 @@
       backgroundGroup.add(g);
     });
 
-    // Rumah kue pastel
     [
       { nx: -0.88, z: -29, frac: 0.12, w: P.peach, r: 0xFF9EC4 },
       { nx: -0.18, z: -29, frac: 0.10, w: P.sky, r: 0xB9A6FF },
@@ -774,7 +728,6 @@
       backgroundGroup.add(g);
     });
 
-    // Pohon lolipop
     [
       { nx: -0.66, z: -28, frac: 0.05, c: P.pink }, { nx: -0.30, z: -27, frac: 0.045, c: P.mint },
       { nx: 0.08, z: -28, frac: 0.05, c: P.lemon }, { nx: 0.46, z: -27, frac: 0.045, c: P.lav },
@@ -808,7 +761,6 @@
   }
 
   function buildHangingDecorations() {
-    // Lampion & ketupat pastel menggantung (berjangkar nx supaya terlihat di semua rasio layar)
     const decorConfigs = [
       { type: 'lantern', nx: -0.80, y: 13.0, z: -8, length: 7.0, swingSpeed: 1.1, swingOffset: 0.3, color: 0xFFB3D1 },
       { type: 'ketupat', nx: -0.58, y: 11.0, z: -6, length: 5.0, swingSpeed: 1.4, swingOffset: 1.2 },
@@ -820,7 +772,7 @@
       const pivot = new THREE.Group();
       pivot.position.set(0, cfg.y, cfg.z);
 
-      // Tali dipanjangkan jauh ke atas: terlihat menggantung dari atas layar, bukan dari udara kosong
+      // Tali dipanjangkan ke atas agar tampak menggantung dari luar layar
       const ROPE_UP = 90;
       const ropeGeo = new THREE.CylinderGeometry(0.025, 0.025, cfg.length + ROPE_UP, 6);
       const ropeMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF });
@@ -892,11 +844,7 @@
     group.add(kGroup);
   }
 
-  // =========================================================
-  // MEJA PASTEL, TAPLAK GINGHAM BERMOTIF, DAN NAMPAN SAJI
-  // =========================================================
   function clothTexture() {
-    // Kotak gingham pink + motif hati/bintang/bunga/titik di kotak terang. Ubin 1024px mulus.
     return makeTex(1024, 1024, (ctx, w, h) => {
       const g = 64;
       ctx.fillStyle = '#FFEBF3';
@@ -910,7 +858,8 @@
       const cols = { heart: '#FF8FB8', star: '#FFD25E', flower: '#FFFFFF', dot: '#8FE0B8', lav: '#B9A6FF' };
       for (let cy = 0; cy < w / g; cy++) {
         for (let cx = 0; cx < w / g; cx++) {
-          if ((cx % 2) !== 1 || (cy % 2) !== 1) continue; // hanya di kotak paling terang
+          // Hanya di kotak paling terang
+          if ((cx % 2) !== 1 || (cy % 2) !== 1) continue;
           const x = cx * g + g / 2, y = cy * g + g / 2;
           const r = R();
           if (r < 0.22) {
@@ -955,7 +904,6 @@
   }
 
   function buildTableAndTray() {
-    // 1. Meja pastel berpola titik
     const tTex = tableTexture();
     tTex.repeat.set(14, 12);
     const tableGeo = new THREE.BoxGeometry(80, 25, 70);
@@ -967,7 +915,7 @@
     table.receiveShadow = true;
     scene.add(table);
 
-    // Tanah pastel di belakang meja: tempat bukit & diorama berpijak (tidak ada lagi bukit melayang)
+    // Tanah di belakang meja sebagai pijakan diorama agar bukit tidak melayang
     const groundTex = tableTexture();
     groundTex.repeat.set(60, 3);
     const ground = new THREE.Mesh(
@@ -978,7 +926,6 @@
     ground.receiveShadow = true;
     scene.add(ground);
 
-    // 2. Taplak gingham pastel (lebih lebar agar mengisi layar lebar & tinggi)
     const cTex = clothTexture();
     cTex.repeat.set(34 / 13, 52 / 13);
     const clothGeo = new THREE.BoxGeometry(34, 0.12, 52);
@@ -990,7 +937,6 @@
     cloth.receiveShadow = true;
     scene.add(cloth);
 
-    // Lis renda mint di tepi depan & belakang taplak
     [-24.2, 28.2].forEach(zz => {
       const trim = new THREE.Mesh(
         new THREE.BoxGeometry(34, 0.14, 0.5),
@@ -1000,7 +946,6 @@
       scene.add(trim);
     });
 
-    // 3. Nampan saji 3D (cakram mint + torus emas lembut)
     trayGroup = new THREE.Group();
     trayGroup.name = 'trayGroup';
 
@@ -1035,14 +980,10 @@
     scene.add(trayGroup);
   }
 
-  // =========================================================
-  // RUMUS KAMERA 7.7 PRD (SKALA DAN PERSPEKTIF PRESISI)
-  // =========================================================
   function recalculateCamera(width, height, towerTopY, snapImmediately) {
     if (typeof towerTopY !== 'number') towerTopY = 0.28;
 
-    // Sesuai PRD 4 & 7.7:
-    // fieldPx = min(0.96 * lebar layar, 0.72 * tinggi layar)
+    // Rumus kamera PRD 7.7: fieldPx = min(0.96 * width, 0.72 * height)
     const fieldPx = Math.min(0.96 * width, 0.72 * height);
     const pxPerUnit = fieldPx / CONFIG.FIELD_UNITS;
     const visibleHeightUnits = height / pxPerUnit;
@@ -1075,7 +1016,6 @@
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
 
-    // Susun ulang latar sesuai rasio layar (diorama & dekor berjangkar proporsi layar)
     layoutGround();
     updateDecor(lastElapsed, 0);
 
@@ -1089,7 +1029,6 @@
   }
 
   function updateCameraFollow(dt) {
-    // Lerp halus kamera ±250 ms (CONFIG.CAMERA_LERP_MS)
     const factor = Math.min(1.0, dt / (CONFIG.CAMERA_LERP_MS / 1000));
     cameraState.currentCamY += (cameraState.targetCamY - cameraState.currentCamY) * factor;
     cameraState.currentCamZ += (cameraState.targetCamZ - cameraState.currentCamZ) * factor;
@@ -1098,8 +1037,7 @@
     camera.position.set(0, cameraState.currentCamY, cameraState.currentCamZ);
     camera.lookAt(0, cameraState.currentTargetY, 0);
 
-    // Diorama menempel di tanah (tanpa parallax) agar tidak melayang saat kamera naik.
-    // Parallax hanya berlaku untuk dekor langit (awan, balon, dll).
+    // Tanpa parallax pada diorama agar tidak melayang saat kamera naik
     if (backgroundGroup) backgroundGroup.position.y = 0;
   }
 
@@ -1107,7 +1045,6 @@
     const dt = Math.min(Math.max(elapsedSec - lastElapsed, 0), 0.1);
     lastElapsed = elapsedSec;
 
-    // Goyangan halus lampion & ketupat
     lanterns.forEach(l => {
       l.pivot.rotation.z = Math.sin(elapsedSec * l.speed + l.offset) * 0.08;
     });
@@ -1116,7 +1053,6 @@
       k.pivot.rotation.y = Math.cos(elapsedSec * 0.8 + k.offset) * 0.1;
     });
 
-    // Transisi tema langit + dekor layar (awan melayang, balon naik, kilau berkelip)
     stepTheme(dt);
     updateDecor(elapsedSec, dt);
   }
@@ -1132,7 +1068,6 @@
     renderer.render(scene, camera);
   }
 
-  // Export ke namespace global
   global.SceneManager = {
     initScene,
     recalculateCamera,

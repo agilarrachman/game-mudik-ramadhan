@@ -8,6 +8,10 @@ Game endless runner bertema perjalanan mudik Lebaran. Hindari kendaraan di depan
 - **Ketuk kiri/kanan** layar (mobile) — pindah jalur
 - **P** atau tombol ⏸ — jeda/lanjut
 
+## Halaman Awal
+
+Saat dibuka, game menampilkan halaman awal: judul, tombol **Main**, **Cara Bermain**, **Kembali ke Menu Utama**, dan rekor jarak. Latarnya adalah scene 3D yang hidup (mobil di jalan tol yang bergulir pelan, kamera berayun). Enter/Spasi memulai permainan, Esc menutup panel Cara Bermain. Parameter etalase (kecepatan, jarak dan ayunan kamera) ada di `js/config.js` bagian `MENU_*`.
+
 ## Parameter Debug (URL)
 
 ### `?km=X` — Mulai dari Jarak Tertentu
