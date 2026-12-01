@@ -2,10 +2,11 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from './lib/RoomEnvironment.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
-import { INGREDIENTS, INGREDIENT_MAP, PLATE_SLOTS } from './data.js';
-import { nextSlice, delay } from './food/sched.js';
+import { INGREDIENTS, INGREDIENT_MAP, PLATE_SLOTS, ARCHETYPES } from './data.js';
+import { nextSlice, delay, paintFrame } from './food/sched.js';
 import {
   preloadFoods,
+  setThumbProgress,
   prewarmFoodTextures,
   getDishThumbnails,
   getSteamTexture,
@@ -92,7 +93,12 @@ export class Scene3D {
     this._onResizeBound = () => this._onResize();
   }
 
-  async init() {
+  /**
+   * @param {(progress:number)=>void} [onProgress] 0..1 untuk loading screen. Bila diberikan, init menunggu
+   *   sampai SEMUA aset siap: tekstur, thumbnail, scene, dan shader (termasuk objek yang baru muncul saat bermain).
+   */
+  async init(onProgress = null) {
+    const report = async (p) => { if (onProgress) { onProgress(p); await paintFrame(); } };
     const W = this.canvas.clientWidth || window.innerWidth;
     const H = this.canvas.clientHeight || window.innerHeight;
 
@@ -109,18 +115,34 @@ export class Scene3D {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     this.scene = new THREE.Scene();
+    await report(0.04);
 
-    this.thumbnails = await preloadFoods(this.renderer);
+    // 1) Tekstur prosedural (sudah ter-cache bila menu sempat memanaskannya -> langsung lewat)
+    await prewarmFoodTextures();
+    await report(0.30);
+
+    // 2) Thumbnail kartu pesanan (14 bahan)
+    setThumbProgress(onProgress ? (i, n) => onProgress(0.30 + 0.35 * (i / n)) : null);
+    try { this.thumbnails = await preloadFoods(this.renderer); } finally { setThumbProgress(null); }
+    await report(0.65);
 
     this.camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 60);
     this._updateCameraFraming(W, H);
 
+    // 3) Isi scene (dipecah supaya progress bar tetap bergerak)
     this._buildLighting();
     this._buildWarmSky();
+    await report(0.72);
     this._buildStall();
+    await report(0.80);
     this._buildContainers();
     this._buildPlatesAndTrash();
     this._buildSteamPool();
+    await report(0.88);
+
+    // 4) Panaskan GPU: kompilasi shader + unggah tekstur untuk semua objek yang nanti muncul saat bermain
+    await this._warmUp();
+    await report(0.98);
 
     window.addEventListener('resize', this._onResizeBound);
     this._onContextLost = (e) => { e.preventDefault(); };
@@ -133,6 +155,44 @@ export class Scene3D {
 
     this._animate();
     return this.thumbnails;
+  }
+
+  /**
+   * Render sekali semua objek yang baru muncul SESUDAH game mulai (porsi di piring, bayangan seret, tiap tipe
+   * pelanggan, wadah tier terkunci) supaya shader-nya sudah terkompilasi & teksturnya sudah di GPU.
+   * Tanpa ini, kemunculan pertama tiap objek memicu kompilasi shader di tengah permainan (patah-patah).
+   */
+  async _warmUp() {
+    const prevTier = this.currentTier ?? 0;
+    const prevB = !!this.plates.b?.visible;
+    this.setUnlockedTier(3, true); // tampilkan semua wadah sementara agar materialnya ikut dikompilasi
+
+    const temp = [];
+    const ghosts = [];
+    const customers = [];
+    try {
+      for (const ing of INGREDIENTS) {
+        const portion = createFood3D(ing.id, { variant: 'portion', width: 0.42, seed: 1, shadow: false });
+        this.scene.add(portion); temp.push(portion);
+        const ghost = createFood3D(ing.id, { variant: 'portion', width: 0.36, seed: 1, shadow: false });
+        setFoodGhost(ghost, 0.85);
+        this.scene.add(ghost); temp.push(ghost); ghosts.push(ghost);
+      }
+      for (const id of Object.keys(ARCHETYPES)) {
+        const c = createCustomer3D(id, 0);
+        this.scene.add(c); temp.push(c); customers.push(c);
+      }
+
+      try { if (this.renderer.compileAsync) await this.renderer.compileAsync(this.scene, this.camera); } catch { /* dikompilasi saat render */ }
+      this.renderer.render(this.scene, this.camera); // unggah geometri/tekstur + program bayangan
+    } catch (err) {
+      console.warn('[warmUp] dilewati:', err);
+    } finally {
+      for (const o of temp) this.scene.remove(o);
+      ghosts.forEach(disposeClonedMaterials);
+      customers.forEach(disposeCustomer3D);
+      this.setUnlockedTier(prevTier, prevB);
+    }
   }
 
   _updateCameraFraming(W, H) {

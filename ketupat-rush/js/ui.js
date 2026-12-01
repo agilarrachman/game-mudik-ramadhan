@@ -1,6 +1,6 @@
 // js/ui.js — DOM UI management: HUD, 3D-projected order bubbles, container labels, modals
 
-import { INGREDIENTS, INGREDIENT_MAP } from './data.js';
+import { INGREDIENTS, INGREDIENT_MAP, LOAD_TIPS } from './data.js';
 import { getFallbackThumb } from './foods3d.js';
 
 function formatTime(ms) {
@@ -57,6 +57,22 @@ export class UI {
     const tipEl = document.getElementById('loading-tip');
     if (fill) fill.style.width = `${pct * 100}%`;
     if (tip && tipEl) tipEl.textContent = tip;
+  }
+
+  /** Tampilkan loading screen DI ATAS layar game (panggil setelah showScreen('game')). */
+  showLoading() {
+    this.setLoadingProgress(0);
+    document.getElementById('screen-loading')?.classList.add('active');
+  }
+
+  hideLoading() { document.getElementById('screen-loading')?.classList.remove('active'); }
+
+  /** @param {number} p 0..1 */
+  setLoadingProgress(p) {
+    const pct = Math.max(0, Math.min(1, p));
+    const tip = LOAD_TIPS[Math.min(LOAD_TIPS.length - 1, Math.floor(pct * LOAD_TIPS.length))];
+    this.updateLoading(pct, tip);
+    document.getElementById('loading-bar')?.setAttribute('aria-valuenow', String(Math.round(pct * 100)));
   }
 
   showStartButton() { document.getElementById('btn-tap-start')?.classList.remove('hidden'); }

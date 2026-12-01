@@ -59,6 +59,7 @@ export async function renderFoodThumbnails(_externalRenderer, getFallbackThumb, 
 
   const thumbnails = {};
   const decodedImages = new Map();
+  let doneCount = 0;
 
   // Satu bahan per waktu senggang: bangun model -> kompilasi shader paralel -> render -> salin ke canvas 2D.
   for (const ing of INGREDIENTS) {
@@ -79,6 +80,7 @@ export async function renderFoodThumbnails(_externalRenderer, getFallbackThumb, 
       console.warn('[thumbs] gagal render', ing.id, err);
     }
     thumbnails[ing.id] = dataUrl || (getFallbackThumb ? getFallbackThumb(ing.id) : '');
+    ctl.onProgress?.(++doneCount, INGREDIENTS.length);
   }
 
   // Decode gambar paralel & asinkron (tidak memblokir).

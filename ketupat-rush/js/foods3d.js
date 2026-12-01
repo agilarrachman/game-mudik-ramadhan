@@ -14,6 +14,8 @@ const _dishThumbnails = {};
 let _decodedThumbImages = new Map();
 let _preloadPromise = null;
 let _thumbsReady = false; // thumbnail 3D sudah jadi: jangan dirender ulang tiap kembali ke menu / mulai game
+let _thumbProgressCb = null; // callback progress loading screen: (selesai, total)
+export function setThumbProgress(cb) { _thumbProgressCb = cb; }
 let _urgent = false;      // pemain sudah menekan Main -> selesaikan thumbnail secepatnya (tidak menunggu waktu senggang)
 
 /** Panaskan tekstur prosedural berat secara bertahap (per frame), sebelum hidangan 3D dibuat. */
@@ -173,7 +175,7 @@ export function preloadFoods(renderer, force = false, { background = false } = {
   if (_preloadPromise && !force) return _preloadPromise;
   if (force) { _preloadPromise = null; _thumbsReady = false; }
 
-  _preloadPromise = renderFoodThumbnails(renderer, getFallbackThumb, { urgent: () => _urgent })
+  _preloadPromise = renderFoodThumbnails(renderer, getFallbackThumb, { urgent: () => _urgent, onProgress: (i, n) => _thumbProgressCb?.(i, n) })
     .then(({ thumbnails, decodedImages }) => {
       Object.assign(_dishThumbnails, thumbnails);
       _decodedThumbImages = decodedImages;

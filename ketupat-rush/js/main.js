@@ -5,6 +5,7 @@ import { Scene3D, MenuScene } from './scene.js';
 import { GameState } from './game.js';
 import { UI } from './ui.js';
 import { LOAD_TIPS, INGREDIENT_MAP } from './data.js';
+import { setTurbo, paintFrame, delay } from './food/sched.js';
 
 const urlParams = new URLSearchParams(window.location.search);
 const DEBUG_OPTS = {
@@ -28,6 +29,7 @@ let gameState = null;
 let scene3D = null;
 let menuScene = null;
 let gameLoopId = null;
+let startToken = 0; // menandai percobaan start terbaru; start lama yang tertinggal dibatalkan
 
 let dragState = null;
 
@@ -284,14 +286,35 @@ function goToMenu() {
 async function startGame() {
   stopGame();
   if (menuScene) { menuScene.destroy(); menuScene = null; }
+  const token = ++startToken;
+
+  // Layar game dirender di bawah loading screen (canvas butuh ukuran nyata), tapi baru terlihat saat semua siap.
   ui.showScreen('game');
   ui.clearGameUI();
+  ui.showLoading();
+  setTurbo(true); // loading menutupi layar: kerjakan secepat mungkin, tidak perlu menjaga animasi tetap mulus
 
   const canvas = document.getElementById('game-canvas');
-  scene3D = new Scene3D(canvas);
+  const sceneForThisStart = new Scene3D(canvas);
+  scene3D = sceneForThisStart;
   window.__SCENE3D__ = scene3D;
   scene3D.onContextRestoredCallback = (thumbs) => ui.setThumbnails(thumbs);
-  const thumbnails = await scene3D.init();
+
+  let thumbnails;
+  try {
+    thumbnails = await sceneForThisStart.init((p) => { if (token === startToken) ui.setLoadingProgress(p); });
+  } catch (err) {
+    console.error('[startGame] gagal memuat aset:', err);
+    if (token !== startToken) return; // sudah digantikan start/keluar lain
+    setTurbo(false);
+    ui.hideLoading();
+    stopGame();
+    goToMenu();
+    ui.showToast('Gagal memuat game. Coba lagi.', 'error');
+    return;
+  }
+  if (token !== startToken || scene3D !== sceneForThisStart) return; // pemain keluar / mulai ulang saat loading
+  setTurbo(false);
   ui.setThumbnails(thumbnails);
 
   unbindPointer = bindCanvasPointerEvents(canvas);
@@ -300,6 +323,13 @@ async function startGame() {
   scene3D.setUnlockedTier(gameState.diff.unlockTier, gameState.diff.plateBUnlocked);
   scene3D.setActivePlate('a');
   ui.initContainerLabels(gameState.diff.unlockTier);
+
+  // Bar penuh dulu, lalu pastikan frame pertama (keadaan akhir) sudah dilukis sebelum loading dibuka.
+  ui.setLoadingProgress(1);
+  await delay(220);
+  await paintFrame();
+  if (token !== startToken || scene3D !== sceneForThisStart) return;
+  ui.hideLoading();
 
   gameState.start();
   audio.startMusic();
@@ -328,6 +358,9 @@ async function startGame() {
 }
 
 function stopGame() {
+  startToken++; // batalkan start yang sedang loading
+  setTurbo(false);
+  ui.hideLoading();
   if (gameLoopId) { cancelAnimationFrame(gameLoopId); gameLoopId = null; }
   if (unbindPointer) { unbindPointer(); unbindPointer = null; }
   if (gameState) { gameState.destroy(); gameState = null; }

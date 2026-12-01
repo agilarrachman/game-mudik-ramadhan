@@ -121,6 +121,8 @@ body {
 
 /* ===== LOADING ===== */
 #screen-loading {
+  z-index: 300;
+  /* di atas layar game & overlay lain; game tetap dirender di bawahnya agar shader siap */
   background: linear-gradient(160deg, var(--green-dark) 0%, var(--green) 55%, #4E342E 100%);
 }
 
