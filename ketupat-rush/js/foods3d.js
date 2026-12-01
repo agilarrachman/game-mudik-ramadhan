@@ -1,4 +1,3 @@
-// js/foods3d.js — Public facade for procedural 3D food models, thumbnails, plate & customers
 import * as THREE from 'three';
 import { INGREDIENTS } from './data.js';
 import { buatMakanan, composePlate } from './food/dishes.js';
@@ -13,12 +12,11 @@ const _texCache = new Map();
 const _dishThumbnails = {};
 let _decodedThumbImages = new Map();
 let _preloadPromise = null;
-let _thumbsReady = false; // thumbnail 3D sudah jadi: jangan dirender ulang tiap kembali ke menu / mulai game
-let _thumbProgressCb = null; // callback progress loading screen: (selesai, total)
+let _thumbsReady = false;
+let _thumbProgressCb = null;
 export function setThumbProgress(cb) { _thumbProgressCb = cb; }
-let _urgent = false;      // pemain sudah menekan Main -> selesaikan thumbnail secepatnya (tidak menunggu waktu senggang)
+let _urgent = false;
 
-/** Panaskan tekstur prosedural berat secara bertahap (per frame), sebelum hidangan 3D dibuat. */
 export { prewarmFoodTextures };
 
 function getTex(key, creator) {
@@ -40,7 +38,6 @@ function getGeo(key, creator) {
   return _geoCache.get(key);
 }
 
-/* ───────── Environment Procedural Textures ───────── */
 export function createWoodTexture() {
   const { map } = getWoodTextures('warm');
   return map;
@@ -84,16 +81,13 @@ export function getSteamTexture() {
   });
 }
 
-/* ───────── 3D Food Public API ───────── */
 export function createFood3D(id, opts = {}) {
   return buatMakanan(id, opts);
 }
 
 export { composePlate };
 
-/**
- * Dim or restore a food group by cloning materials on first mutation so shared cache stays untouched.
- */
+// Clone materials on first mutation so the shared cache stays untouched
 export function setFoodDimmed(group, dimmed) {
   if (!group) return;
   group.traverse((obj) => {
@@ -120,9 +114,6 @@ export function setFoodDimmed(group, dimmed) {
   });
 }
 
-/**
- * Make a food group semi-transparent (e.g. dragGhost) using cloned materials.
- */
 export function setFoodGhost(group, opacity = 0.85) {
   if (!group) return;
   group.traverse((obj) => {
@@ -154,7 +145,6 @@ export function disposeClonedMaterials(group) {
   });
 }
 
-/* ───────── 3D Thumbnail Preloader ───────── */
 export function getFallbackThumb(id) {
   const ing = INGREDIENTS.find(i => i.id === id);
   const label = (ing?.name || id || '?').slice(0, 2).toUpperCase();
@@ -163,12 +153,7 @@ export function getFallbackThumb(id) {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
-/**
- * @param {*} renderer
- * @param {boolean} force  render ulang (mis. setelah context lost)
- * @param {{background?: boolean}} opts background=true (menu): dikerjakan pelan-pelan di waktu senggang.
- *   Tanpa opsi ini (game) thumbnail diselesaikan secepatnya karena game menunggunya.
- */
+// When background=true (menu), render slowly in idle slices; otherwise finish ASAP for gameplay
 export function preloadFoods(renderer, force = false, { background = false } = {}) {
   if (_thumbsReady && !force) return Promise.resolve(_dishThumbnails);
   if (!background) _urgent = true;
@@ -203,7 +188,6 @@ export function getDecodedThumbnailImage(id) {
   return _decodedThumbImages.get(id) || null;
 }
 
-/* ───────── Warm Ceramic/Wood Player Plate 3D ───────── */
 export function createPlate3D(radius = 0.56) {
   const g = new THREE.Group();
   const plateGeo = getGeo(`plate_warm_${radius}`, () => {
@@ -267,7 +251,6 @@ export function createPlate3D(radius = 0.56) {
   return g;
 }
 
-/* ───────── 3D Cartoon Customer Builder ───────── */
 const OUTFIT_COLORS = [0x2E7D32, 0x1565C0, 0xEF6C00, 0x8E24AA, 0x00838F, 0xD84315];
 const SKIN_TONES = [0xE8BE96, 0xD7A47B, 0xC68E64, 0xF0CBB0];
 
@@ -283,7 +266,6 @@ export function createCustomer3D(archetypeId, seed = 0) {
   const skinColor = SKIN_TONES[seed % SKIN_TONES.length];
   g.scale.setScalar(isChild ? 0.82 : 1.0);
 
-  // Semua geometri & material di-cache dan dipakai bersama; pelanggan baru tidak membuat objek GPU baru.
   const std = (key, color, extra = {}) => getMat(`cust_${key}_${color}`, () => new THREE.MeshStandardMaterial({ color, roughness: 0.7, ...extra }));
   const skinMat = std('skin', skinColor, { roughness: 0.65 });
   const clothMat = std('cloth', outfitColor);
@@ -345,7 +327,7 @@ export function createCustomer3D(archetypeId, seed = 0) {
     g.add(collar);
   }
 
-  // Satu-satunya material per-pelanggan (warna & opacity diubah saat hover) -> dibuang di disposeCustomer3D
+  // Only per-customer material (mutated on hover) -> disposed in disposeCustomer3D
   const glow = new THREE.Mesh(
     getGeo('cust_glow', () => new THREE.RingGeometry(0.38, 0.48, 24)),
     new THREE.MeshBasicMaterial({ color: 0x66BB6A, side: THREE.DoubleSide, transparent: true, opacity: 0 })
@@ -360,7 +342,6 @@ export function createCustomer3D(archetypeId, seed = 0) {
   return g;
 }
 
-/** Bebaskan satu-satunya material milik pelanggan (sisanya cache bersama). */
 export function disposeCustomer3D(group) {
   group?.userData?.glow?.material?.dispose();
 }

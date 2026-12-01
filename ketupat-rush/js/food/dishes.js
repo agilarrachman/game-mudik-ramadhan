@@ -1,4 +1,3 @@
-// js/food/dishes.js — buatMakanan(id, opts) builder for all 14 Nusantara dishes (vessel & portion variants)
 import * as THREE from 'three';
 import { FOOD_DEFS } from './defs.js';
 import { mulberry32, createRoundedBoxGeo, displaceGeometry, samplePoissonDisk } from './noise.js';
@@ -83,7 +82,6 @@ function buildLontong(isVessel, floorY, shadow) {
 
 function buildOporAyam(isVessel, brothY, rng, shadow) {
   const g = new THREE.Group();
-  // Soft turmeric-cream boiled chicken (paler & more textured than broth for clear contrast)
   const chickenMat = getFoodMat('opor_chicken_mat', () => new THREE.MeshPhysicalMaterial({
     color: new THREE.Color('#F3E0A4'),
     bumpMap: getMeatBumpTexture(),
@@ -110,7 +108,6 @@ function buildOporAyam(isVessel, brothY, rng, shadow) {
     g.add(mergeChickenGroups(grps, chickenMat, shadow));
     g.add(createBawangSprinkle(24, 0.10, brothY + 0.065, 101, 0.025));
   } else {
-    // Portion: golden santan broth puddle on plate + 2 pieces partially submerged + bawang goreng
     g.add(createBrothSurface(0.145, '#E5BC4C', '#D97E18', 0.012, shadow));
     const p1 = buatPotonganAyam('drumstick', { mat: chickenMat, scale: 0.96, seed: 10, shadow, showBone: true });
     p1.position.set(0.015, 0.036, 0.022);
@@ -288,7 +285,6 @@ function buildSambalGorengKentang(isVessel, floorY, brothY, rng, shadow) {
   if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
   g.add(inst);
 
-  // Chili strips mixed in (merged into 1 draw call)
   const stripGeo = createChiliStripGeo();
   const stripMat = getChiliMat();
   const stripCount = isVessel ? 5 : 2;
@@ -487,7 +483,6 @@ function buildKerupuk(isVessel, floorY, rng, shadow) {
       chips.push(m);
     }
   } else {
-    // Portion: 4 wavy crackers leaning upright/fanned at the back edge
     for (let i = 0; i < 4; i++) {
       const geo = createKerupukChipGeo(0.070, i);
       const m = new THREE.Mesh(geo, mat);
@@ -580,11 +575,6 @@ function buildBawangGoreng(isVessel, floorY, shadow) {
   return { content: g, height: isVessel ? 0.16 : 0.05, steamY: 0.18 };
 }
 
-/**
- * Main factory: buatMakanan(id, opts)
- * @param {string} id
- * @param {object} opts { variant: 'vessel'|'portion', width: 0.66, seed: 1, shadow: true }
- */
 export function buatMakanan(id, opts = {}) {
   const {
     variant = 'vessel',
@@ -643,7 +633,6 @@ export function buatMakanan(id, opts = {}) {
 
   root.add(built.content);
 
-  // Scale to requested width (reference base width is ~0.62)
   const scaleFactor = isVessel ? (width / 0.62) : (width / 0.31);
   root.scale.setScalar(scaleFactor);
 
@@ -664,17 +653,11 @@ export function buatMakanan(id, opts = {}) {
   return root;
 }
 
-/**
- * Compose 1-7 food portions on the player's plate with collision relaxation & camera orientation.
- * @param {Array<{id:string, category:string, mesh:THREE.Object3D}>} entries
- * @param {number} plateRadius
- * @returns {Map<string, {x:number, y:number, z:number, rotY:number}>}
- */
 export function composePlate(entries, plateRadius = 0.56) {
   const layout = new Map();
   if (!entries || !entries.length) return layout;
 
-  const innerR = plateRadius * 0.78; // 0.437 for plateRadius=0.56
+  const innerR = plateRadius * 0.78;
   const baseY = 0.028;
 
   const SLOT_TARGETS = {
@@ -701,7 +684,6 @@ export function composePlate(entries, plateRadius = 0.56) {
     const target = SLOT_TARGETS[slot] || { x: 0, z: 0, rotY: 0 };
     const r = Math.min(0.22, e.mesh?.userData?.radius || 0.14);
 
-    // If multiple mains are ever placed (e.g. test presets), offset slightly
     let tx = target.x;
     let tz = target.z;
     if (slot === 'main') {
@@ -726,7 +708,6 @@ export function composePlate(entries, plateRadius = 0.56) {
     nodes.push(node);
   }
 
-  // 2D circle relaxation for non-topping items so nothing overlaps
   const colliders = nodes.filter(n => n.category !== 'topping');
   for (let iter = 0; iter < 16; iter++) {
     for (let i = 0; i < colliders.length; i++) {
@@ -747,7 +728,6 @@ export function composePlate(entries, plateRadius = 0.56) {
           b.z += nz * push;
         }
       }
-      // Clamp inside plate rim
       const maxR = Math.max(0.05, innerR - a.r * 0.72);
       const d = Math.hypot(a.x, a.z);
       if (d > maxR) {
@@ -757,7 +737,6 @@ export function composePlate(entries, plateRadius = 0.56) {
     }
   }
 
-  // Place topping (bawang goreng) directly on top of main (or first collider)
   const host = mainNode || colliders[0];
   for (const n of nodes) {
     if (n.category === 'topping' && host) {

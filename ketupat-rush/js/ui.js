@@ -1,5 +1,3 @@
-// js/ui.js — DOM UI management: HUD, 3D-projected order bubbles, container labels, modals
-
 import { INGREDIENTS, INGREDIENT_MAP, LOAD_TIPS } from './data.js';
 import { getFallbackThumb } from './foods3d.js';
 
@@ -18,8 +16,8 @@ export class UI {
     this.customerBubbles = new Map();
     this.containerLabels = new Map();
     this.hintsEnabled = true;
-    this._hud = {};            // nilai HUD terakhir (hindari tulis DOM bila tidak berubah)
-    this._railDirty = true;    // posisi kartu pesanan perlu dihitung ulang
+    this._hud = {};
+    this._railDirty = true;
     this._railFrame = 0;
     this._bubbleRects = new Map();
     this._labelsDirty = true;
@@ -59,7 +57,6 @@ export class UI {
     if (tip && tipEl) tipEl.textContent = tip;
   }
 
-  /** Tampilkan loading screen DI ATAS layar game (panggil setelah showScreen('game')). */
   showLoading() {
     this.setLoadingProgress(0);
     document.getElementById('screen-loading')?.classList.add('active');
@@ -67,7 +64,6 @@ export class UI {
 
   hideLoading() { document.getElementById('screen-loading')?.classList.remove('active'); }
 
-  /** @param {number} p 0..1 */
   setLoadingProgress(p) {
     const pct = Math.max(0, Math.min(1, p));
     const tip = LOAD_TIPS[Math.min(LOAD_TIPS.length - 1, Math.floor(pct * LOAD_TIPS.length))];
@@ -123,7 +119,7 @@ export class UI {
   }
 
   updateCombo(streak, decayRatio) {
-    const q = Math.round(Math.max(0, decayRatio) * 100); // kuantisasi 1% cukup halus untuk bar kecil
+    const q = Math.round(Math.max(0, decayRatio) * 100);
     if (this._combo.streak === streak && this._combo.ratio === q) return;
     this._combo.streak = streak;
     this._combo.ratio = q;
@@ -140,11 +136,10 @@ export class UI {
     }
   }
 
-  // Piring dipilih lewat ketukan langsung pada piring 3D; tidak ada panel/tab terpisah.
+  // Plates are selected by tapping 3D plates directly; no separate tab UI
   setPlateBUnlocked() {}
   highlightActivePlate() {}
 
-  // ===== TONG SAMPAH (drop target untuk piring) =====
   isOverTrash(clientX, clientY) {
     const el = document.getElementById('trash-zone');
     if (!el) return false;
@@ -153,7 +148,6 @@ export class UI {
     return clientX >= r.left - pad && clientX <= r.right + pad && clientY >= r.top - pad && clientY <= r.bottom + pad;
   }
 
-  /** armed: sedang menyeret sesuatu yang bisa dibuang; over: pointer tepat di atas tong. */
   setTrashState(armed, over) {
     const el = document.getElementById('trash-zone');
     if (!el) return;
@@ -165,7 +159,6 @@ export class UI {
     document.getElementById('container-labels-layer')?.classList.toggle('dragging', !!active);
   }
 
-  // ===== ALWAYS-VISIBLE UNLOCKED CONTAINER LABELS =====
   initContainerLabels(unlockTier) {
     const layer = document.getElementById('container-labels-layer');
     if (!layer) return;
@@ -212,7 +205,7 @@ export class UI {
 
   updateContainerLabelPositions(scene3D) {
     if (!scene3D) return;
-    // Kamera & wadah statis: cukup hitung saat tier/ukuran layar berubah (plus refresh berkala sebagai pengaman)
+    // Static camera & containers: recompute only on tier/resize or periodic safety refresh
     this._labelFrame++;
     if (!this._labelsDirty && this._labelFrame % 45 !== 0) return;
     this._labelsDirty = false;
@@ -224,11 +217,10 @@ export class UI {
       const y = Math.round(pos.y);
       if (el._x === x && el._y === y) continue;
       el._x = x; el._y = y;
-      el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -2px)`; // transform: tanpa reflow
+      el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -2px)`;
     }
   }
 
-  // ===== ORDER RAIL (fixed horizontal row, zero overlap) =====
   spawnCustomerBubble(customer) {
     const layer = document.getElementById('customer-bubbles-layer');
     if (!layer) return;
@@ -241,7 +233,7 @@ export class UI {
       const ing = INGREDIENT_MAP[id];
       const fb = getFallbackThumb(id);
       const src = this.thumbnails[id] || fb;
-      // Nama lengkap (bisa 2 baris) supaya tidak ambigu: "Ayam Goreng" vs "Opor Ayam", "Sambal" vs "Sambal Kentang"
+      // Full name (up to 2 lines) avoids ambiguity between similar dishes
       const shortName = ing?.name || id;
       return `<div class="bubble-food" data-ingredient="${id}" title="${ing?.name || id}">
         <img src="${src}" alt="${ing?.name || id}" draggable="false" onerror="this.onerror=null;this.src='${fb}'" />
@@ -275,8 +267,7 @@ export class UI {
 
   updateBubblePositions(scene3D) {
     if (!scene3D || !this.customerBubbles.size) return;
-    // Membaca getBoundingClientRect tiap frame memicu reflow. Cukup saat kartu berubah,
-    // dan ~7x/detik selama kartu masih beranimasi masuk.
+    // Throttle getBoundingClientRect to card changes and entry animation to avoid per-frame reflow
     this._railFrame++;
     if (!this._railDirty && this._railFrame % 8 !== 0) return;
     this._railDirty = false;
@@ -291,12 +282,11 @@ export class UI {
     scene3D.alignCustomersToScreenX(centerXMap);
   }
 
-  /** Customer yang kartu pesanannya berada di titik layar (untuk drop piring ke kartu). */
   customerAtPoint(clientX, clientY) {
     if (!this.customerBubbles.size) return null;
     for (const [id, bubble] of this.customerBubbles.entries()) {
-      const r = this._bubbleRects.get(id) || bubble.getBoundingClientRect(); // rect ter-cache: tanpa reflow tiap pointermove
-      const pad = 6; // sedikit toleransi di sekitar kartu
+      const r = this._bubbleRects.get(id) || bubble.getBoundingClientRect();
+      const pad = 6;
       if (clientX >= r.left - pad && clientX <= r.right + pad && clientY >= r.top - pad && clientY <= r.bottom + pad + 10) {
         return id;
       }
@@ -329,7 +319,7 @@ export class UI {
     const bubble = this.customerBubbles.get(customerId);
     const bar = bubble?._bar || (bubble ? (bubble._bar = bubble.querySelector('.patience-bar')) : null);
     if (!bar) return;
-    const pct = Math.round(Math.max(0, ratio) * 200) / 200; // langkah 0.5%
+    const pct = Math.round(Math.max(0, ratio) * 200) / 200;
     if (bar._pct === pct) return;
     bar._pct = pct;
     bar.style.transform = `scaleX(${pct})`;

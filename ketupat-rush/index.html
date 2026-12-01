@@ -18,14 +18,10 @@
 </head>
 
 <body>
-
-  <!-- ===== MAIN MENU (langsung tampil saat dibuka) ===== -->
   <div id="screen-menu" class="screen active">
     <div class="menu-bg">
-      <!-- Layer 1: Motif batik/ketupat halus -->
       <div class="menu-pattern" aria-hidden="true"></div>
 
-      <!-- Layer 2: Bulan sabit & bintang kelip -->
       <div class="menu-sky-decor" aria-hidden="true">
         <svg class="sky-moon" viewBox="0 0 80 80" width="68" height="68">
           <defs>
@@ -44,23 +40,18 @@
         <span class="sky-star s5"></span>
       </div>
 
-      <!-- Layer 3: Siluet horizon masjid & pohon kelapa -->
       <svg class="menu-horizon" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
-        <!-- Pohon kelapa kiri -->
         <path d="M90 260 Q110 190 128 135 L136 138 Q120 195 106 260 Z" fill="#132A19" />
         <path d="M132 136 Q95 112 68 128 Q100 124 132 136 Z" fill="#183620" />
         <path d="M132 136 Q108 98 85 102 Q112 114 132 136 Z" fill="#183620" />
         <path d="M132 136 Q142 96 172 104 Q152 116 132 136 Z" fill="#183620" />
         <path d="M132 136 Q172 118 192 136 Q160 130 132 136 Z" fill="#183620" />
-        <!-- Siluet masjid tengah-kanan -->
         <path
           d="M0 260 L0 218 L180 218 L210 205 L260 205 L260 218 L860 218 L860 182 L880 182 L880 120 L887 95 L894 120 L894 182 L925 182 Q960 112 1005 182 L1035 182 Q1075 88 1120 182 L1150 182 Q1190 112 1225 182 L1255 182 L1255 120 L1262 95 L1269 120 L1269 182 L1290 182 L1290 218 L1440 218 L1440 260 Z"
           fill="#142C1A" opacity="0.82" />
-        <!-- Bukit lembut foreground -->
         <path d="M0 260 L0 232 Q360 208 720 230 T1440 222 L1440 260 Z" fill="#1B3A22" />
       </svg>
 
-      <!-- Layer 4: Kain bunting sudut, janur, & lentera gantung -->
       <div class="menu-top-ornaments" aria-hidden="true">
         <svg class="bunting bunting-left" viewBox="0 0 220 58" width="220" height="58">
           <path d="M-6 -2 Q110 26 226 -2" fill="none" stroke="#FFD54F" stroke-width="2.5" />
@@ -79,7 +70,6 @@
           <polygon points="176,9 206,3 194,34" fill="#2E7D32" />
         </svg>
 
-        <!-- Lentera kiri & kanan (simetris) -->
         <div class="lantern-wrap lantern-left">
           <svg viewBox="0 0 48 104" width="44" height="96">
             <line x1="24" y1="0" x2="24" y2="20" stroke="#FFD54F" stroke-width="2" />
@@ -102,7 +92,6 @@
         </div>
       </div>
 
-      <!-- Layer 5: Partikel kelip kunang-kunang hangat -->
       <div class="menu-particles" aria-hidden="true">
         <span class="spark sp1"></span>
         <span class="spark sp2"></span>
@@ -112,13 +101,10 @@
         <span class="spark sp6"></span>
       </div>
 
-      <!-- Layer 6: Meja kayu warung di bagian bawah -->
       <div class="menu-table" aria-hidden="true"></div>
 
-      <!-- Layer 7: Three.js 3D food showcase canvas -->
       <canvas id="menu-canvas" class="menu-canvas"></canvas>
 
-      <!-- Tombol Mute cepat di pojok kanan atas -->
       <button class="menu-mute-btn" id="btn-menu-mute" aria-label="Bisukan suara" title="Suara On/Off">
         <svg class="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -134,7 +120,6 @@
         </svg>
       </button>
 
-      <!-- Konten utama menu -->
       <div class="menu-content">
         <div class="menu-logo">
           <p class="menu-greeting">Selamat Hari Raya Idulfitri</p>
@@ -216,11 +201,9 @@
     </div>
   </div>
 
-  <!-- ===== GAMEPLAY ===== -->
   <div id="screen-game" class="screen">
     <canvas id="game-canvas"></canvas>
 
-    <!-- HUD Top -->
     <div class="hud-top">
       <div class="hud-money" title="Pendapatan">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFD54F" stroke="#B8820E" stroke-width="1.5"
@@ -244,23 +227,18 @@
       </button>
     </div>
 
-    <!-- Combo badge -->
     <div class="combo-badge hidden" id="combo-badge">
       <span>Kombo</span>
       <span id="combo-num">x2</span>
       <div class="combo-decay" id="combo-decay"></div>
     </div>
 
-    <!-- Floating 3D-projected Container Labels -->
     <div class="container-labels-layer" id="container-labels-layer"></div>
 
-    <!-- Single compact unlock status pill (replaces 10 locked pills) -->
     <div class="unlock-strip hidden" id="unlock-strip"></div>
 
-    <!-- Fixed horizontal Order Rail below HUD -->
     <div class="customer-bubbles-layer" id="customer-bubbles-layer"></div>
 
-    <!-- Tong sampah: seret piring ke sini untuk membuang (mengurangi uang) -->
     <div class="trash-zone" id="trash-zone" aria-label="Tong sampah">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -273,19 +251,15 @@
       <span>Buang</span>
     </div>
 
-    <!-- Drag hint / status -->
     <div class="drag-hint" id="drag-hint">Seret bahan ke piring, lalu seret piring ke pelanggan</div>
 
-    <!-- Toast notifications -->
     <div class="toast-container" id="toast-container"></div>
 
-    <!-- Rotate hint (mobile landscape fallback) -->
     <div class="rotate-hint hidden" id="rotate-hint">
       Putar ponsel ke posisi tegak untuk pengalaman terbaik
     </div>
   </div>
 
-  <!-- ===== PAUSE MENU ===== -->
   <div id="screen-pause" class="screen overlay">
     <div class="modal-box">
       <h2>Permainan Dijeda</h2>
@@ -307,7 +281,6 @@
     </div>
   </div>
 
-  <!-- ===== GAME OVER ===== -->
   <div id="screen-gameover" class="screen overlay">
     <div class="modal-box gameover-box">
       <h2>Warung Tutup</h2>
@@ -327,7 +300,6 @@
     </div>
   </div>
 
-  <!-- ===== SETTINGS ===== -->
   <div id="screen-settings" class="screen overlay">
     <div class="modal-box">
       <h2>Pengaturan</h2>
@@ -356,7 +328,6 @@
     </div>
   </div>
 
-  <!-- ===== CARA BERMAIN ===== -->
   <div id="screen-howto" class="screen overlay">
     <div class="modal-box howto-box">
       <h2>Cara Bermain</h2>
@@ -374,7 +345,6 @@
     </div>
   </div>
 
-  <!-- ===== LOADING (menutupi layar game sampai semua aset siap) ===== -->
   <div id="screen-loading" class="screen" role="status" aria-live="polite" aria-label="Memuat game">
     <div class="loading-bg">
       <div class="ketupat-spin" aria-hidden="true" style="font-size:64px;line-height:1">🍚</div>
@@ -392,7 +362,6 @@
     </div>
   </div>
 
-  <!-- Scripts: local Three.js 0.161 ES module via importmap -->
   <script type="importmap">
 {
   "imports": {

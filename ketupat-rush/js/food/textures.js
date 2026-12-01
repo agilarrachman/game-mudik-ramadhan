@@ -1,4 +1,3 @@
-// js/food/textures.js — Procedural CanvasTexture generators + height->normal map helper (<=512px)
 import * as THREE from 'three';
 import { fbm2D, mulberry32 } from './noise.js';
 import { runSync, runSliced, isGenerator, nextSlice } from './sched.js';
@@ -11,10 +10,6 @@ function finishTex(t, isColor) {
   return t;
 }
 
-/**
- * Ambil tekstur dari cache (jalur SINKRON). `creator` boleh berupa fungsi biasa atau generator:
- * generator dipakai tekstur berat agar bisa juga dibuat bertahap per frame lewat cachedTexAsync().
- */
 function cachedTex(key, creator, isColor = true) {
   if (!_texCache.has(key)) {
     let t = creator();
@@ -24,12 +19,12 @@ function cachedTex(key, creator, isColor = true) {
   return _texCache.get(key);
 }
 
-/** Versi bertahap (tidak memblokir frame). Bila sudah ada di cache langsung dikembalikan. */
 async function cachedTexAsync(key, creator, isColor = true) {
   if (_texCache.has(key)) return _texCache.get(key);
   let t = creator();
   if (isGenerator(t)) t = await runSliced(t);
-  if (_texCache.has(key)) { t.dispose?.(); return _texCache.get(key); } // keburu dibuat jalur sinkron
+  // Sync path may have populated the cache while yielding
+  if (_texCache.has(key)) { t.dispose?.(); return _texCache.get(key); }
   _texCache.set(key, finishTex(t, isColor));
   return t;
 }
@@ -39,9 +34,6 @@ export function disposeFoodTextures() {
   _texCache.clear();
 }
 
-/**
- * Convert a Float32Array heightmap [0..1] into a tangent-space normal CanvasTexture (generator: yield per baris).
- */
 function* heightToNormalMapGen(heights, w, h, strength = 2.5, repeat = [1, 1]) {
   const c = document.createElement('canvas');
   c.width = w;
@@ -85,9 +77,6 @@ export function heightToNormalMap(heights, w, h, strength = 2.5, repeat = [1, 1]
   return runSync(heightToNormalMapGen(heights, w, h, strength, repeat));
 }
 
-/* ───────── Wood Grain (Warm Teak #B87A4B & Dark #7D4B2A) ───────── */
-// Ukuran 512 -> 256: 4x lebih sedikit piksel noise. Pembuatan tekstur ini dulu menahan thread utama
-// ratusan ms (lebih lama di HP) tepat saat hidangan pertama muncul di menu.
 function* genWoodMap(variant) {
   const isDark = variant === 'dark';
   const baseR = isDark ? 124 : 186;
@@ -151,7 +140,6 @@ export function getWoodTextures(variant = 'warm') {
   return { map, bumpMap };
 }
 
-/* ───────── Ceramic Cream (#EFE3C8) & Stone Mortar (#3A3837) ───────── */
 export function getCeramicTextures() {
   const map = cachedTex('ceramic_cream_map', () => {
     const S = 256;
@@ -226,7 +214,6 @@ export function getStoneTextures() {
   return { map, bumpMap };
 }
 
-/* ───────── Banana Leaf (Daun Pisang) ───────── */
 export function getBananaLeafTextures() {
   const map = cachedTex('banana_leaf_map', () => {
     const S = 256;
@@ -242,7 +229,6 @@ export function getBananaLeafTextures() {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, S, S);
 
-    // Parallel lateral veins (tulang daun)
     ctx.strokeStyle = 'rgba(25, 75, 22, 0.38)';
     ctx.lineWidth = 2;
     for (let y = 0; y < S; y += 10) {
@@ -253,7 +239,6 @@ export function getBananaLeafTextures() {
       ctx.lineTo(S, y - 16);
       ctx.stroke();
     }
-    // Center midrib
     ctx.strokeStyle = 'rgba(130, 195, 78, 0.75)';
     ctx.lineWidth = 5;
     ctx.beginPath();
@@ -287,7 +272,6 @@ export function getBananaLeafTextures() {
   return { map, bumpMap };
 }
 
-/* ───────── Ketupat Diagonal Over/Under Weave ───────── */
 export function getKetupatWeaveTextures() {
   const S = 256;
   const map = cachedTex('ketupat_weave_map', () => {
@@ -347,7 +331,6 @@ export function getKetupatWeaveTextures() {
   return { map, bumpMap };
 }
 
-/* ───────── Food Surface Bumps & Maps ───────── */
 function* genMeatBump() {
   const S = 256;
   const c = document.createElement('canvas');
@@ -451,7 +434,6 @@ export function getSauceTextures(baseHex = '#E9C86A', oilHex = '#D96B18') {
     ctx.fillStyle = baseHex;
     ctx.fillRect(0, 0, S, S);
     const rng = mulberry32(303);
-    // Subtle oil droplets (bintik minyak oranye)
     for (let i = 0; i < 48; i++) {
       ctx.fillStyle = oilHex;
       ctx.globalAlpha = 0.25 + rng() * 0.35;
@@ -484,7 +466,6 @@ export function getSambalTextures() {
       ctx.arc(rng() * S, rng() * S, 1 + rng() * 3.5, 0, Math.PI * 2);
       ctx.fill();
     }
-    // Chili seeds (bijian cabai)
     ctx.globalAlpha = 0.85;
     ctx.fillStyle = '#F5C451';
     for (let i = 0; i < 55; i++) {
@@ -501,10 +482,6 @@ export function getSambalTextures() {
   return { map, bumpMap: getMeatBumpTexture() };
 }
 
-/**
- * Panaskan semua tekstur berat SECARA BERTAHAP (tiap frame hanya ~9ms kerja) sebelum hidangan dibuat,
- * sehingga saat model 3D dipasang teksturnya sudah ada di cache dan tidak ada patah-patah.
- */
 export async function prewarmFoodTextures() {
   const heavy = [
     ['wood_map_warm', () => genWoodMap('warm'), true],
@@ -518,7 +495,6 @@ export async function prewarmFoodTextures() {
   ];
   for (const [key, creator, isColor] of heavy) await cachedTexAsync(key, creator, isColor);
 
-  // Sisanya ringan (gradasi/lingkaran kecil), cukup satu per frame.
   const light = [
     () => getBananaLeafTextures(),
     () => getKetupatWeaveTextures(),

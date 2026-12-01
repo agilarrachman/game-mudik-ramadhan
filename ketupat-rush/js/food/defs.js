@@ -1,4 +1,3 @@
-// js/food/defs.js — Master definitions for all 14 Nusantara Lebaran dishes
 export const FOOD_DEFS = {
   ketupat: {
     id: 'ketupat',

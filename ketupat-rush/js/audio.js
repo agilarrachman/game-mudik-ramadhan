@@ -1,5 +1,3 @@
-// js/audio.js — Web Audio API procedural music & SFX
-
 export class AudioManager {
   constructor() {
     this.ctx = null;
@@ -14,7 +12,6 @@ export class AudioManager {
     this.beatInterval = null;
     this.noteIndex = 0;
 
-    // Angklung/gamelan-ish pentatonic scale (Hz)
     this.scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00];
     this.bassScale = [65.41, 73.42, 82.41, 98.00, 110.00, 130.81];
     this.melodyPattern = [0, 2, 4, 5, 2, 4, 7, 5, 4, 2, 0, 4, 5, 7, 4, 2];
@@ -131,7 +128,8 @@ export class AudioManager {
       osc.start(t); osc.stop(t + 0.35);
     } else if (type === 'snare') {
       const src = this.ctx.createBufferSource();
-      src.buffer = this._getNoise('snare', 0.15, 0.5); // buffer derau di-cache, tidak diisi ulang tiap ketukan
+      // Noise buffer is cached so it isn't regenerated each beat
+      src.buffer = this._getNoise('snare', 0.15, 0.5);
       gain.gain.setValueAtTime(0.15, t);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
       src.connect(gain);
