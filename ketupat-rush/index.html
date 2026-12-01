@@ -367,7 +367,50 @@
 
   <div id="screen-loading" class="screen" role="status" aria-live="polite" aria-label="Memuat game">
     <div class="loading-bg">
-      <div class="ketupat-spin" aria-hidden="true" style="font-size:64px;line-height:1">🍚</div>
+      <div class="ketupat-spin" aria-hidden="true">
+        <svg class="ketupat-svg" viewBox="0 0 120 150" width="112" height="140" aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id="kt-clip">
+              <path d="M60 24 L102 68 L60 112 L18 68 Z" />
+            </clipPath>
+            <pattern id="kt-weave" width="16" height="16" patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45 60 68)">
+              <rect width="16" height="16" fill="#2E7D32" />
+              <rect x="0" y="0" width="8" height="8" fill="#7CCB6E" />
+              <rect x="8" y="8" width="8" height="8" fill="#7CCB6E" />
+              <rect x="8" y="0" width="8" height="8" fill="#43A047" />
+              <rect x="0" y="8" width="8" height="8" fill="#43A047" />
+              <path d="M0 4H8M8 12H16" stroke="#2E7D32" stroke-width="1" opacity=".55" />
+              <path d="M12 0V8M4 8V16" stroke="#1B5E20" stroke-width="1" opacity=".55" />
+              <path d="M8 0V16M0 8H16" stroke="#1B5E20" stroke-width="1.3" />
+            </pattern>
+            <linearGradient id="kt-shine" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff" stop-opacity=".35" />
+              <stop offset=".5" stop-color="#fff" stop-opacity="0" />
+              <stop offset="1" stop-color="#000" stop-opacity=".25" />
+            </linearGradient>
+          </defs>
+          <!-- tali gantung -->
+          <path d="M60 2 V16" stroke="#F5E6C4" stroke-width="2.5" stroke-linecap="round" />
+          <!-- simpul daun kelapa di atas -->
+          <path d="M60 26 C46 22 46 8 60 12 C74 8 74 22 60 26 Z" fill="#9CCC65" stroke="#1B5E20" stroke-width="2"
+            stroke-linejoin="round" />
+          <!-- jumbai daun di bawah -->
+          <g stroke="#1B5E20" stroke-width="1.6" stroke-linejoin="round" fill="#C5E1A5">
+            <path d="M60 108 C48 118 40 130 38 144 C50 140 58 128 60 108 Z" />
+            <path d="M60 108 C72 118 80 130 82 144 C70 140 62 128 60 108 Z" />
+            <path d="M60 108 C55 122 55 134 58 148 C63 136 64 122 60 108 Z" fill="#DCEDC8" />
+            <path d="M60 108 C65 122 65 134 62 148 C57 136 56 122 60 108 Z" fill="#AED581" />
+          </g>
+          <!-- badan ketupat anyaman -->
+          <path d="M60 24 L102 68 L60 112 L18 68 Z" fill="url(#kt-weave)" />
+          <g clip-path="url(#kt-clip)">
+            <path d="M60 24 L102 68 L60 112 L18 68 Z" fill="url(#kt-shine)" />
+          </g>
+          <path d="M60 24 L102 68 L60 112 L18 68 Z" fill="none" stroke="#1B5E20" stroke-width="3.5"
+            stroke-linejoin="round" />
+        </svg>
+      </div>
       <div class="loading-logo">
         <h1>Ketupat Rush</h1>
         <p class="tagline">Warung Lebaran Terlezat!</p>

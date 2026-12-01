@@ -127,22 +127,58 @@ body {
 }
 
 .ketupat-spin {
-  animation: rotate3d 4s linear infinite;
   display: inline-block;
+  transform-origin: 50% 0;
+  animation: ketupat-sway 1.8s ease-in-out infinite;
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+  position: relative;
 }
 
-@keyframes rotate3d {
-  0% {
-    transform: rotateY(0deg) scale(1);
+.ketupat-spin::before {
+  content: "";
+  position: absolute;
+  inset: -14% -40% -6%;
+  background: radial-gradient(closest-side, rgba(255, 224, 130, 0.55), rgba(255, 224, 130, 0) 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.ketupat-svg {
+  display: block;
+  width: 150px;
+  height: auto;
+  animation: ketupat-spin3d 3.6s ease-in-out infinite;
+}
+
+@keyframes ketupat-sway {
+
+  0%,
+  100% {
+    transform: rotate(-7deg);
   }
 
   50% {
-    transform: rotateY(180deg) scale(1.08);
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes ketupat-spin3d {
+
+  0%,
+  100% {
+    transform: rotateY(-18deg);
   }
 
-  100% {
-    transform: rotateY(360deg) scale(1);
+  50% {
+    transform: rotateY(18deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .ketupat-spin,
+  .ketupat-svg {
+    animation: none;
   }
 }
 
