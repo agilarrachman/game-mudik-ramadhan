@@ -166,6 +166,7 @@ body {
   font-weight: 700;
   font-size: 0.95rem;
   color: var(--color-text);
+  white-space: nowrap;
 }
 
 .record-chip svg {
@@ -508,6 +509,43 @@ body {
 
   .game-over-card {
     padding: 22px 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  #hud {
+    padding-left: calc(12px + env(safe-area-inset-left, 0px));
+    padding-right: calc(12px + env(safe-area-inset-right, 0px));
+  }
+
+  .hud-top {
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 8px;
+  }
+
+  .hud-left {
+    order: 1;
+  }
+
+  .hud-right {
+    order: 2;
+    gap: 8px;
+  }
+
+  .hud-center {
+    order: 3;
+    flex: 0 0 100%;
+  }
+
+  .score-badge {
+    padding: 2px 20px;
+    min-width: 80px;
+  }
+
+  .hud-bottom-hint {
+    font-size: 0.85rem;
+    max-width: 100%;
   }
 }
 
