@@ -28,6 +28,7 @@
     btnStart: $('btn-start'),
     btnResume: $('btn-resume'),
     btnRestartPause: $('btn-restart-pause'),
+    btnMenuPause: $('btn-menu-pause'),
     btnRestart: $('btn-restart'),
     goDist: $('go-dist'),
     goBest: $('go-best'),
@@ -206,6 +207,7 @@
     el.btnResume.addEventListener('click', () => callbacks.onResume && callbacks.onResume());
     el.btnRestart.addEventListener('click', () => callbacks.onRestart && callbacks.onRestart());
     el.btnRestartPause.addEventListener('click', () => callbacks.onRestart && callbacks.onRestart());
+    el.btnMenuPause.addEventListener('click', () => callbacks.onMenu && callbacks.onMenu());
     el.btnPause.addEventListener('click', () => callbacks.onPause && callbacks.onPause());
 
     el.btnHowto.addEventListener('click', showHowto);

@@ -261,6 +261,7 @@
       onStart: doStart,
       onResume: doResume,
       onRestart: doRestart,
+      onMenu: doMenu,
       onPause: doPause,
       onSound: toggleSound,
     });
@@ -321,6 +322,16 @@
     Game.start();
     setState(STATE.PLAYING);
     UI.showPlaying();
+    UI.updateHUD(0, 0, Game.getBestKm());
+  }
+
+  function doMenu() {
+    if (currentState !== STATE.PAUSED) return;
+    Audio3D.stopGame();
+    Game.resetGame();
+    setState(STATE.MENU);
+    UI.showMenu();
+    UI.setStartBest(Game.getBestKm());
     UI.updateHUD(0, 0, Game.getBestKm());
   }
 

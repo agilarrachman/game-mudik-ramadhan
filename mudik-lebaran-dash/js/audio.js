@@ -334,6 +334,13 @@
     setMusicLevel(1.0, 0.1);
   }
 
+  function stopGame() {
+    mode = 'idle';
+    stopMusicScheduler();
+    setEngine(false);
+    setMusicLevel(1.0, 0.05);
+  }
+
   function gameOver(isNewRecord) {
     mode = 'over';
     stopMusicScheduler();
@@ -352,7 +359,7 @@
     // Kompatibel dengan pemanggil lama
     resume: unlock,
     unlock,
-    startGame, pauseGame, resumeGame, gameOver,
+    startGame, pauseGame, resumeGame, stopGame, gameOver,
     updateEngine,
     playSFX,
     setEnabled, isEnabled,

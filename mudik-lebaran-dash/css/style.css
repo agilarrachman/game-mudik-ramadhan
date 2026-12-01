@@ -47,7 +47,7 @@ body {
   transform: translateX(-50%);
   width: 100%;
   max-width: 580px;
-  padding: 12px 64px 0 64px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 64px 0 64px;
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -166,8 +166,8 @@ body {
 
 #btn-pause {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  right: calc(12px + env(safe-area-inset-right, 0px));
   width: 48px;
   height: 48px;
   background: #FFF4DA;
@@ -189,8 +189,8 @@ body {
 
 #btn-sound {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: calc(12px + env(safe-area-inset-left, 0px));
   width: 48px;
   height: 48px;
   background: #FFF4DA;
@@ -346,11 +346,21 @@ body {
   box-shadow: 1px 1px 0 #1F2A44;
 }
 
+.modal-box .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
 #city-popup {
   position: absolute;
-  top: 86px;
-  left: 50%;
-  transform: translateX(-50%);
+  top: calc(86px + env(safe-area-inset-top, 0px));
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
   pointer-events: none;
   z-index: 15;
 }
@@ -367,7 +377,7 @@ body {
   padding: 10px 24px 12px;
   text-align: center;
   min-width: 240px;
-  max-width: 85vw;
+  max-width: 100%;
 }
 
 .city-popup-badge {
@@ -437,28 +447,37 @@ body {
 
 @media (max-width: 480px) {
   #hud {
-    padding: 8px 52px 0 52px;
-    gap: 4px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
     max-width: 100%;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 0;
   }
 
   .hud-block {
+    min-width: 0;
     padding: 4px 6px 3px;
-    min-width: 52px;
-  }
-
-  .hud-value {
-    font-size: 18px;
   }
 
   .hud-label {
     font-size: 8.5px;
   }
 
+  .hud-value {
+    font-size: 18px;
+  }
+
+  .hud-unit {
+    font-size: 9px;
+  }
+
   #hud-city {
-    min-width: 100px;
-    max-width: 130px;
-    padding: 3px 6px 3px;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    min-width: 0;
+    max-width: none;
+    margin: 0 46px;
+    padding: 3px 8px;
   }
 
   .hud-city-title {
@@ -467,25 +486,32 @@ body {
 
   .hud-city-next {
     font-size: 8.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   #btn-pause,
   #btn-sound {
     width: 40px;
     height: 40px;
-    top: 8px;
+    top: calc(8px + env(safe-area-inset-top, 0px));
   }
 
   #btn-pause {
-    right: 8px;
+    right: calc(8px + env(safe-area-inset-right, 0px));
   }
 
   #btn-sound {
-    left: 8px;
+    left: calc(8px + env(safe-area-inset-left, 0px));
   }
 
   #city-popup {
-    top: 72px;
+    top: calc(112px + env(safe-area-inset-top, 0px));
+  }
+
+  .city-popup-card {
+    min-width: 0;
+    padding: 8px 18px 10px;
   }
 
   .city-popup-title {
@@ -517,22 +543,6 @@ body {
 @media (pointer: coarse) and (orientation: landscape) {
   #rotate-msg {
     display: flex;
-  }
-}
-
-@supports (padding: env(safe-area-inset-top)) {
-  #hud {
-    padding-top: calc(12px + env(safe-area-inset-top));
-  }
-
-  #btn-pause {
-    top: calc(12px + env(safe-area-inset-top));
-    right: calc(12px + env(safe-area-inset-right));
-  }
-
-  #btn-sound {
-    top: calc(12px + env(safe-area-inset-top));
-    left: calc(12px + env(safe-area-inset-left));
   }
 }
 
