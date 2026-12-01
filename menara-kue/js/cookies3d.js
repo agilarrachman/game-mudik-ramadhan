@@ -1,16 +1,11 @@
-// cookies3d.js — Definisi Model Kue 3D Prosedural Realistis & Organik (PRD-Menara-Kue.md v2.0)
-// Topping menempel presisi pada permukaan bodi kue, tanpa celah, tanpa melayang.
-
 (function(global) {
   'use strict';
 
-  // Seeded PRNG sederhana
   function seededRandom(seed) {
     const x = Math.sin(seed++) * 10000;
     return x - Math.floor(x);
   }
 
-  // Cache tekstur bump prosedural (noise adonan 256x256)
   let sharedNoiseTexture = null;
   function getSharedNoiseTexture() {
     if (!sharedNoiseTexture && typeof document !== 'undefined') {
@@ -35,9 +30,7 @@
     return sharedNoiseTexture;
   }
 
-  // Definisi Master Kue (15 Kue: 8 Fase 1 + 7 Fase 2)
   const COOKIE_DEFS = {
-    // ---- FASE 1 ----
     c01: {
       id: 'c01',
       name: 'Nastar Keju',
@@ -144,7 +137,6 @@
       toppingType: 'crushed_peanuts_glaze'
     },
 
-    // ---- FASE 2 ----
     c09: {
       id: 'c09',
       name: 'Putri Salju',
@@ -237,7 +229,6 @@
   const PHASE1_IDS = ['c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08'];
   const PHASE2_IDS = ['c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'c11', 'c12', 'c13', 'c14', 'c15'];
 
-  // Cache Material
   const MATERIAL_CACHE = {};
 
   function getDoughMaterial(key, color, roughness, metalness, clearcoat) {
@@ -282,11 +273,6 @@
     return pts.map(p => [p[0] * width, p[1] * width]);
   }
 
-  // =========================================================
-  // HELPER GEOMETRI & TITIK DALAM POLIGON (POINT IN POLYGON)
-  // =========================================================
-
-  // Ray casting 2D point-in-polygon
   function isPointInsidePolygon(poly, px, pz) {
     if (!poly || poly.length < 3) return false;
     let inside = false;
@@ -300,7 +286,6 @@
     return inside;
   }
 
-  // Jarak terdekat dari titik ke segmen garis (A, B)
   function distSqPointToSegment(px, pz, ax, az, bx, bz) {
     const dx = bx - ax;
     const dz = bz - az;
@@ -317,7 +302,6 @@
     return rx * rx + rz * rz;
   }
 
-  // Jarak minimum ke tepi poligon
   function distToPolygonEdge(poly, px, pz) {
     if (!poly || poly.length < 3) return 0;
     let minD2 = Infinity;
@@ -328,7 +312,6 @@
     return Math.sqrt(minD2);
   }
 
-  // Inset poligon dari centroid (skala terhadap centroid)
   function computeInsetPolygon(poly, scaleRatio) {
     if (!poly || poly.length < 3) return poly;
     let cx = 0, cz = 0;
@@ -345,7 +328,6 @@
     ]);
   }
 
-  // Bounding box poligon
   function getPolygonBBox(poly) {
     let minX = Infinity, maxX = -Infinity;
     let minZ = Infinity, maxZ = -Infinity;
@@ -359,12 +341,9 @@
     return { minX, maxX, minZ, maxZ, width: maxX - minX, depth: maxZ - minZ };
   }
 
-  // =========================================================
-  // FUNGSI TINGGI PERMUKAAN h(x, z) PERSIS BERDASARKAN BEVEL BODI
-  // =========================================================
   function getSurfaceHeight(finalOutline, px, pz, totalHeight, bevelSize, bevelThickness) {
     if (!isPointInsidePolygon(finalOutline, px, pz)) {
-      return null; // Di luar bodi
+      return null;
     }
 
     bevelSize = bevelSize || Math.min(0.24, totalHeight * 0.35);
@@ -372,18 +351,16 @@
 
     const distEdge = distToPolygonEdge(finalOutline, px, pz);
 
-    // Di area dalam flat top (jauh dari tepi bevel)
     if (distEdge >= bevelSize) {
       return totalHeight;
     }
 
-    // Di lereng bevel: melengkung halus dari totalHeight turun ke (totalHeight - bevelThickness)
+    // Kurva lereng bevel dari totalHeight turun ke (totalHeight - bevelThickness)
     const u = Math.max(0, Math.min(1, 1.0 - (distEdge / bevelSize)));
     const bevelDrop = bevelThickness * (1.0 - Math.sqrt(Math.max(0, 1.0 - u * u)));
     return totalHeight - bevelDrop;
   }
 
-  // Sample titik acak di dalam outline yang sudah di-inset dan berada di dalam [x0, x1]
   function sampleSurfacePoint(poly, insetRatio, x0, x1, seedRef) {
     const insetPoly = computeInsetPolygon(poly, insetRatio);
     const bbox = getPolygonBBox(insetPoly);
@@ -402,7 +379,6 @@
       }
     }
 
-    // Fallback: titik tengah jika dalam window
     let cx = 0, cz = 0;
     for (let i = 0; i < poly.length; i++) {
       cx += poly[i][0];
@@ -416,10 +392,6 @@
     return null;
   }
 
-  // =========================================================
-  // GEOMETRI PITA KEJU REALISTIS (CURVED THIN FLAT RIBBON)
-  // =========================================================
-  // Pita tipis datar melengkung: lebar 0.035W, tebal 0.012W, panjang 0.12-0.22W
   function createCurvedCheeseStripGeometry(len, st, sw) {
     const geo = new THREE.BoxGeometry(len, st, sw, 4, 1, 1);
     const pos = geo.attributes.position;
@@ -428,7 +400,7 @@
     // Lengkungan alami pita keju saat terparut
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
-      const norm = x / (halfLen + 1e-6); // -1 s/d 1
+      const norm = x / (halfLen + 1e-6);
       const arch = (1.0 - norm * norm) * (len * 0.08);
       pos.setY(i, pos.getY(i) + arch);
     }
@@ -436,9 +408,6 @@
     return geo;
   }
 
-  // =========================================================
-  // MEMBANGUN MODEL KUE 3D LENGKAP
-  // =========================================================
   function buatKue(cookieId, width, clipLeft, clipRight, seed) {
     seed = (seed !== undefined) ? seed : 42;
     const def = COOKIE_DEFS[cookieId] || COOKIE_DEFS.c01;
@@ -466,7 +435,6 @@
     const bevelSize = Math.min(0.24, totalHeight * 0.35);
 
     if (def.multiLayer === 2) {
-      // 2 Lapis (Kastengel)
       const h1 = totalHeight * 0.52;
       const h2 = totalHeight * 0.48;
       const geo1 = GeometryUtils.createExtrudedCakeGeometry(finalOutline, h1, bevelSize * 0.7, bevelThickness * 0.7);
@@ -489,7 +457,6 @@
         cookieGroup.add(m2);
       }
     } else if (def.multiLayer === 3 && def.creamColor) {
-      // 3 Lapis Sandwich Cokelat
       const hBiscuit = totalHeight * 0.38;
       const hCream = totalHeight * 0.24;
 
@@ -520,7 +487,6 @@
         cookieGroup.add(m2);
       }
     } else if (def.multiLayer === 4) {
-      // 4 Lapis Semprit Pilin
       const tiers = 4;
       const tierH = totalHeight / tiers;
       for (let t = 0; t < tiers; t++) {
@@ -537,7 +503,6 @@
         }
       }
     } else {
-      // Single Layer Organik dengan Bevel Empuk
       const geo = GeometryUtils.createExtrudedCakeGeometry(finalOutline, totalHeight, bevelSize, bevelThickness);
       const mat = getDoughMaterial(`c_${def.baseColor}`, def.baseColor, def.roughness, def.metalness, def.clearcoat);
       if (geo) {
@@ -548,7 +513,6 @@
       }
     }
 
-    // Bangun Topping Menempel Presisi
     const placedToppings = addToppings(cookieGroup, def, width, totalHeight, x0, x1, seed, finalOutline, bevelSize, bevelThickness);
 
     return {
@@ -560,9 +524,6 @@
     };
   }
 
-  // =========================================================
-  // MEMBANGUN POTONGAN KUE YANG JATUH (DENGAN TOPPINGNYA)
-  // =========================================================
   function buatPotonganJatuh(cookieId, width, clipLeft, clipRight, seed) {
     const def = COOKIE_DEFS[cookieId] || COOKIE_DEFS.c01;
     const totalHeight = width * def.heightRatio;
@@ -586,7 +547,6 @@
         const mesh = new THREE.Mesh(geo, mat);
         mesh.castShadow = true;
         pieceGroup.add(mesh);
-        // Tambahkan topping yang berada di potongan kiri
         addToppings(pieceGroup, def, width, totalHeight, minBound, x0, seed, leftPiece, bevelSize, bevelThickness);
         pieces.push({ mesh: pieceGroup, side: 'left' });
       }
@@ -599,7 +559,6 @@
         const mesh = new THREE.Mesh(geo, mat);
         mesh.castShadow = true;
         pieceGroup.add(mesh);
-        // Tambahkan topping yang berada di potongan kanan
         addToppings(pieceGroup, def, width, totalHeight, x1, maxBound, seed, rightPiece, bevelSize, bevelThickness);
         pieces.push({ mesh: pieceGroup, side: 'right' });
       }
@@ -608,9 +567,6 @@
     return pieces;
   }
 
-  // =========================================================
-  // DETAIL TOPPING REALISTIS: MENEMPEL PRESISI & BENAMKAN 20-30%
-  // =========================================================
   function addToppings(group, def, width, totalHeight, x0, x1, seed, finalOutline, bevelSize, bevelThickness) {
     const seedRef = { val: seed };
     const placed = [];
@@ -621,13 +577,10 @@
     const winX1 = x1 - margin;
     if (winX0 >= winX1) return placed;
 
-    // 1. Pita Keju (Nastar Keju, Kastengel, Sagu Keju)
-    // Spesifikasi: pita tipis datar melengkung, lebar 0.035W, tebal 0.012W, panjang 0.12-0.22W
-    // Warna bervariasi (#FFD34D, #F5B83A, #EFA02E), rebah & saling menumpuk di area gundukan tengah (~60% luas atas)
     if (def.toppingType === 'cheese_strips' || def.toppingType === 'grated_cheese_dense') {
       const count = def.toppingCount || 20;
       const cheeseColors = [0xFFD34D, 0xF5B83A, 0xEFA02E];
-      const moundInset = 0.65; // Gundukan di 65% area atas-tengah
+      const moundInset = 0.65;
 
       for (let i = 0; i < count; i++) {
         const pt = sampleSurfacePoint(finalOutline, moundInset, winX0, winX1, seedRef);
@@ -646,13 +599,11 @@
         const mat = getMaterial(`cheese_${col}`, { color: col, roughness: 0.38, metalness: 0.05 });
         const stripMesh = new THREE.Mesh(cheeseGeo, mat);
 
-        // Benamkan 25% tebal pita ke dalam permukaan bodi
+        // Benamkan 25% tebal ke permukaan agar menempel tanpa celah
         const embedY = st * 0.25;
-        // Variasi tumpukan gundukan
         const pileY = (i % 3) * (st * 0.4);
         stripMesh.position.set(px, sy - embedY + st * 0.5 + pileY, pz);
 
-        // Putaran acak rebah di atas permukaan
         stripMesh.rotation.y = seededRandom(seedRef.val++) * Math.PI;
         stripMesh.rotation.z = (seededRandom(seedRef.val++) - 0.5) * 0.08;
         stripMesh.rotation.x = (seededRandom(seedRef.val++) - 0.5) * 0.08;
@@ -671,7 +622,6 @@
       }
     }
 
-    // 2. Semprit Bunga: Ceri Merah Mengilap di Tengah
     else if (def.toppingType === 'cherry_sphere') {
       if (0 >= winX0 && 0 <= winX1) {
         const sy = getSurfaceHeight(finalOutline, 0, 0, totalHeight, bevelSize, bevelThickness);
@@ -689,7 +639,6 @@
           cherry.castShadow = true;
           group.add(cherry);
 
-          // Highlight putih ceri
           const hlGeo = new THREE.SphereGeometry(cherryR * 0.22, 8, 8);
           const hlMat = getMaterial('cherry_hl', { color: 0xFFFFFF });
           const hl = new THREE.Mesh(hlGeo, hlMat);
@@ -701,7 +650,6 @@
       }
     }
 
-    // 3. Kue Meises: Butir Meises Cokelat Rapi Berorientasi Acak
     else if (def.toppingType === 'chocolate_meises') {
       const count = def.toppingCount || 30;
       const meisesMat = getMaterial('meises_choc', { color: 0x2E1609, roughness: 0.35, metalness: 0.1 });
@@ -730,7 +678,6 @@
       }
     }
 
-    // 4. Choc Chip Chunky: 11 Bongkah Cokelat Kerucut Bersudut
     else if (def.toppingType === 'choc_chip_chunky') {
       const count = def.toppingCount || 11;
       const chipMat = getMaterial('choc_chip_mat', { color: 0x321608, roughness: 0.35, metalness: 0.1 });
@@ -761,7 +708,6 @@
       }
     }
 
-    // 5. Kue Almond: 10 Irisan Almond Lonjong Bertumpuk Miring
     else if (def.toppingType === 'almond_layered') {
       const count = def.toppingCount || 10;
       const almMat = getMaterial('almond_mat', { color: 0xF7E1B5, roughness: 0.45, metalness: 0.05 });
@@ -791,7 +737,6 @@
       }
     }
 
-    // 6. Nastar Tart: Selai Nenas Mengilap Menyembul di Cekungan Tengah
     else if (def.toppingType === 'jam_dome_indented') {
       if (0 >= winX0 && 0 <= winX1) {
         const sy = getSurfaceHeight(finalOutline, 0, 0, totalHeight, bevelSize, bevelThickness);
@@ -811,7 +756,6 @@
       }
     }
 
-    // 7. Sandwich Cokelat: Remah Kacang Emas
     else if (def.toppingType === 'crushed_peanuts_glaze') {
       const count = def.toppingCount || 12;
       const nutMat = getMaterial('nut_golden', { color: 0xF7D774, roughness: 0.45, metalness: 0.1 });
@@ -842,7 +786,6 @@
       }
     }
 
-    // 8. Putri Salju: Remah Gula Halus Putih
     else if (def.toppingType === 'powder_sugar_crumbs') {
       const count = def.toppingCount || 26;
       const sugarMat = getMaterial('sugar_white', { color: 0xFFFFFF, roughness: 0.85, metalness: 0.0 });
@@ -867,7 +810,6 @@
       }
     }
 
-    // 9. Semprit Pilin: Biji Pistachio Hijau di Puncak Tier
     else if (def.toppingType === 'pistachio_top') {
       if (0 >= winX0 && 0 <= winX1) {
         const sy = getSurfaceHeight(finalOutline, 0, 0, totalHeight, bevelSize, bevelThickness);
@@ -888,7 +830,6 @@
       }
     }
 
-    // 10. Nastar Bulat: Dua Daun Cengkih di Puncak
     else if (def.toppingType === 'clove_double_leaf') {
       if (0 >= winX0 && 0 <= winX1) {
         const sy = getSurfaceHeight(finalOutline, 0, 0, totalHeight, bevelSize, bevelThickness);
@@ -911,7 +852,6 @@
       }
     }
 
-    // 11. Semprit Pandan: Bola Krim Vanilla di Tengah
     else if (def.toppingType === 'cream_ball_center') {
       if (0 >= winX0 && 0 <= winX1) {
         const sy = getSurfaceHeight(finalOutline, 0, 0, totalHeight, bevelSize, bevelThickness);
@@ -931,7 +871,6 @@
       }
     }
 
-    // 12. Kotak Zigzag Cokelat: Aliran Cokelat Cair Zigzag
     else if (def.toppingType === 'chocolate_zigzag_stream') {
       const chocMat = getMaterial('zigzag_choc', { color: 0x2E1609, roughness: 0.3, metalness: 0.1 });
       const pts = 6;
@@ -962,7 +901,6 @@
       }
     }
 
-    // 13. Remah Kacang / Remah Emas
     else if (def.toppingType === 'peanut_golden_crumbs') {
       const count = def.toppingCount || 22;
       const topMat = getMaterial('peanut_crumbs_mat', { color: 0xD68824, roughness: 0.5, metalness: 0.05 });

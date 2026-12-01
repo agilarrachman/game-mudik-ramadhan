@@ -1,10 +1,7 @@
-// geometry.js — Outline Poligon, Pemotongan Sutherland-Hodgman, dan ExtrudeGeometry
-// Spesifikasi: PRD-Menara-Kue.md v2.0 (Revisi Presisi & Organik)
-
 (function(global) {
   'use strict';
 
-  // Pastikan bounding box outline tepat berpusat di (0, 0) dan selebar 1.0
+  // Pastikan bounding box outline berpusat di (0, 0) dan selebar 1.0
   function normalizeAndCenterPolygon(pts) {
     if (!pts || pts.length === 0) return pts;
     let minX = Infinity, maxX = -Infinity;
@@ -29,11 +26,6 @@
     ]);
   }
 
-  // =========================================================
-  // 1. GENERATOR OUTLINE POLIGON 2D (Array of [x, y])
-  // =========================================================
-
-  // Elips (Nastar, Kue meises, Choc chip, Sandwich, Kue kacang)
   function createEllipseOutline(depthRatio, segments) {
     depthRatio = depthRatio || 0.85;
     segments = segments || 56;
@@ -49,7 +41,6 @@
     return normalizeAndCenterPolygon(pts);
   }
 
-  // Persegi Membulat (Kastengel, Kue almond, Sagu keju, Kotak zigzag)
   function createRoundedRectOutline(depthRatio, cornerRadiusRatio, segmentsPerCorner) {
     depthRatio = depthRatio || 0.50;
     cornerRadiusRatio = cornerRadiusRatio || 0.18;
@@ -79,11 +70,10 @@
     return normalizeAndCenterPolygon(pts);
   }
 
-  // Bunga N-Cuping (Semprit bunga 8-10 cuping, Semprit pandan 6 cuping)
   function createFlowerOutline(lobes, depthRatio, lobeDepth, segments) {
     lobes = lobes || 8;
     depthRatio = depthRatio || 0.90;
-    lobeDepth = lobeDepth || 0.22; // Kelopak bunga tegas & dalam
+    lobeDepth = lobeDepth || 0.22;
     segments = segments || 80;
 
     const baseRx = 0.5;
@@ -98,11 +88,10 @@
     return normalizeAndCenterPolygon(pts);
   }
 
-  // Bergerigi N-Cuping (Nastar tart 14 cuping)
   function createScallopedOutline(lobes, depthRatio, scallopedDepth, segments) {
     lobes = lobes || 14;
     depthRatio = depthRatio || 0.90;
-    scallopedDepth = scallopedDepth || 0.14; // Gerigi tart tegas
+    scallopedDepth = scallopedDepth || 0.14;
     segments = segments || 84;
 
     const baseRx = 0.5;
@@ -117,7 +106,6 @@
     return normalizeAndCenterPolygon(pts);
   }
 
-  // Bulan Sabit (Putri salju — Bounding box strictly centered)
   function createCrescentOutline(depthRatio, innerOffset, segments) {
     depthRatio = depthRatio || 0.85;
     innerOffset = innerOffset || 0.32;
@@ -129,22 +117,16 @@
     const rInnerX = 0.42;
     const rInnerY = 0.42 * depthRatio;
 
-    // Busur luar (dari -PI/2 ke PI/2)
     for (let i = 0; i <= segments; i++) {
       const a = -Math.PI / 2 + (Math.PI * i) / segments;
       pts.push([Math.cos(a) * rOuterX, Math.sin(a) * rOuterY]);
     }
-    // Busur dalam (dari PI/2 ke -PI/2 berbalik ke titik awal)
     for (let i = segments; i >= 0; i--) {
       const a = -Math.PI / 2 + (Math.PI * i) / segments;
       pts.push([Math.cos(a) * rInnerX - innerOffset, Math.sin(a) * rInnerY]);
     }
     return normalizeAndCenterPolygon(pts);
   }
-
-  // =========================================================
-  // 2. PEMOTONGAN SUTHERLAND-HODGMAN TERHADAP JENDELA X [x0, x1]
-  // =========================================================
 
   function clipPolygonAgainstVerticalLine(polygon, edgeX, isInsideFn) {
     if (!polygon || polygon.length < 3) return [];
@@ -191,9 +173,6 @@
     };
   }
 
-  // =========================================================
-  // 3. PEMBUATAN THREE.ExtrudeGeometry DARI POLIGON
-  // =========================================================
   function polygonToShape(pts) {
     if (!pts || pts.length < 3) return null;
     const shape = new THREE.Shape();
@@ -216,7 +195,7 @@
     const settings = {
       depth: extrudeDepth,
       bevelEnabled: true,
-      bevelSegments: 5, // Bevel membulat lembut
+      bevelSegments: 5,
       steps: 1,
       bevelSize: bevelSize,
       bevelThickness: bevelThickness

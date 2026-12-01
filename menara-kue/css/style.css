@@ -1,6 +1,3 @@
-/* style.css — Menara Kue UI (Gaya Stiker, Tanpa Glassmorphism, Tanpa Emoji) */
-/* Spesifikasi: PRD-Menara-Kue.md v2.0 */
-
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap');
 
 :root {
@@ -47,7 +44,6 @@ body {
   touch-action: none;
 }
 
-/* Canvas 3D Fullscreen */
 #game-canvas {
   position: fixed;
   top: 0;
@@ -59,7 +55,6 @@ body {
   z-index: 1;
 }
 
-/* UI Layer Overlay */
 #ui-layer {
   position: fixed;
   top: 0;
@@ -73,14 +68,10 @@ body {
   flex-direction: column;
 }
 
-/* Interactive elements get pointer-events */
 .interactive {
   pointer-events: auto;
 }
 
-/* =========================================================
-   GAYA STIKER & TOMBOL
-========================================================= */
 .sticker-btn {
   display: inline-flex;
   align-items: center;
@@ -141,9 +132,6 @@ body {
   fill: currentColor;
 }
 
-/* =========================================================
-   HUD (GAMEPLAY SCREEN) — MENEMPEL TEPI LAYAR PENUH
-========================================================= */
 #hud {
   position: absolute;
   inset: 0;
@@ -161,7 +149,6 @@ body {
   width: 100%;
 }
 
-/* Kiri Atas: Chip Rekor */
 .hud-left {
   display: flex;
   align-items: center;
@@ -187,7 +174,6 @@ body {
   fill: #D48800;
 }
 
-/* Tengah Atas: Skor Besar & Kombo */
 .hud-center {
   display: flex;
   flex-direction: column;
@@ -233,14 +219,12 @@ body {
   transform: scale(1);
 }
 
-/* Kanan Atas: Tombol Aksi */
 .hud-right {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-/* Popup Sempurna! di Dekat Menara */
 #perfect-popup {
   position: absolute;
   top: 36%;
@@ -265,7 +249,6 @@ body {
   transform: translate(-50%, -50%) scale(1.1);
 }
 
-/* Petunjuk Bawah saat Bermain */
 .hud-bottom-hint {
   align-self: center;
   background: var(--color-bg-panel);
@@ -279,9 +262,6 @@ body {
   text-align: center;
 }
 
-/* =========================================================
-   INITIAL SCREEN (MENU UTAMA)
-========================================================= */
 #screen-menu {
   position: absolute;
   inset: 0;
@@ -348,9 +328,6 @@ body {
   max-width: 420px;
 }
 
-/* =========================================================
-   GAME OVER SCREEN (PANEL STIKER MEMANTUL)
-========================================================= */
 #screen-game-over {
   position: absolute;
   inset: 0;
@@ -444,9 +421,6 @@ body {
   margin-top: 18px;
 }
 
-/* =========================================================
-   PAUSE OVERLAY
-========================================================= */
 #screen-pause {
   position: absolute;
   inset: 0;
@@ -465,17 +439,14 @@ body {
   visibility: visible;
 }
 
-/* Utilitas Sembunyi */
 .hidden {
   display: none !important;
 }
 
-/* Tombol Fullscreen disembunyikan bila API tidak didukung */
 .fullscreen-unsupported {
   display: none !important;
 }
 
-/* Responsif Mobile */
 @media (max-width: 600px) {
   #screen-menu {
     padding-top: calc(16px + env(safe-area-inset-top, 0px));

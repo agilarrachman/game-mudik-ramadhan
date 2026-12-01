@@ -1,6 +1,3 @@
-// ui.js — Manajemen Layar, HUD, Tombol Fullscreen, Suara, dan localStorage
-// Spesifikasi tunggal: PRD-Menara-Kue.md v2.0
-
 (function(global) {
   'use strict';
 
@@ -9,7 +6,6 @@
   let isPaused = false;
   let perfectTimeout = null;
 
-  // DOM Elements
   const hud = document.getElementById('hud');
   const hudScore = document.getElementById('hud-score');
   const hudHighScore = document.getElementById('hud-highscore');
@@ -40,7 +36,6 @@
   const iconFsEnter = document.getElementById('icon-fs-enter');
   const iconFsExit = document.getElementById('icon-fs-exit');
 
-  // Inisialisasi High Score
   function loadHighScore() {
     try {
       const val = localStorage.getItem(CONFIG.STORAGE_KEY);
@@ -58,11 +53,11 @@
       try {
         localStorage.setItem(CONFIG.STORAGE_KEY, highscore.toString());
       } catch (e) {
-        // localStorage tidak tersedia
+        // Abaikan jika localStorage tidak tersedia
       }
       if (hudHighScore) hudHighScore.textContent = highscore;
       if (goHighScore) goHighScore.textContent = highscore;
-      return true; // Rekor baru
+      return true;
     }
     return false;
   }
@@ -74,9 +69,6 @@
     setupButtons();
   }
 
-  // =========================================================
-  // FULLSCREEN API (FR-14)
-  // =========================================================
   function isFullscreenSupported() {
     return !!(
       document.fullscreenEnabled ||
@@ -148,7 +140,6 @@
       });
     }
 
-    // Tombol F untuk toggle fullscreen
     window.addEventListener('keydown', (e) => {
       if (e.key === 'f' || e.key === 'F') {
         if (!e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -163,9 +154,6 @@
     });
   }
 
-  // =========================================================
-  // SUARA
-  // =========================================================
   function setupSound() {
     if (!btnSound) return;
     btnSound.addEventListener('click', (e) => {
@@ -184,9 +172,6 @@
     });
   }
 
-  // =========================================================
-  // TOMBOL AKSI & NAVIGASI
-  // =========================================================
   function setupButtons() {
     if (btnPlay) {
       btnPlay.addEventListener('pointerdown', (e) => {
@@ -268,9 +253,6 @@
     }
   }
 
-  // =========================================================
-  // DISPLAY LAYAR & HUD
-  // =========================================================
   function showMenu() {
     if (screenMenu) screenMenu.classList.remove('hidden');
     if (hud) hud.classList.add('hidden');

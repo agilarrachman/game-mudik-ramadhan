@@ -1,6 +1,3 @@
-// game.js — Inti Permainan, State Machine, Stacking, Tangan 3D, dan Penanganan Bebas Glitch
-// Spesifikasi: PRD-Menara-Kue.md v2.0 (Revisi)
-
 (function (global) {
   'use strict';
 
@@ -18,7 +15,6 @@
   let currentState = STATE.MENU;
   let previousStateBeforePause = STATE.MENU;
 
-  // State Permainan
   let score = 0;
   let combo = 0;
   let cakeIndex = 0;
@@ -26,42 +22,34 @@
   let cookieBag = [];
   let lastCookieId = null;
 
-  // Proteksi Input (Poin 1b)
   let stateLockedUntil = 0;
   let inputLockedUntil = 0;
   let lastSpawnTime = 0;
   let lastInputSource = 'pointer';
   let lastInputEventType = 'pointerdown';
 
-  // Stacking Layers
   let stackLayers = [];
   let fallingPieces = [];
   let particlePool = [];
 
-  // Kue yang sedang aktif
   let currentMovingCake = null;
   let movingDirection = 1;
   let movingPosX = 0.5;
-  let frozenDropX = 0.5; // Dibekukan seketika saat ketukan (Poin 1b)
+  // Dibekukan seketika saat ketukan agar posisi tidak bergeser selama drop
+  let frozenDropX = 0.5;
   let dropStartY = 0;
   let dropTargetY = 0;
   let dropElapsed = 0;
   let fallingCakeElapsed = 0;
 
-  // Animasi Capit Mesin Derek (Claw3D)
   let clawOpenElapsed = 0;
   let clawEnterElapsed = 0;
   let isClawExiting = false;
 
-  // Foundation Mesh
   let foundationMesh = null;
 
-  // Debug logger data
   let lastGameOverLog = null;
 
-  // =========================================================
-  // SISTEM PEMILIHAN KUE (FR-17)
-  // =========================================================
   function getNextCookieId() {
     const list = Cookies3D.PHASE2_IDS || Cookies3D.PHASE1_IDS;
     if (cookieBag.length === 0) {
@@ -78,9 +66,6 @@
     return nextId;
   }
 
-  // =========================================================
-  // PROTEKSI INPUT (POIN 1b)
-  // =========================================================
   function lockState(ms) {
     stateLockedUntil = performance.now() + ms;
   }
@@ -94,9 +79,6 @@
     return (now < stateLockedUntil || now < inputLockedUntil);
   }
 
-  // =========================================================
-  // INISIALISASI & RESET PERMAINAN
-  // =========================================================
   function initGame() {
     clearAllLayers();
     score = 0;
@@ -233,9 +215,6 @@
     }
   }
 
-  // =========================================================
-  // SPAWN KUE BERIKUTNYA + TANGAN MASUK (POIN 2)
-  // =========================================================
   function spawnNextMovingCake() {
     const scene = SceneManager.getScene();
     const topLayer = stackLayers[stackLayers.length - 1];
@@ -260,8 +239,7 @@
     cakeMesh.position.set((movingPosX - 0.5) * CONFIG.FIELD_UNITS, movingY, 0);
     scene.add(cakeMesh);
 
-    // Ukur permukaan kue sebenarnya agar lengan capit menempel di LUAR dinding kue
-    // (bevel, rasio kedalaman, tier, dan bentuk berbeda-beda tiap jenis kue).
+    // Ukur permukaan kue via raycast agar lengan capit menempel di luar dinding
     if (global.Claw3D && Claw3D.fitToCake) {
       Claw3D.fitToCake(cakeMesh, cakeData.height);
     }
@@ -276,18 +254,15 @@
       posY: movingY
     };
 
-    // Kecepatan
     currentSpeed = Math.min(CONFIG.SPEED_MAX, CONFIG.SPEED_START + cakeIndex * CONFIG.SPEED_STEP);
 
-    // Waktu spawn & proteksi input (Poin 1b)
     lastSpawnTime = performance.now();
     lockInputAfterSpawn(CONFIG.INPUT_LOCK_MS);
 
-    // Animasi Capit Mesin Derek Masuk dari Atas (Claw3D)
     if (global.Claw3D) {
       Claw3D.setVisible(true);
-      Claw3D.setOpenRatio(0); // Posisi mencengkeram erat
-      Claw3D.setEnterOffset(5.0); // Mulai dari atas luar layar
+      Claw3D.setOpenRatio(0);
+      Claw3D.setEnterOffset(5.0);
       clawEnterElapsed = 0;
       isClawExiting = false;
     }
@@ -296,9 +271,6 @@
     currentState = STATE.MOVING;
   }
 
-  // =========================================================
-  // INPUT DROP KUE (POIN 1b: BEKUKAN SEKETIKA SAAT KETUKAN)
-  // =========================================================
   function handleInput(source, eventType) {
     if (currentState !== STATE.MOVING || !currentMovingCake) return;
     if (isInputLocked()) return;
@@ -306,7 +278,7 @@
     lastInputSource = source || 'pointer';
     lastInputEventType = eventType || 'pointerdown';
 
-    // WAJIB: Bekukan posisi seketika saat ketukan diterima
+    // Bekukan posisi seketika saat ketukan diterima
     frozenDropX = movingPosX;
 
     currentState = STATE.DROPPING;
@@ -316,24 +288,18 @@
     const topLayer = stackLayers[stackLayers.length - 1];
     dropTargetY = topLayer.topY;
 
-    // Lengan capit membuka cepat (<= 80 ms) lalu capit naik (<= 150 ms)
     clawOpenElapsed = 0;
     isClawExiting = true;
     if (global.GameAudio) GameAudio.playSFX('release');
   }
 
-  // =========================================================
-  // OVERLAP & PEMOTONGAN KUE (POIN 1b: HANYA KALAH BILA overlapW <= 0)
-  // =========================================================
   function resolveStacking() {
     const topLayer = stackLayers[stackLayers.length - 1];
     const cake = currentMovingCake;
     const scene = SceneManager.getScene();
 
-    // Sembunyikan bayangan kontak
     if (global.Claw3D) Claw3D.hideContactShadow();
 
-    // Gunakan frozenDropX yang dibekukan saat ketukan
     const tapPosX = frozenDropX;
     const aL = tapPosX - cake.widthNorm / 2;
     const aR = tapPosX + cake.widthNorm / 2;
@@ -348,7 +314,6 @@
     const overlapR = Math.min(aR, bR);
     const overlapW = overlapR - overlapL;
 
-    // PENCATATAN AUDIT GAME OVER (?debug=1)
     const msSinceSpawn = Math.round(performance.now() - lastSpawnTime);
     lastGameOverLog = {
       overlapW: overlapW,
@@ -363,7 +328,7 @@
       cakeId: cake.id
     };
 
-    // 1. GAME OVER HANYA BILA overlapW <= 0 (BENAR-BENAR MELESET)
+    // Game over hanya jika benar-benar meleset (overlapW <= 0)
     if (overlapW <= 0) {
       lastGameOverLog.reason = 'tanpa overlap (benar-benar meleset)';
       logGameOverDetails(lastGameOverLog);
@@ -371,13 +336,11 @@
       return;
     }
 
-    // 2. PERFECT STACK (diff <= PERFECT_TOL)
     if (diff <= CONFIG.PERFECT_TOL) {
       handlePerfectStack(topLayer, cake, bL, bR);
       return;
     }
 
-    // 3. PARTIAL OVERLAP (POTONGAN TERJADI)
     handlePartialOverlap(topLayer, cake, overlapL, overlapR, overlapW, centerA);
   }
 
@@ -403,7 +366,6 @@
     newMesh.position.set((snappedCenter - 0.5) * CONFIG.FIELD_UNITS, topLayer.topY, 0);
     scene.add(newMesh);
 
-    // Mendarat squash & partikel meises
     triggerLandingSquash(newMesh);
     spawnSprinkleParticles(newMesh.position.x, topLayer.topY + cakeData.height);
     UIManager.triggerPerfectPopup();
@@ -439,7 +401,6 @@
     const localOverlapL = (overlapL - centerA) * CONFIG.FIELD_UNITS;
     const localOverlapR = (overlapR - centerA) * CONFIG.FIELD_UNITS;
 
-    // 1. Kue tersisa
     const cakeData = Cookies3D.buatKue(cake.id, cakeWidthWorld, localOverlapL, localOverlapR, cakeIndex + 1);
     const remainingMesh = cakeData.group;
     remainingMesh.position.set((centerA - 0.5) * CONFIG.FIELD_UNITS, topLayer.topY, 0);
@@ -448,7 +409,6 @@
     triggerLandingSquash(remainingMesh);
     if (global.GameAudio) GameAudio.playSFX('slice');
 
-    // 2. Potongan yang jatuh (tidak dipegang tangan)
     const fallenPieces = Cookies3D.buatPotonganJatuh(cake.id, cakeWidthWorld, localOverlapL, localOverlapR, cakeIndex + 1);
     fallenPieces.forEach(p => {
       p.mesh.position.set((centerA - 0.5) * CONFIG.FIELD_UNITS, topLayer.topY, 0);
@@ -463,8 +423,7 @@
       });
     });
 
-    // Poin 1b: overlapW < MIN_WIDTH BUKAN ALASAN GAME OVER!
-    // Game tetap berlanjut, pemain punya kesempatan untuk perfect regrow.
+    // overlapW < MIN_WIDTH bukan alasan game over agar pemain punya kesempatan perfect regrow
     score += 1;
     cakeIndex++;
     UIManager.updateScore(score, combo);
@@ -563,9 +522,6 @@
     }
   }
 
-  // =========================================================
-  // ANIMASI SQUASH & PARTIKEL MEISES
-  // =========================================================
   function triggerLandingSquash(mesh) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const startScaleY = 0.82;
@@ -615,13 +571,9 @@
     }
   }
 
-  // =========================================================
-  // UPDATE LOOP (CALLED EVERY FRAME)
-  // =========================================================
   function update(dt) {
     if (currentState === STATE.PAUSED) return;
 
-    // 1. Gerak Ping-Pong Kue Aktif (STATE.MOVING)
     if (currentState === STATE.MOVING && currentMovingCake) {
       const halfW = currentMovingCake.widthNorm / 2;
       const margin = 0.02;
@@ -640,14 +592,12 @@
 
       currentMovingCake.mesh.position.x = (movingPosX - 0.5) * CONFIG.FIELD_UNITS;
 
-      // Update Animasi Capit Mesin Derek (Claw3D)
       if (global.Claw3D) {
         clawEnterElapsed += dt;
         const enterProgress = Math.min(1.0, clawEnterElapsed / (CONFIG.HAND_ENTER_MS / 1000));
         const currentEnterOffset = 5.0 * (1.0 - enterProgress);
         Claw3D.setEnterOffset(currentEnterOffset);
 
-        // Efek pop skala kue baru (0.8 -> 1.0) di cengkeraman
         const popScale = 0.8 + 0.2 * enterProgress;
         currentMovingCake.mesh.scale.set(popScale, popScale, popScale);
 
@@ -660,42 +610,37 @@
           true
         );
 
-        // Kue sedikit miring mengikuti ayunan pendulum capit
         currentMovingCake.mesh.rotation.z = Claw3D.getHeldCakeTilt();
       }
     }
 
-    // 2. Animasi Jatuh (STATE.DROPPING)
     if (currentState === STATE.DROPPING && currentMovingCake) {
       dropElapsed += dt;
       const durationSec = CONFIG.DROP_DURATION_MS / 1000;
       const t = Math.min(1.0, dropElapsed / durationSec);
       const easeT = t * t;
       currentMovingCake.mesh.position.y = dropStartY + (dropTargetY - dropStartY) * easeT;
-      // Kue diratakan perlahan saat jatuh bebas
       currentMovingCake.mesh.rotation.z *= 0.85;
       currentMovingCake.mesh.scale.set(1.0, 1.0, 1.0);
 
-      // Lengan capit membuka cepat (<= 80 ms), kabel memendek dan capit naik (<= 150 ms)
       if (global.Claw3D && isClawExiting) {
         clawOpenElapsed += dt;
         const openProgress = Math.min(1.0, clawOpenElapsed / 0.075);
         Claw3D.setOpenRatio(openProgress);
 
-        // Capit terangkat ke atas <= 150 ms
         const exitOffset = Math.min(6.0, (clawOpenElapsed / 0.150) * 5.0);
         Claw3D.setEnterOffset(exitOffset);
 
         Claw3D.updateClawPose(
           (frozenDropX - 0.5) * CONFIG.FIELD_UNITS,
-          dropStartY, // Posisi capit tetap di atas titik pelepasan
+          // Posisi capit tetap di atas titik pelepasan
+          dropStartY,
           currentMovingCake.height,
           currentMovingCake.widthNorm,
           performance.now() / 1000,
           false
         );
 
-        // Update Bayangan Kontak Lembut di Atas Puncak Menara
         Claw3D.updateContactShadow(
           currentMovingCake.mesh.position.x,
           currentMovingCake.mesh.position.y,
@@ -710,7 +655,6 @@
       }
     }
 
-    // 3. Animasi Total Miss (STATE.FALLING)
     if (currentState === STATE.FALLING && currentMovingCake) {
       fallingCakeElapsed += dt;
       currentMovingCake.mesh.position.y -= 18 * dt;
@@ -725,7 +669,6 @@
       }
     }
 
-    // 4. Update Potongan yang Jatuh
     if (fallingPieces.length > 0) {
       const scene = SceneManager.getScene();
       for (let i = fallingPieces.length - 1; i >= 0; i--) {
@@ -744,7 +687,6 @@
       }
     }
 
-    // 5. Update Partikel
     if (particlePool.length > 0) {
       const scene = SceneManager.getScene();
       for (let i = particlePool.length - 1; i >= 0; i--) {
