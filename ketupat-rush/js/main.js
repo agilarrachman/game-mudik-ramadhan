@@ -42,6 +42,15 @@ function toNDC(clientX, clientY, canvas) {
   };
 }
 
+function setTrashState(armed, over) {
+  ui.setTrashState(armed, over);
+  scene3D?.setTrashState(armed, over);
+}
+
+function isOverTrash(clientX, fingerY, liftedY) {
+  return !!scene3D && (scene3D.isOverTrash(clientX, fingerY) || scene3D.isOverTrash(clientX, liftedY));
+}
+
 function getCustomerMatchState(customerId, plateKey) {
   const customer = gameState?.customers.find(c => c.id === customerId);
   if (!customer) return null;
@@ -58,7 +67,7 @@ function bindCanvasPointerEvents(canvas) {
     const ds = dragState;
     dragState = null;
     ui.setDragging(false);
-    ui.setTrashState(false, false);
+    setTrashState(false, false);
     scene3D?.clearDragGhost();
     scene3D?.setCustomerHover(null, null);
     ui.setCustomerHoverBubble(null, null);
@@ -145,13 +154,13 @@ function bindCanvasPointerEvents(canvas) {
     } else if (dragState.mode === 'removeItem') {
       const worldPt = scene3D.raycastCounterPlane(effNDC.x, effNDC.y);
       scene3D.showDragGhost(dragState.ingredientId, worldPt);
-      ui.setTrashState(true, ui.isOverTrash(e.clientX, e.clientY) || ui.isOverTrash(e.clientX, effY));
+      setTrashState(true, isOverTrash(e.clientX, e.clientY, effY));
     } else if (dragState.mode === 'servePlate' || dragState.type === 'plate') {
       const worldPt = scene3D.raycastServePlane(effNDC.x, effNDC.y);
       scene3D.setPlateDragPosition(dragState.plateKey, worldPt);
       const hasItems = gameState.plates[dragState.plateKey].length > 0;
-      const overTrash = hasItems && (ui.isOverTrash(e.clientX, e.clientY) || ui.isOverTrash(e.clientX, effY));
-      ui.setTrashState(hasItems, overTrash);
+      const overTrash = hasItems && isOverTrash(e.clientX, e.clientY, effY);
+      setTrashState(hasItems, overTrash);
       const hoverCust = overTrash ? null : findServeTarget(e.clientX, effY, e.clientY, dragState.plateKey);
       const matchState = hoverCust ? getCustomerMatchState(hoverCust, dragState.plateKey) : null;
       scene3D.setCustomerHover(hoverCust, matchState);
@@ -164,7 +173,7 @@ function bindCanvasPointerEvents(canvas) {
     const ds = dragState;
     dragState = null;
     ui.setDragging(false);
-    ui.setTrashState(false, false);
+    setTrashState(false, false);
 
     if (!gameState || gameState.paused || gameState.finished) {
       scene3D.clearDragGhost();
@@ -192,8 +201,7 @@ function bindCanvasPointerEvents(canvas) {
       scene3D.clearDragGhost();
       const worldPt = scene3D.raycastCounterPlane(effNDC.x, effNDC.y);
       const snap = scene3D.getPlateSnapTarget(e.clientX, effY, worldPt, 80);
-      const overDomTrash = ui.isOverTrash(e.clientX, e.clientY) || ui.isOverTrash(e.clientX, effY);
-      if (overDomTrash || scene3D.isOverTrash(worldPt) || snap?.plateKey !== ds.plateKey) {
+      if (isOverTrash(e.clientX, e.clientY, effY) || snap?.plateKey !== ds.plateKey) {
         gameState.removeIngredient(ds.ingredientId, ds.plateKey);
       }
     } else if (ds.type === 'plateOrItem' || ds.type === 'plate') {
@@ -204,7 +212,7 @@ function bindCanvasPointerEvents(canvas) {
       if (!ds.moved) {
         if (ds.ingredientId) gameState.removeIngredient(ds.ingredientId, ds.plateKey);
       } else if (gameState.plates[ds.plateKey].length > 0
-        && (ui.isOverTrash(e.clientX, e.clientY) || ui.isOverTrash(e.clientX, effY))) {
+        && isOverTrash(e.clientX, e.clientY, effY)) {
         gameState.discardPlate(ds.plateKey);
       } else {
         const custId = findServeTarget(e.clientX, effY, e.clientY, ds.plateKey);
@@ -346,6 +354,7 @@ async function startGame() {
     }
 
     ui.updateBubblePositions(scene3D);
+    ui.updateTrashLabel(scene3D);
     guide?.update();
     for (const c of gameState.customers) {
       if (c.state === 'WAITING' || c.state === 'IMPATIENT') {
@@ -436,8 +445,8 @@ function onGameEvent(event, data) {
         ui.updateCustomerBubbleMatches(gameState.selectedCustomer, gameState.plates[gameState.activePlate]);
       }
       ui.showToast(`Makanan terbuang! -Rp ${data.paid.toLocaleString('id-ID')}`, 'error');
-      const tr = document.getElementById('trash-zone')?.getBoundingClientRect();
-      if (tr) ui.showMoneyFly(`-Rp ${data.paid.toLocaleString('id-ID')}`, tr.left - 20, tr.top - 12);
+      const trashPos = scene3D.getTrashClientPos();
+      if (trashPos) ui.showMoneyFly(`-Rp ${data.paid.toLocaleString('id-ID')}`, trashPos.x - 30, trashPos.y - 50);
       break;
     }
 
