@@ -216,16 +216,13 @@ export class UI {
       const ing = INGREDIENT_MAP[id];
       const fb = getFallbackThumb(id);
       const src = this.thumbnails[id] || fb;
-      // Full name (up to 2 lines) avoids ambiguity between similar dishes
-      const shortName = ing?.name || id;
       return `<div class="bubble-food" data-ingredient="${id}" title="${ing?.name || id}">
         <img src="${src}" alt="${ing?.name || id}" draggable="false" onerror="this.onerror=null;this.src='${fb}'" />
-        <span class="bf-name">${shortName}</span>
+        <span class="bf-name">${ing?.name || id}</span>
       </div>`;
     }).join('');
 
     bubble.innerHTML = `
-      <div class="bubble-tag">${customer.archetype.isVip ? 'VIP' : customer.archetype.name}</div>
       <div class="bubble-items">${itemsHtml}</div>
       <div class="patience-bar-wrap"><div class="patience-bar" id="patience-${customer.id}"></div></div>
       <div class="bubble-match-badge hidden"></div>
@@ -235,17 +232,6 @@ export class UI {
     layer.appendChild(bubble);
     this.customerBubbles.set(customer.id, bubble);
     this._railDirty = true;
-    this._updateOrderRailCompactMode();
-  }
-
-  _updateOrderRailCompactMode() {
-    const cards = [...this.customerBubbles.values()];
-    if (!cards.length) return;
-    const minW = Math.min(...cards.map(c => c.getBoundingClientRect().width || 160));
-    const isCompact = minW < 84;
-    for (const c of cards) {
-      c.classList.toggle('compact', isCompact);
-    }
   }
 
   updateBubblePositions(scene3D) {
@@ -254,7 +240,6 @@ export class UI {
     this._railFrame++;
     if (!this._railDirty && this._railFrame % 8 !== 0) return;
     this._railDirty = false;
-    this._updateOrderRailCompactMode();
     const centerXMap = {};
     this._bubbleRects.clear();
     for (const [id, bubble] of this.customerBubbles.entries()) {
@@ -347,8 +332,7 @@ export class UI {
       this.customerBubbles.delete(customerId);
       this._bubbleRects.delete(customerId);
       this._railDirty = true;
-      this._updateOrderRailCompactMode();
-    }
+      }
   }
 
   showToast(text, type = 'info') {

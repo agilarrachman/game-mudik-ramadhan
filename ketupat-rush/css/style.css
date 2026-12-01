@@ -1137,7 +1137,7 @@ body {
   position: relative;
   flex: 1 1 0;
   min-width: 0;
-  max-width: 170px;
+  max-width: 120px;
   background: var(--cream);
   border: 2.5px solid var(--brown);
   border-radius: 12px;
@@ -1195,97 +1195,47 @@ body {
   background: var(--red);
 }
 
-.bubble-tag {
-  font-size: 0.62rem;
-  font-weight: 800;
-  color: var(--brown);
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  margin-bottom: 3px;
-  white-space: normal;
-  line-height: 1.1;
-}
-
 .bubble-items {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px;
   justify-content: center;
+  gap: 3px;
 }
 
 .bubble-food {
-  width: 44px;
-  height: auto;
+  flex: 0 0 calc(50% - 2px);
+  min-width: 0;
   padding: 2px;
   background: var(--cream-dark);
-  border-radius: 8px;
+  border-radius: 7px;
   border: 1.5px solid rgba(109, 76, 65, 0.25);
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  gap: 1px;
 }
 
 .bubble-food img {
-  width: 30px;
-  height: 30px;
+  width: 100%;
+  max-width: 32px;
+  height: auto;
+  aspect-ratio: 1;
   object-fit: contain;
   pointer-events: none;
   display: block;
 }
 
 .bf-name {
-  font-size: 0.54rem;
-  font-weight: 800;
-  color: var(--brown-dark);
-  line-height: 1.05;
-  text-align: center;
   width: 100%;
-  /* Reserve 2 lines so card height stays consistent */
-  min-height: 2.1em;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  overflow: visible;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  hyphens: manual;
-}
-
-.order-bubble.compact {
-  padding: 4px 3px;
-  border-width: 2px;
-  border-radius: 10px;
-}
-
-.order-bubble.compact .bubble-tag {
-  display: none;
-}
-
-.order-bubble.compact .bf-name {
-  display: none;
-}
-
-.order-bubble.compact .bubble-items {
-  gap: 2px;
-}
-
-.order-bubble.compact .bubble-food {
-  width: 28px;
-  padding: 1px;
-  border-radius: 6px;
-}
-
-.order-bubble.compact .bubble-food img {
-  width: 24px;
-  height: 24px;
-}
-
-.order-bubble.compact .patience-bar-wrap {
-  margin-top: 3px;
-  height: 5px;
+  min-height: 2.2em;
+  font-size: 0.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--brown-dark);
+  overflow-wrap: break-word;
 }
 
 .bubble-food.checked {
@@ -1313,7 +1263,7 @@ body {
 .patience-bar-wrap {
   width: 100%;
   height: 6px;
-  margin-top: 5px;
+  margin-top: 4px;
   background: rgba(109, 76, 65, 0.2);
   border-radius: 6px;
   overflow: hidden;
