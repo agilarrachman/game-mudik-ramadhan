@@ -280,11 +280,15 @@
     Input.setPauseCallback(() => {
       if (currentState === STATE.PLAYING) doPause();
       else if (currentState === STATE.PAUSED) doResume();
+      else if (currentState === STATE.MENU && UI.isHowtoOpen()) UI.hideHowto();
     });
 
     Input.setConfirmCallback(() => {
-      if (currentState === STATE.MENU) doStart();
-      else if (currentState === STATE.GAME_OVER) doRestart();
+      if (currentState === STATE.MENU) {
+        // Enter/Spasi: tutup Cara Bermain bila terbuka, selain itu mulai main
+        if (UI.isHowtoOpen()) UI.hideHowto();
+        else doStart();
+      } else if (currentState === STATE.GAME_OVER) doRestart();
     });
 
     // Callback crash selesai
@@ -320,6 +324,7 @@
     });
 
     UI.showMenu();
+    UI.setStartBest(Game.getBestKm());
     UI.updateHUD(0, 0, Game.getBestKm());
   }
 
@@ -395,6 +400,8 @@
 
     if (currentState === STATE.PLAYING || currentState === STATE.GAME_OVER) {
       Game.step(rawDt);
+    } else if (currentState === STATE.MENU) {
+      Game.stepMenu(rawDt);   // etalase halaman awal
     }
 
     // Update HUD

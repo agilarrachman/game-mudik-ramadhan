@@ -10,6 +10,15 @@ const CONFIG = {
   FOV_MAX: 72,   // maksimum saat kecepatan tinggi
   PIXEL_RATIO_MAX: 2,
 
+  // ---- Halaman awal (mode etalase: mobil diam, jalan bergulir, kamera berayun) ----
+  MENU_SPEED: 12,                              // unit/detik, kecepatan jalan di latar
+  MENU_CAM_FOV: 52,
+  MENU_CAM_RADIUS: 6.4,                        // jarak kamera dari mobil
+  MENU_CAM_HEIGHT: 2.5,
+  MENU_CAM_SWAY: 0.55,                         // radian, ayunan kiri-kanan
+  MENU_CAM_RATE: 0.32,                         // rad/detik
+  MENU_CAM_TARGET: { x: 0, y: 1.0, z: -0.4 },
+
   // ---- Jalan ----
   LANE_COUNT: 3,
   LANE_WIDTH: 2.2,  // lebar satu jalur (m)

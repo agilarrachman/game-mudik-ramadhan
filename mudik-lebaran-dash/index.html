@@ -88,42 +88,70 @@
       </div>
     </div>
 
-    <!-- Panel Menu -->
-    <div id="panel-menu" class="modal-overlay">
-      <div class="modal-box">
-        <div class="modal-title" style="color:#FF9A3C;">Mudik<br>Lebaran Dash</div>
-        <p class="modal-subtitle">
-          Kiri/Kanan untuk pindah jalur.<br>
-          Hindari semua kendaraan di depan!
-        </p>
-        <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center;">
-          <svg width="80" height="40" viewBox="0 0 80 40" fill="none" aria-hidden="true">
-            <rect x="2" y="12" width="34" height="18" rx="6" fill="#5BB8F5" stroke="#1F2A44" stroke-width="2.5" />
-            <rect x="8" y="8" width="22" height="14" rx="5" fill="#a8d8f0" stroke="#1F2A44" stroke-width="2" />
-            <circle cx="10" cy="30" r="4.5" fill="#1F2A44" />
-            <circle cx="10" cy="30" r="2.5" fill="#888" />
-            <circle cx="28" cy="30" r="4.5" fill="#1F2A44" />
-            <circle cx="28" cy="30" r="2.5" fill="#888" />
-            <text x="44" y="26" font-family="Fredoka" font-size="20" fill="#2E9E6B" font-weight="700">+</text>
-            <text x="58" y="26" font-family="Fredoka" font-size="20" fill="#FF7A8A" font-weight="700">-</text>
+    <!-- Halaman Awal -->
+    <main id="screen-start">
+      <div class="start-top">
+        <span class="start-badge">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M14 3a9 9 0 1 0 7 14.5A7.5 7.5 0 0 1 14 3z" fill="#FFD23F" stroke="#1F2A44" stroke-width="2.2"
+              stroke-linejoin="round" />
           </svg>
+          Edisi Hari Raya
+        </span>
+        <div class="start-title-card">
+          <h1 class="start-title">
+            <span class="t1">Mudik</span>
+            <span class="t2">Lebaran Dash</span>
+          </h1>
+          <p class="start-tagline">Hindari semua kendaraan, sampai di kampung halaman!</p>
         </div>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
-          <div
-            style="background:#1F2A44;color:#FFF4DA;border-radius:8px;padding:6px 12px;font-size:12px;font-family:Nunito,sans-serif;font-weight:700;">
-            Panah Kiri/Kanan</div>
-          <div
-            style="background:#1F2A44;color:#FFF4DA;border-radius:8px;padding:6px 12px;font-size:12px;font-family:Nunito,sans-serif;font-weight:700;">
-            A / D</div>
-          <div
-            style="background:#1F2A44;color:#FFF4DA;border-radius:8px;padding:6px 12px;font-size:12px;font-family:Nunito,sans-serif;font-weight:700;">
-            Ketuk Kiri/Kanan</div>
+      </div>
+
+      <div class="start-bottom">
+        <div class="start-route">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#2E9E6B"
+              stroke="#1F2A44" stroke-width="2.5" />
+            <circle cx="12" cy="9" r="2.5" fill="#FFF4DA" stroke="#1F2A44" stroke-width="1.5" />
+          </svg>
+          <span id="start-route-text">Jakarta ke Kampung Halaman</span>
         </div>
-        <button class="btn-primary" id="btn-start">Mulai!</button>
-        <a href="../index.html" class="sticker-btn btn-secondary menu-btn-play interactive"
-          style="text-decoration:none; text-align:center; margin-top:10px;">
-          Kembali ke Menu Utama
-        </a>
+
+        <button class="btn-primary start-play" id="btn-start">Main</button>
+
+        <div class="start-secondary">
+          <button class="btn-secondary" id="btn-howto">Cara Bermain</button>
+          <a href="../index.html" class="btn-secondary">Kembali ke Menu Utama</a>
+        </div>
+
+        <div class="start-record">Rekor: <b id="start-best">0.00 km</b></div>
+      </div>
+    </main>
+
+    <!-- Panel Cara Bermain -->
+    <div id="panel-howto" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+      <div class="modal-box howto-box">
+        <div class="modal-title" id="howto-title">Cara Bermain</div>
+        <p class="modal-subtitle">
+          Pindah jalur untuk menghindari kendaraan di depan.<br>
+          Satu tabrakan berarti game over.
+        </p>
+        <ul class="howto-list">
+          <li>
+            <span class="howto-keys"><span class="key-chip">Panah Kiri/Kanan</span><span class="key-chip">A /
+                D</span></span>
+            <span class="howto-desc">Pindah jalur dengan keyboard</span>
+          </li>
+          <li>
+            <span class="howto-keys"><span class="key-chip">Ketuk Kiri/Kanan</span></span>
+            <span class="howto-desc">Pindah jalur di layar sentuh, atau geser jari</span>
+          </li>
+          <li>
+            <span class="howto-keys"><span class="key-chip">P</span><span class="key-chip">Esc</span></span>
+            <span class="howto-desc">Jeda dan lanjutkan</span>
+          </li>
+        </ul>
+        <button class="btn-primary" id="btn-howto-close">Mengerti</button>
       </div>
     </div>
 

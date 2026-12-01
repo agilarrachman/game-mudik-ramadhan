@@ -2,36 +2,41 @@
 // Gaya stiker mainan: blok solid, outline gelap, bayangan offset keras.
 // Tanpa emoji. Ikon SVG inline.
 
-(function() {
+(function () {
   'use strict';
 
   // ---- Elemen DOM ----
-  const $  = id => document.getElementById(id);
+  const $ = id => document.getElementById(id);
   const el = {
-    hud:        $('hud'),
-    hudSpeed:   $('hud-speed'),
-    hudDist:    $('hud-dist'),
-    hudBest:    $('hud-best'),
-    hudCityTitle:   $('hud-city-title'),
+    hud: $('hud'),
+    hudSpeed: $('hud-speed'),
+    hudDist: $('hud-dist'),
+    hudBest: $('hud-best'),
+    hudCityTitle: $('hud-city-title'),
     hudCityBarFill: $('hud-city-bar-fill'),
-    hudCityNext:    $('hud-city-next'),
-    btnPause:   $('btn-pause'),
-    btnSound:   $('btn-sound'),
-    iconOn:     $('icon-sound-on'),
-    iconOff:    $('icon-sound-off'),
-    cityPopup:      $('city-popup'),
+    hudCityNext: $('hud-city-next'),
+    btnPause: $('btn-pause'),
+    btnSound: $('btn-sound'),
+    iconOn: $('icon-sound-on'),
+    iconOff: $('icon-sound-off'),
+    cityPopup: $('city-popup'),
     cityPopupTitle: $('city-popup-title'),
-    cityPopupDesc:  $('city-popup-desc'),
-    panelMenu:  $('panel-menu'),
+    cityPopupDesc: $('city-popup-desc'),
+    screenStart: $('screen-start'),
+    panelHowto: $('panel-howto'),
+    btnHowto: $('btn-howto'),
+    btnHowtoClose: $('btn-howto-close'),
+    startBest: $('start-best'),
+    startRoute: $('start-route-text'),
     panelPause: $('panel-pause'),
-    panelGO:    $('panel-gameover'),
-    btnStart:   $('btn-start'),
-    btnResume:  $('btn-resume'),
+    panelGO: $('panel-gameover'),
+    btnStart: $('btn-start'),
+    btnResume: $('btn-resume'),
     btnRestartPause: $('btn-restart-pause'),
-    btnRestart:      $('btn-restart'),
-    goDist:     $('go-dist'),
-    goBest:     $('go-best'),
-    goNewRec:   $('go-new-record'),
+    btnRestart: $('btn-restart'),
+    goDist: $('go-dist'),
+    goBest: $('go-best'),
+    goNewRec: $('go-new-record'),
   };
 
   // ---- Antrean Popup ----
@@ -46,7 +51,8 @@
 
   // ---- State panel ----
   function showMenu() {
-    show(el.panelMenu);
+    show(el.screenStart);
+    hide(el.panelHowto);
     hide(el.panelPause);
     hide(el.panelGO);
     hide(el.hud);
@@ -54,13 +60,15 @@
   }
 
   function showPause() {
-    hide(el.panelMenu);
+    hide(el.screenStart);
+    hide(el.panelHowto);
     show(el.panelPause);
     hide(el.panelGO);
   }
 
   function showGameOver(distKm, bestKm, isNewRecord) {
-    hide(el.panelMenu);
+    hide(el.screenStart);
+    hide(el.panelHowto);
     hide(el.panelPause);
     show(el.panelGO);
     hide(el.hud);
@@ -84,22 +92,42 @@
   }
 
   function showPlaying() {
-    hide(el.panelMenu);
+    hide(el.screenStart);
+    hide(el.panelHowto);
     hide(el.panelPause);
     hide(el.panelGO);
     show(el.hud);
     show(el.btnPause);
   }
 
+  // ---- Halaman awal: Cara Bermain, rekor, rute ----
+  function showHowto() { show(el.panelHowto); }
+  function hideHowto() { hide(el.panelHowto); }
+  function isHowtoOpen() {
+    return !!el.panelHowto && !el.panelHowto.classList.contains('hidden');
+  }
+
+  function setStartBest(bestKm) {
+    if (el.startBest) el.startBest.textContent = bestKm.toFixed(2) + ' km';
+  }
+
+  function setStartRoute() {
+    if (!el.startRoute) return;
+    const cps = CONFIG.CHECKPOINTS;
+    const last = cps[cps.length - 1];
+    el.startRoute.textContent =
+      cps[0].nama + ' ke ' + last.nama + ' \u00b7 ' + last.km + ' km \u00b7 ' + cps.length + ' kota';
+  }
+
   // ---- Update HUD nilai ----
   function updateHUD(speedKmh, distKm, bestKm) {
     _setHudValue(el.hudSpeed, Math.round(speedKmh), ' km/j');
-    _setHudValue(el.hudDist,  distKm.toFixed(2), ' km');
-    _setHudValue(el.hudBest,  bestKm.toFixed(2), ' km');
+    _setHudValue(el.hudDist, distKm.toFixed(2), ' km');
+    _setHudValue(el.hudBest, bestKm.toFixed(2), ' km');
   }
 
   function _setHudValue(block, val, unit) {
-    const valEl  = block.querySelector('.hud-value');
+    const valEl = block.querySelector('.hud-value');
     const unitEl = block.querySelector('.hud-unit');
     if (!valEl) return;
     valEl.firstChild.nodeValue = String(val);
@@ -149,7 +177,7 @@
 
     // Set konten
     if (el.cityPopupTitle) el.cityPopupTitle.textContent = nama;
-    if (el.cityPopupDesc)  el.cityPopupDesc.textContent  = desc || '';
+    if (el.cityPopupDesc) el.cityPopupDesc.textContent = desc || '';
 
     // Reset kelas animasi
     popup.classList.remove('city-popup-hidden', 'city-popup-enter', 'city-popup-exit');
@@ -190,7 +218,7 @@
   // ---- Tombol suara ----
   function setSoundIcon(isOn) {
     if (isOn) { show(el.iconOn); hide(el.iconOff); }
-    else       { hide(el.iconOn); show(el.iconOff); }
+    else { hide(el.iconOn); show(el.iconOff); }
   }
 
   // ---- Pasang event handler tombol ----
@@ -201,6 +229,14 @@
     el.btnRestartPause.addEventListener('click', () => callbacks.onRestart && callbacks.onRestart());
     el.btnPause.addEventListener('click', () => callbacks.onPause && callbacks.onPause());
 
+    el.btnHowto.addEventListener('click', showHowto);
+    el.btnHowtoClose.addEventListener('click', hideHowto);
+    el.panelHowto.addEventListener('click', e => {
+      if (e.target === el.panelHowto) hideHowto();   // ketuk area gelap = tutup
+    });
+
+    setStartRoute();
+
     el.btnSound.addEventListener('click', () => {
       if (callbacks.onSound) callbacks.onSound();
     });
@@ -210,6 +246,10 @@
   window.UI = {
     init,
     showMenu,
+    showHowto,
+    hideHowto,
+    isHowtoOpen,
+    setStartBest,
     showPause,
     showGameOver,
     showPlaying,
