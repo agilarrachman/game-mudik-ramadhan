@@ -3,13 +3,23 @@ import { INGREDIENTS, INGREDIENT_MAP, ARCHETYPES, ECONOMY, getDifficulty } from 
 function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
 function round500(val) { return Math.round(val / 500) * 500; }
 
+export const GUIDED_ORDER_COUNT = 2;
+const GUIDED_ORDERS = [
+  ['ketupat', 'opor_ayam'],
+  ['ketupat', 'rendang'],
+];
+const GUIDED_PATIENCE_DRAIN = 0.3;
+const GUIDED_RETRY_MS = 600;
+
 let _custIdCounter = 0;
 
 export class GameState {
-  constructor(audio, onStateChange, debugOpts = {}) {
+  constructor(audio, onStateChange, options = {}) {
     this.audio = audio;
     this.onStateChange = onStateChange;
-    this.debugOpts = debugOpts;
+    this.options = options;
+    this.guidedOrders = options.guidedOrders || 0;
+    this.guidedSpawned = 0;
 
     this.revenue = 0;
     this.tips = 0;
@@ -44,17 +54,22 @@ export class GameState {
 
   _computeDiff(sec, served) {
     const d = getDifficulty(sec, served);
-    if (this.debugOpts?.tierAll) {
+    if (this.options.tierAll) {
       d.unlockTier = 3;
       d.plateBUnlocked = true;
     }
     return d;
   }
 
+  isGuided() {
+    return this.guidedOrders > 0
+      && (this.guidedSpawned < this.guidedOrders || this.customers.some(c => c.guided));
+  }
+
   start() {
     this.running = true;
     this.lastTick = performance.now();
-    if (this.debugOpts?.customers5) {
+    if (this.options.customers5) {
       for (let i = 0; i < 5; i++) this._spawnCustomer();
       this.nextSpawnMs = 999999;
     } else {
@@ -121,7 +136,7 @@ export class GameState {
 
     for (const c of this.customers) {
       if (c.state === 'WAITING' || c.state === 'IMPATIENT') {
-        c.patienceLeft = Math.max(0, c.patienceLeft - dt);
+        c.patienceLeft = Math.max(0, c.patienceLeft - dt * (c.guided ? GUIDED_PATIENCE_DRAIN : 1));
         if (c.wrongCooldownMs > 0) c.wrongCooldownMs = Math.max(0, c.wrongCooldownMs - dt);
 
         const ratio = c.patienceLeft / c.patienceMax;
@@ -145,26 +160,42 @@ export class GameState {
       }
     }
 
-    this.nextSpawnMs -= dt;
-    if (this.nextSpawnMs <= 0) {
-      if (this.customers.length < this.diff.maxActive) {
-        this._spawnCustomer();
-      }
-      const jitter = 0.8 + Math.random() * 0.4;
-      this.nextSpawnMs = this.diff.spawnInterval * 1000 * jitter;
-    }
-
-    this.nextRushMs -= dt;
-    if (this.nextRushMs <= 0) {
-      const waveSize = Math.min(4, 2 + this.diff.unlockTier);
-      this._triggerRushWave(waveSize);
-      this.nextRushMs = Math.max(32000, 52000 - this.diff.d * 18000);
-    }
+    this._updateSpawning(dt);
+    this._updateRush(dt);
 
     this.onStateChange('tick', {
       elapsed: this.elapsed,
       diff: this.diff,
     });
+  }
+
+  _updateSpawning(dt) {
+    this.nextSpawnMs -= dt;
+    if (this.nextSpawnMs > 0) return;
+
+    if (this.isGuided()) {
+      if (this.guidedSpawned < this.guidedOrders && this.customers.length === 0) this._spawnCustomer();
+      this.nextSpawnMs = GUIDED_RETRY_MS;
+      return;
+    }
+
+    if (this.customers.length < this.diff.maxActive) this._spawnCustomer();
+    const jitter = 0.8 + Math.random() * 0.4;
+    this.nextSpawnMs = this.diff.spawnInterval * 1000 * jitter;
+  }
+
+  _updateRush(dt) {
+    this.nextRushMs -= dt;
+    if (this.nextRushMs > 0) return;
+
+    if (this.isGuided()) {
+      this.nextRushMs = GUIDED_RETRY_MS;
+      return;
+    }
+
+    const waveSize = Math.min(4, 2 + this.diff.unlockTier);
+    this._triggerRushWave(waveSize);
+    this.nextRushMs = Math.max(32000, 52000 - this.diff.d * 18000);
   }
 
   _getFreeSlotIdx() {
@@ -181,7 +212,9 @@ export class GameState {
     const eligible = Object.entries(ARCHETYPES).filter(([, a]) => a.minTier <= this.diff.unlockTier);
     const [archetypeId, archetype] = eligible[Math.floor(Math.random() * eligible.length)];
 
-    const order = this._generateOrder(archetype);
+    const guided = this.guidedSpawned < this.guidedOrders;
+    const order = guided ? [...GUIDED_ORDERS[this.guidedSpawned % GUIDED_ORDERS.length]] : this._generateOrder(archetype);
+    if (guided) this.guidedSpawned++;
     const complexityBonus = 4 * Math.max(0, order.length - 2);
     const patienceMax = clamp((this.diff.basePatience + complexityBonus) * archetype.patienceMult, 16, 55);
 
@@ -198,6 +231,7 @@ export class GameState {
       wasServedWrong: false,
       wrongCooldownMs: 0,
       spawnElapsed: this.elapsed,
+      guided,
     };
 
     this.customers.push(customer);

@@ -1,6 +1,7 @@
 import { AudioManager } from './audio.js';
 import { Scene3D, MenuScene } from './scene.js';
-import { GameState } from './game.js';
+import { GameState, GUIDED_ORDER_COUNT } from './game.js';
+import { GestureGuide } from './tutorial.js';
 import { UI } from './ui.js';
 import { LOAD_TIPS, INGREDIENT_MAP } from './data.js';
 import { setTurbo, paintFrame, delay } from './food/sched.js';
@@ -25,6 +26,7 @@ const ui = new UI(audio);
 let bestStats = loadStats();
 let gameState = null;
 let scene3D = null;
+let guide = null;
 let menuScene = null;
 let gameLoopId = null;
 // Tracks latest start attempt to cancel stale async loads
@@ -256,7 +258,6 @@ async function init() {
     if (screen.orientation?.lock) await screen.orientation.lock('portrait').catch(() => { });
   } catch { }
 
-  await audio.init();
   goToMenu();
   window.__APP_READY__ = true;
 }
@@ -278,7 +279,7 @@ function goToMenu() {
 }
 
 async function startGame() {
-  stopGame({ keepMusic: true });
+  stopGame();
   if (menuScene) { menuScene.destroy(); menuScene = null; }
   const token = ++startToken;
 
@@ -313,7 +314,9 @@ async function startGame() {
 
   unbindPointer = bindCanvasPointerEvents(canvas);
 
-  gameState = new GameState(audio, onGameEvent, DEBUG_OPTS);
+  const guidedOrders = ui.hintsEnabled && !DEBUG_OPTS.customers5 ? GUIDED_ORDER_COUNT : 0;
+  gameState = new GameState(audio, onGameEvent, { ...DEBUG_OPTS, guidedOrders });
+  guide = new GestureGuide(gameState, scene3D, canvas);
   scene3D.setUnlockedTier(gameState.diff.unlockTier, gameState.diff.plateBUnlocked);
   scene3D.setActivePlate('a');
   ui.initMenuCatalog(gameState.diff.unlockTier);
@@ -341,6 +344,7 @@ async function startGame() {
     }
 
     ui.updateBubblePositions(scene3D);
+    guide?.update();
     for (const c of gameState.customers) {
       if (c.state === 'WAITING' || c.state === 'IMPATIENT') {
         ui.updateCustomerPatience(c.id, c.patienceLeft / c.patienceMax);
@@ -350,16 +354,17 @@ async function startGame() {
   gameLoopId = requestAnimationFrame(loop);
 }
 
-function stopGame({ keepMusic = false } = {}) {
+function stopGame() {
   startToken++;
   setTurbo(false);
   ui.hideLoading();
   if (gameLoopId) { cancelAnimationFrame(gameLoopId); gameLoopId = null; }
   if (unbindPointer) { unbindPointer(); unbindPointer = null; }
+  if (guide) { guide.destroy(); guide = null; }
   if (gameState) { gameState.destroy(); gameState = null; }
   if (scene3D) { scene3D.destroy(); scene3D = null; }
   dragState = null;
-  if (!keepMusic) audio.stopMusic();
+  audio.stopMusic();
 }
 
 function onGameEvent(event, data) {
@@ -478,6 +483,8 @@ function onGameEvent(event, data) {
     case 'game_over': {
       cancelAnimationFrame(gameLoopId);
       gameLoopId = null;
+      guide?.destroy();
+      guide = null;
       audio.stopMusic();
       if (data.revenue > bestStats.bestRevenue) bestStats.bestRevenue = data.revenue;
       if (data.elapsed > bestStats.bestElapsed) bestStats.bestElapsed = data.elapsed;
