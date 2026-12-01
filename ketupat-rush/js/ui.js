@@ -389,20 +389,19 @@ export class UI {
     document.getElementById('btn-settings-menu')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.showOverlay('settings'); });
     document.getElementById('btn-howto')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.showOverlay('howto'); });
     document.getElementById('btn-howto-close')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.hideOverlay('howto'); });
-    document.getElementById('btn-menu-mute')?.addEventListener('click', async () => {
-      if (this.audio && !this.audio.started) {
-        await this.audio.init();
+    document.getElementById('btn-menu-mute')?.addEventListener('click', () => {
+      if (!this.audio) return;
+      if (!this.audio.started) {
+        this.audio.init();
         this.audio.resume();
         this.audio.startMusic();
       }
-      const musicMuted = this.audio?.toggleMuteMusic();
-      const sfxMuted = this.audio?.toggleMuteSfx();
-      const isMuted = Boolean(musicMuted && sfxMuted);
-      const btn = document.getElementById('btn-menu-mute');
-      btn?.querySelector('.icon-sound-on')?.classList.toggle('hidden', isMuted);
-      btn?.querySelector('.icon-sound-off')?.classList.toggle('hidden', !isMuted);
-      btn?.setAttribute('aria-label', isMuted ? 'Nyalakan suara' : 'Bisukan suara');
-      if (!isMuted) this.audio?.playSfx('button');
+      const currentlyAllMuted = Boolean(this.audio.musicMuted && this.audio.sfxMuted);
+      const targetMuted = !currentlyAllMuted;
+      if (this.audio.musicMuted !== targetMuted) this.audio.toggleMuteMusic();
+      if (this.audio.sfxMuted !== targetMuted) this.audio.toggleMuteSfx();
+      this._syncAudioUI();
+      if (!targetMuted) this.audio.playSfx('button');
     });
     document.getElementById('btn-catalog')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.onPause?.(); this.openCatalog(); });
     document.getElementById('btn-catalog-close')?.addEventListener('click', () => { this.audio?.playSfx('button'); this.closeCatalog(); this.onResume?.(); });
@@ -424,13 +423,41 @@ export class UI {
   }
 
   _bindVolumeControls(prefix) {
-    document.getElementById(`${prefix}-music-vol`)?.addEventListener('input', e => this.audio?.setMusicVol(parseFloat(e.target.value)));
-    document.getElementById(`${prefix}-sfx-vol`)?.addEventListener('input', e => this.audio?.setSfxVol(parseFloat(e.target.value)));
-    document.getElementById(`${prefix}-mute-music`)?.addEventListener('click', e => {
-      e.target.textContent = this.audio?.toggleMuteMusic() ? 'Off' : 'On';
+    document.getElementById(`${prefix}-music-vol`)?.addEventListener('input', e => {
+      this.audio?.setMusicVol(parseFloat(e.target.value));
+      this._syncAudioUI();
     });
-    document.getElementById(`${prefix}-mute-sfx`)?.addEventListener('click', e => {
-      e.target.textContent = this.audio?.toggleMuteSfx() ? 'Off' : 'On';
+    document.getElementById(`${prefix}-sfx-vol`)?.addEventListener('input', e => {
+      this.audio?.setSfxVol(parseFloat(e.target.value));
+      this._syncAudioUI();
+    });
+    document.getElementById(`${prefix}-mute-music`)?.addEventListener('click', () => {
+      this.audio?.toggleMuteMusic();
+      this._syncAudioUI();
+    });
+    document.getElementById(`${prefix}-mute-sfx`)?.addEventListener('click', () => {
+      this.audio?.toggleMuteSfx();
+      this._syncAudioUI();
+    });
+  }
+
+  _syncAudioUI() {
+    if (!this.audio) return;
+    const isAllMuted = Boolean(this.audio.musicMuted && this.audio.sfxMuted);
+    const menuBtn = document.getElementById('btn-menu-mute');
+    menuBtn?.querySelector('.icon-sound-on')?.classList.toggle('hidden', isAllMuted);
+    menuBtn?.querySelector('.icon-sound-off')?.classList.toggle('hidden', !isAllMuted);
+    menuBtn?.setAttribute('aria-label', isAllMuted ? 'Nyalakan suara' : 'Bisukan suara');
+
+    ['pause', 'set'].forEach(prefix => {
+      const mBtn = document.getElementById(`${prefix}-mute-music`);
+      if (mBtn) mBtn.textContent = this.audio.musicMuted ? 'Off' : 'On';
+      const sBtn = document.getElementById(`${prefix}-mute-sfx`);
+      if (sBtn) sBtn.textContent = this.audio.sfxMuted ? 'Off' : 'On';
+      const mVol = document.getElementById(`${prefix}-music-vol`);
+      if (mVol) mVol.value = String(this.audio.musicVol);
+      const sVol = document.getElementById(`${prefix}-sfx-vol`);
+      if (sVol) sVol.value = String(this.audio.sfxVol);
     });
   }
 }

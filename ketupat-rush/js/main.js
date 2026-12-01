@@ -233,9 +233,10 @@ function bindCanvasPointerEvents(canvas) {
 let unbindPointer = null;
 
 async function init() {
-  ui.onPlay = async () => {
-    await audio.init();
+  ui.onPlay = () => {
+    audio.init();
     audio.resume();
+    audio.startMusic();
     startGame();
   };
   ui.onPause = () => { gameState?.pause(); audio.stopMusic(); };
@@ -263,7 +264,7 @@ async function init() {
 }
 
 function goToMenu() {
-  stopGame();
+  stopGame({ resetMusic: true });
   ui.showScreen('menu');
   ui.updateMenuStats(bestStats.bestRevenue, bestStats.bestElapsed);
   const menuCanvas = document.getElementById('menu-canvas');
@@ -279,7 +280,8 @@ function goToMenu() {
 }
 
 async function startGame() {
-  stopGame();
+  stopGame({ keepMusic: true });
+  audio.startMusic();
   if (menuScene) { menuScene.destroy(); menuScene = null; }
   const token = ++startToken;
 
@@ -354,7 +356,7 @@ async function startGame() {
   gameLoopId = requestAnimationFrame(loop);
 }
 
-function stopGame() {
+function stopGame({ keepMusic = false, resetMusic = false } = {}) {
   startToken++;
   setTurbo(false);
   ui.hideLoading();
@@ -364,7 +366,7 @@ function stopGame() {
   if (gameState) { gameState.destroy(); gameState = null; }
   if (scene3D) { scene3D.destroy(); scene3D = null; }
   dragState = null;
-  audio.stopMusic();
+  if (!keepMusic) audio.stopMusic({ reset: resetMusic });
 }
 
 function onGameEvent(event, data) {
