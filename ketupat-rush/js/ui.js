@@ -1,6 +1,9 @@
 import { INGREDIENTS, INGREDIENT_MAP, LOAD_TIPS } from './data.js';
 import { getFallbackThumb } from './foods3d.js';
 
+const DESKTOP_QUERY = window.matchMedia('(min-width: 601px) and (min-height: 541px)');
+const BUBBLE_HEAD_GAP = 12;
+
 function formatTime(ms) {
   const totalSec = Math.floor(ms / 1000);
   const m = Math.floor(totalSec / 60);
@@ -240,6 +243,7 @@ export class UI {
     this._railFrame++;
     if (!this._railDirty && this._railFrame % 8 !== 0) return;
     this._railDirty = false;
+    this._anchorBubblesAboveHeads(scene3D);
     const centerXMap = {};
     this._bubbleRects.clear();
     for (const [id, bubble] of this.customerBubbles.entries()) {
@@ -248,6 +252,24 @@ export class UI {
       if (rect.width > 0) centerXMap[id] = rect.left + rect.width / 2;
     }
     scene3D.alignCustomersToScreenX(centerXMap);
+  }
+
+  _anchorBubblesAboveHeads(scene3D) {
+    const layer = document.getElementById('customer-bubbles-layer');
+    if (!layer) return;
+    const anchored = DESKTOP_QUERY.matches;
+    layer.classList.toggle('anchored', anchored);
+    if (!anchored) {
+      layer.style.height = '';
+      return;
+    }
+    let headY = Infinity;
+    for (const id of this.customerBubbles.keys()) {
+      const pos = scene3D.getCustomerScreenPos(id);
+      if (pos) headY = Math.min(headY, pos.y);
+    }
+    if (!Number.isFinite(headY)) return;
+    layer.style.height = `${Math.max(0, headY - layer.getBoundingClientRect().top - BUBBLE_HEAD_GAP)}px`;
   }
 
   customerAtPoint(clientX, clientY) {
@@ -332,7 +354,7 @@ export class UI {
       this.customerBubbles.delete(customerId);
       this._bubbleRects.delete(customerId);
       this._railDirty = true;
-      }
+    }
   }
 
   showToast(text, type = 'info') {

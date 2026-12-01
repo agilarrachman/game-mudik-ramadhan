@@ -1682,3 +1682,18 @@ body {
     min-width: 0;
   }
 }
+
+@media (min-width: 601px) and (min-height: 541px) {
+  .customer-bubbles-layer.anchored {
+    align-items: flex-end;
+  }
+
+  .order-bubble {
+    max-width: 156px;
+    transform-origin: bottom center;
+  }
+
+  .bubble-food {
+    flex-basis: calc(33.333% - 2px);
+  }
+}

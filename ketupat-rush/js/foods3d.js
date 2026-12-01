@@ -5,6 +5,9 @@ import { renderFoodThumbnails } from './food/thumbs.js';
 import { disposeFoodTextures, getWoodTextures, getCeramicTextures, prewarmFoodTextures } from './food/textures.js';
 import { disposeVesselCache } from './food/vessels.js';
 import { disposePartsCache } from './food/parts.js';
+import { disposeCustomerCache } from './customer3d.js';
+
+export { createCustomer3D, disposeCustomer3D, setCustomerExpression } from './customer3d.js';
 
 const _geoCache = new Map();
 const _matCache = new Map();
@@ -251,113 +254,6 @@ export function createPlate3D(radius = 0.56) {
   return g;
 }
 
-const OUTFIT_COLORS = [0x2E7D32, 0x1565C0, 0xEF6C00, 0x8E24AA, 0x00838F, 0xD84315];
-const SKIN_TONES = [0xE8BE96, 0xD7A47B, 0xC68E64, 0xF0CBB0];
-
-export function createCustomer3D(archetypeId, seed = 0) {
-  const g = new THREE.Group();
-  const isChild = archetypeId === 'kid_boy' || archetypeId === 'kid_girl';
-  const isFemale = archetypeId === 'kid_girl' || archetypeId === 'adult_f';
-  const isVip = archetypeId === 'vip';
-  const isElder = archetypeId === 'elder';
-  const isFamily = archetypeId === 'family';
-
-  const outfitColor = isVip ? 0xF9A825 : OUTFIT_COLORS[seed % OUTFIT_COLORS.length];
-  const skinColor = SKIN_TONES[seed % SKIN_TONES.length];
-  g.scale.setScalar(isChild ? 0.82 : 1.0);
-
-  const std = (key, color, extra = {}) => getMat(`cust_${key}_${color}`, () => new THREE.MeshStandardMaterial({ color, roughness: 0.7, ...extra }));
-  const skinMat = std('skin', skinColor, { roughness: 0.65 });
-  const clothMat = std('cloth', outfitColor);
-  const darkMat = std('dark', 0x212121, { roughness: 0.5 });
-
-  const body = new THREE.Mesh(getGeo('cust_body', () => new THREE.CylinderGeometry(0.26, 0.34, 0.82, 16)), clothMat);
-  body.position.y = 0.41; body.castShadow = true; g.add(body);
-
-  const head = new THREE.Mesh(getGeo('cust_head', () => new THREE.SphereGeometry(0.27, 18, 14)), skinMat);
-  head.position.y = 1.04; head.castShadow = true; g.add(head);
-
-  const eyeGeo = getGeo('cust_eye', () => new THREE.SphereGeometry(0.038, 8, 8));
-  const eyeL = new THREE.Mesh(eyeGeo, darkMat);
-  eyeL.position.set(-0.095, 1.06, 0.235);
-  const eyeR = new THREE.Mesh(eyeGeo, darkMat);
-  eyeR.position.set(0.095, 1.06, 0.235);
-  g.add(eyeL, eyeR);
-
-  const blushMat = getMat('cust_blush', () => new THREE.MeshBasicMaterial({ color: 0xFF8A80, transparent: true, opacity: 0.6 }));
-  const blushGeo = getGeo('cust_blush', () => new THREE.SphereGeometry(0.042, 8, 6));
-  const blushL = new THREE.Mesh(blushGeo, blushMat);
-  blushL.scale.set(1.2, 0.7, 0.4); blushL.position.set(-0.15, 1.0, 0.22);
-  const blushR = blushL.clone(); blushR.position.x = 0.15;
-  g.add(blushL, blushR);
-
-  const browMat = getMat('cust_brow', () => new THREE.MeshBasicMaterial({ color: 0x3E2723 }));
-  const browGeo = getGeo('cust_brow', () => new THREE.BoxGeometry(0.075, 0.018, 0.02));
-  const browL = new THREE.Mesh(browGeo, browMat);
-  browL.position.set(-0.095, 1.13, 0.245);
-  const browR = browL.clone(); browR.position.x = 0.095;
-  g.add(browL, browR);
-
-  if (isFemale) {
-    const hijabMat = std('hijab', isVip ? 0xFFD54F : 0xFFF8E1, { roughness: 0.65 });
-    const hijab = new THREE.Mesh(getGeo('cust_hijab', () => new THREE.SphereGeometry(0.29, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.54)), hijabMat);
-    hijab.position.y = 1.07; hijab.rotation.x = -0.35;
-    g.add(hijab);
-  } else {
-    const peciMat = std('peci', isElder ? 0xECEFF1 : 0x1A1A1A);
-    const peci = new THREE.Mesh(getGeo('cust_peci', () => new THREE.CylinderGeometry(0.21, 0.23, 0.15, 16)), peciMat);
-    peci.position.y = 1.26;
-    g.add(peci);
-  }
-
-  if (isFamily) {
-    const mini = new THREE.Mesh(getGeo('cust_mini', () => new THREE.CylinderGeometry(0.14, 0.18, 0.5, 12)), std('mini', 0xF9A825));
-    mini.position.set(0.38, 0.25, 0.1);
-    const miniHead = new THREE.Mesh(getGeo('cust_minihead', () => new THREE.SphereGeometry(0.15, 12, 10)), skinMat);
-    miniHead.position.set(0.38, 0.62, 0.1);
-    g.add(mini, miniHead);
-  }
-
-  if (isVip) {
-    const collar = new THREE.Mesh(
-      getGeo('cust_collar', () => new THREE.TorusGeometry(0.26, 0.035, 6, 16)),
-      getMat('cust_collar', () => new THREE.MeshStandardMaterial({ color: 0xFFD54F, metalness: 0.75, roughness: 0.2 }))
-    );
-    collar.rotation.x = Math.PI / 2; collar.position.y = 0.8;
-    g.add(collar);
-  }
-
-  // Only per-customer material (mutated on hover) -> disposed in disposeCustomer3D
-  const glow = new THREE.Mesh(
-    getGeo('cust_glow', () => new THREE.RingGeometry(0.38, 0.48, 24)),
-    new THREE.MeshBasicMaterial({ color: 0x66BB6A, side: THREE.DoubleSide, transparent: true, opacity: 0 })
-  );
-  glow.rotation.x = -Math.PI / 2; glow.position.y = 0.35;
-  glow.name = 'customerGlow';
-  g.add(glow);
-
-  g.userData.browL = browL;
-  g.userData.browR = browR;
-  g.userData.glow = glow;
-  return g;
-}
-
-export function disposeCustomer3D(group) {
-  group?.userData?.glow?.material?.dispose();
-}
-
-export function setCustomerExpression(group, mood) {
-  const { browL, browR } = group.userData;
-  if (!browL || !browR) return;
-  if (mood === 'impatient' || mood === 'angry') {
-    browL.rotation.z = -0.35; browR.rotation.z = 0.35;
-  } else if (mood === 'happy') {
-    browL.rotation.z = 0.22; browR.rotation.z = -0.22;
-  } else {
-    browL.rotation.z = 0; browR.rotation.z = 0;
-  }
-}
-
 export function disposeFoodCache() {
   _geoCache.forEach(g => g.dispose());
   _matCache.forEach(m => m.dispose());
@@ -366,6 +262,7 @@ export function disposeFoodCache() {
   _matCache.clear();
   _texCache.clear();
   disposeVesselCache();
+  disposeCustomerCache();
   disposePartsCache();
   disposeFoodTextures();
   _preloadPromise = null;

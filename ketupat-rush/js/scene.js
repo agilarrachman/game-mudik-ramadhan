@@ -83,6 +83,7 @@ export class Scene3D {
     this._worldTmp = new THREE.Vector3();
     this._ray = new THREE.Raycaster();
     this._ndcTmp = new THREE.Vector2();
+    this.customerBaseY = 0.52;
     this._custHitGeo = new THREE.CylinderGeometry(0.62, 0.62, 2.0, 12);
     this._custHitMat = new THREE.MeshBasicMaterial({ visible: false });
     this._lastFrameT = 0;
@@ -191,11 +192,13 @@ export class Scene3D {
       this.camera.fov = 52;
       this.camera.position.set(0, 5.35, 5.95);
       this.camera.lookAt(0, 1.0, -0.42);
+      this.customerBaseY = 0.52;
     } else {
       // Close 3/4 view so dishes are >= 110px wide on 1920x1080
       this.camera.fov = 40;
       this.camera.position.set(0, 4.15, 4.55);
       this.camera.lookAt(0, 1.0, 0.08);
+      this.customerBaseY = 0.36;
     }
     this.camera.updateProjectionMatrix();
   }
@@ -926,12 +929,12 @@ export class Scene3D {
     const slotsX = [-1.8, -0.9, 0, 0.9, 1.8];
     const x = slotsX[slotIdx % slotsX.length];
     const group = createCustomer3D(archetypeId, Math.floor(Math.random() * 10));
-    group.position.set(x - 1.4, 0.52, -1.45);
+    group.position.set(x - 1.4, this.customerBaseY, -1.45);
     group.userData.customerId = customerId;
     this.scene.add(group);
 
     const hit = new THREE.Mesh(this._custHitGeo, this._custHitMat);
-    hit.position.set(x - 1.4, 1.35, -1.45);
+    hit.position.set(x - 1.4, this.customerBaseY + 0.83, -1.45);
     hit.userData.customerId = customerId;
     this.scene.add(hit);
     this.customerHitboxes.push(hit);
@@ -1315,8 +1318,11 @@ export class Scene3D {
     for (const c of this.customers3D.values()) {
       c.group.position.x += (c.targetX - c.group.position.x) * 0.14;
       // Keep hitbox synced with customer position
-      if (c.hit) c.hit.position.x = c.group.position.x;
-      c.group.position.y = 0.52 + Math.abs(Math.sin(this.time * 3 + c.slotIdx)) * 0.03;
+      if (c.hit) {
+        c.hit.position.x = c.group.position.x;
+        c.hit.position.y = this.customerBaseY + 0.83;
+      }
+      c.group.position.y = this.customerBaseY + Math.abs(Math.sin(this.time * 3 + c.slotIdx)) * 0.03;
       const targetScale = c.hovered ? 1.08 : 1.0;
       c.group.scale.x += (targetScale - c.group.scale.x) * 0.2;
       c.group.scale.y += (targetScale - c.group.scale.y) * 0.2;
