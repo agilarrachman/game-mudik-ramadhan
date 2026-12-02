@@ -1153,7 +1153,6 @@ function animate(){
       if(keys['a']||keys['arrowleft'])ix-=1;if(keys['d']||keys['arrowright'])ix+=1;
       if(keys['w']||keys['arrowup'])iz-=1;if(keys['s']||keys['arrowdown'])iz+=1;
       var il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il;}
-      var run=(sprinting||keys['shift'])?1.45:1;
       var speed=8.6*speedMult()*run*(S.carrying?.88:1);
       var moving=il>.12;
       var prevX=playerPos.x,prevZ=playerPos.z;
