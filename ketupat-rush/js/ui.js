@@ -145,6 +145,14 @@ export class UI {
   }
 
   setPlateBUnlocked() { }
+
+  showDragHint(durationMs = 6000) {
+    const hint = document.getElementById('drag-hint');
+    if (!hint) return;
+    clearTimeout(this._dragHintTimer);
+    hint.classList.remove('faded');
+    this._dragHintTimer = setTimeout(() => hint.classList.add('faded'), durationMs);
+  }
   highlightActivePlate() { }
 
   setTrashState(armed, over) {

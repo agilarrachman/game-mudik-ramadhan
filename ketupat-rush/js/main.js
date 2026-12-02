@@ -3,7 +3,7 @@ import { Scene3D, MenuScene } from './scene.js';
 import { GameState, GUIDED_ORDER_COUNT } from './game.js';
 import { GestureGuide } from './tutorial.js';
 import { UI } from './ui.js';
-import { LOAD_TIPS, INGREDIENT_MAP } from './data.js';
+import { LOAD_TIPS } from './data.js';
 import { setTurbo, paintFrame, delay } from './food/sched.js';
 
 const urlParams = new URLSearchParams(window.location.search);
@@ -98,8 +98,6 @@ function bindCanvasPointerEvents(canvas) {
     const containerId = scene3D.pickNearestContainerScreen(e.clientX, e.clientY, isTouch ? 68 : 54) || scene3D.pickContainer(x, y);
     if (containerId) {
       dragState = { type: 'food', ingredientId: containerId, startX: e.clientX, startY: e.clientY, moved: false, isTouch };
-      const ing = INGREDIENT_MAP[containerId];
-      if (ing) document.getElementById('drag-hint').textContent = `${ing.name} — Rp ${ing.price.toLocaleString('id-ID')}`;
       return;
     }
 
@@ -344,6 +342,7 @@ async function startGame() {
 
   gameState.start();
   audio.startMusic();
+  ui.showDragHint();
 
   function loop(now) {
     gameLoopId = requestAnimationFrame(loop);

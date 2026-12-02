@@ -1377,6 +1377,11 @@ body {
   max-width: 92vw;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: opacity 0.6s ease;
+}
+
+.drag-hint.faded {
+  opacity: 0;
 }
 
 .toast-container {
@@ -1855,5 +1860,18 @@ body {
   .order-bubble[data-items="4"] .bf-name {
     min-height: 0;
     font-size: 12.5px;
+  }
+}
+
+@media (min-width: 601px) and (min-height: 541px) {
+  .unlock-strip {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 0.78rem;
+    padding: 4px 12px;
   }
 }
