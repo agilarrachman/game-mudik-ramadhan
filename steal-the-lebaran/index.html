@@ -117,16 +117,31 @@
     <header><h2 id="catTitle">📖 KATALOG — 20 item • Basic–Secret</h2><button class="xbtn" data-close="catModal" aria-label="Tutup">✕</button></header>
     <div class="body">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:10px;flex-wrap:wrap"><img class="hd-ic" src="assets/hd-ketupat.png" alt="Ketupat Basic"><img class="hd-ic" src="assets/hd-nastar.png" alt="Nastar"><img class="hd-ic" src="assets/hd-gift.png" alt="Kotak hadiah"><img class="hd-ic" src="assets/hd-lantern.png" alt="Lentera"><img class="hd-ic" src="assets/hd-crescent.png" alt="Bulan sabit Secret"><img class="hd-ic" src="assets/hd-baju.png" alt="Baju Lebaran"><img class="hd-ic" src="assets/hd-thr.png" alt="Amplop THR"><img class="hd-ic" src="assets/hd-mosque.png" alt="Masjid"><span style="font-weight:900;font-size:12.5px">20 hadiah: Basic • Rare • Legendary • Secret — lengkapi 15 katalog utama untuk membuka Ruangan Rahasia Mythic!</span></div>
-      <div class="catguide" aria-label="Penjelasan: tiap tier katalog ditemukan di ruangan mana">
+      <button class="guidebtn" id="btnGuide" type="button" aria-label="Buka info ruangan: di mana tiap tier katalog ditemukan">
+        <img class="gb-ic" src="assets/hd-portal.png" alt="">
+        <span class="gb-tx"><b>INFO RUANGAN</b><small>Di mana Basic, Rare, Legendary &amp; Secret ditemukan</small></span>
+        <span class="gb-arrow" aria-hidden="true">›</span>
+      </button>
+      <div style="font-weight:900" id="catProgText">0 / 20 ditemukan</div>
+      <div class="progbar"><i id="catProgBar"></i></div>
+      <div class="tabs" id="catTabs"></div>
+      <div class="grid" id="catGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- GUIDE MODAL (info ruangan per tier — dibuka dari tombol INFO RUANGAN di katalog) -->
+<div class="modal" id="guideModal" role="dialog" aria-label="Info ruangan: di mana tiap tier katalog ditemukan">
+  <div class="sheet" style="max-width:480px">
+    <header><h2>📍 INFO RUANGAN</h2><button class="xbtn" data-close="guideModal" aria-label="Tutup">✕</button></header>
+    <div class="body">
+      <div class="catguide">
+        <p class="cg-intro">Tiap tier katalog cuma bisa dicuri dari ruangannya sendiri — ini petanya:</p>
         <div class="cg-row"><span class="tag" style="background:#9aa3ad">Basic</span><p><b>📍 Ruangan Pemula</b> — label <b>BASIC</b>. Semua barang Basic (mutasi Basic) dicuri dari ruangan pertama ini. Langsung terbuka, tanpa syarat.</p></div>
         <div class="cg-row"><span class="tag" style="background:#2f7fe0">Rare</span><p><b>📍 Ruangan Penakluk</b> — label <b>RARE</b>. Barang Rare bermutasi Golden dikumpulkan di sini. Terbuka setelah kamu berhasil mengamankan 2 barang curian.</p></div>
         <div class="cg-row"><span class="tag" style="background:#f5a623">Legendary</span><p><b>📍 Ruangan Sang Legenda</b> — label <b>LEGEND</b>. Barang Legendary bermutasi Diamond hanya ada di ruangan ini. Terbuka setelah 5 barang curian berhasil diamankan.</p></div>
         <div class="cg-row"><span class="tag" style="background:#22242c">Secret</span><p><b>📍 Ruangan Rahasia Mythic</b> — label <b>SECRET</b>. Barang Secret bermutasi Celestial cuma bisa ditemukan di ruangan rahasia ini. Terbuka setelah 15 katalog utama terkumpul.</p></div>
       </div>
-      <div style="font-weight:900" id="catProgText">0 / 20 ditemukan</div>
-      <div class="progbar"><i id="catProgBar"></i></div>
-      <div class="tabs" id="catTabs"></div>
-      <div class="grid" id="catGrid"></div>
     </div>
   </div>
 </div>

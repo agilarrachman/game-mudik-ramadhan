@@ -5,6 +5,59 @@ terjaga, kabur dari **Penjaga Jahat** (monster golem batu bersayap), sampai ke
 Safe Zone, lalu buka hadiah. Versi ini hasil split file dari export artifact
 terbaru — lihat riwayat perubahan di bawah untuk apa yang berubah di tiap ronde.
 
+## Perubahan 2026-12-02 (v26: panduan tier katalog pindah ke tombol INFO RUANGAN + padding chip Legendary dirapikan)
+
+- **Panduan 4 baris tidak lagi selalu tampil di atas katalog.** Di HP
+  blok itu memenuhi layar sampai menutupi grid kartu di bawahnya.
+  Sekarang katalog hanya menampilkan satu tombol ringkas di atas grid
+  (`index.html` baris 120, `.guidebtn` di `css/style.css` baris 434):
+  **INFO RUANGAN** — "Di mana Basic, Rare, Legendary & Secret
+  ditemukan ›" (ikon gambar portal `assets/hd-portal.png`, tanpa
+  emoji). Grid kartu langsung terlihat di bawah tombol.
+- **Klik tombol itu membuka pop-out modal baru INFO RUANGAN**
+  (`#guideModal`, `index.html` baris 134) berisi penjelasan lengkap
+  keempat tier beserta syarat bukanya (isi sama seperti panduan lama:
+  Basic → Ruangan Pemula, Rare/Golden → Ruangan Penakluk setelah 2
+  barang curian, Legendary/Diamond → Ruangan Sang Legenda setelah 5,
+  Secret/Celestial → Ruangan Rahasia Mythic setelah 15 katalog utama).
+  Tombol ✕ (`data-close="guideModal"`) menutupnya dan kembali ke
+  katalog yang masih terbuka — handler-nya `data-close` generik yang
+  sudah ada (`js/game.js` baris 1021). Listener buka ada di
+  `js/game.js` baris 922.
+- **Padding chip Legendary dirapikan (akar masalahnya):** baris panduan
+  sekarang memakai grid dengan kolom chip **tetap** — 96px di desktop,
+  88px di HP (`css/style.css` baris 443 + media query baris 447) —
+  dengan padding yang sama persis di semua baris dan teks chip rata
+  tengah (`white-space:nowrap`), jadi teks Basic / Rare / Legendary /
+  Secret selalu mulai di posisi x yang sama. Sebelumnya baris memakai
+  flex sehingga chip "Legendary" yang paling panjang menggeser kolom
+  teks barisnya sendiri.
+- **Tidak berubah isinya:** label sumber ruangan di tiap kartu katalog
+  (`.card .src`) dan baris "Ditemukan di" (`#detRoom`, sekarang
+  `index.html` baris 156) tetap ada; `TIER_SOURCE` tetap satu-satunya
+  sumber pemetaan mutasi → ruangan.
+- **Dipertahankan:** semua v25 + v24 — penyebaran merata (ROOMS.items
+  ruangan 1–3 `['ketupat','nastar','lantern','giftbox','baju']`),
+  dock 1:1 sekali tap langsung pop-out (0 kode expand), judul
+  pop-out dinamis + tombol ✕, CHARACTER pop-out (PAKAI/DIPAKAI),
+  progres tersimpan `stl_save_v1` + RESET PROGRES di layar awal dan
+  di Markas, speed ×2, alert BELI SPEED sering, "barang curian"
+  (0 kata "ekstra"), looping v20, AMBIL di sebelah kanan avatar,
+  auto-buka 700 ms, tutorial 6 langkah, Hijab Pink v15 (ciput),
+  katalog 20 file, 4 skin penjaga, Secret tersembunyi sampai
+  15 katalog.
+
+**File yang berubah di ronde ini (v26):**
+
+| File | Sebelum | Sesudah | Yang berubah |
+|---|---|---|---|
+| `index.html` | 13.683 byte | 14.538 byte | Blok panduan `.catguide` di katalog diganti tombol `.guidebtn` `#btnGuide` (baris 120); modal baru `#guideModal` (baris 134–148); baris "Ditemukan di" `#detRoom` bergeser ke baris 156 |
+| `css/style.css` | 39.997 byte | 41.809 byte | Blok v29: `.guidebtn` + `.gb-ic` / `.gb-tx` / `.gb-arrow` (baris 434–440); `.catguide` / `.cg-row` grid kolom chip tetap 96px / 88px di HP (baris 441–447); `.card .src` tidak berubah (baris 425) |
+| `js/game.js` | 104.630 byte | 104.727 byte | Listener `#btnGuide` (baris 922); `catImg()` baris 61 tidak berubah |
+| `js/three.min.js` | 865.452 byte | 865.452 byte | Tidak berubah (hash MD5 sama) |
+| `assets/` + `assets/catalog/` | tidak berubah | tidak berubah | 15 gambar HD + 20 katalog transparan 480×480 tetap utuh (md5 identik dengan v25; semua 29 data-URI di export cocok — 1 tambahan: ikon portal di tombol INFO RUANGAN, sudah ada sebagai `assets/hd-portal.png`) |
+| `README.md` | 76.656 byte | 80.697 byte | Bagian v26 ini + baris "Penjelasan sumber ruangan di katalog" di tabel "Yang paling sering diubah" diperbarui (tombol INFO RUANGAN + modal #guideModal) |
+
 ## Perubahan 2026-12-02 (v25: penjelasan sumber ruangan di katalog)
 
 - **Katalog sekarang menjelaskan tiap tier ditemukan di ruangan mana.**
@@ -1002,7 +1055,7 @@ steal-the-lebaran/
 | Reveal Ruangan Rahasia Mythic (gempa + banner AWAS) | `js/game.js` baris 756 (`startSecretReveal()`) dan 762 (`updateSecretReveal()`); banner `#secretAlert` di `index.html` + `css/style.css` |
 | Kecepatan penjaga tiap ruangan (`patrol`, `chase`, `detect`, `reaction`, `attack`) | `js/game.js` baris 50, di dalam `guard:{...}` tiap ruangan |
 | Item yang muncul di tiap ruangan + peluang rarity (`items`, `pool`) | `js/game.js` baris 50, di dalam tiap ruangan |
-| Penjelasan sumber ruangan di katalog (panduan 4 baris + label kartu + "Ditemukan di" di detail) | `js/game.js` baris 883 (`TIER_SOURCE` — mutasi → ruangan + label), 889 (`tierSource()`), 890 (`renderCatalog()` — label `.src` di kartu, baris 902), 907 (`showDetail()` — `#detRoom` baris 914 + deskripsi ruangan spesifik untuk item belum ditemukan); panduan 4 baris di `index.html` baris 120 (`.catguide`), baris "Ditemukan di" `#detRoom` di `index.html` baris 141; CSS `.catguide` / `.cg-row` di `css/style.css` baris 425–429, `.card .src` baris 430 |
+| Penjelasan sumber ruangan di katalog (tombol INFO RUANGAN + label kartu + "Ditemukan di" di detail) | `js/game.js` baris 883 (`TIER_SOURCE` — mutasi → ruangan + label), 889 (`tierSource()`), 890 (`renderCatalog()` — label `.src` di kartu, baris 902), 907 (`showDetail()` — `#detRoom` baris 914 + deskripsi ruangan spesifik untuk item belum ditemukan), 922 (listener `#btnGuide` — buka modal INFO RUANGAN); tombol INFO RUANGAN di `index.html` baris 120 (`.guidebtn`), modal `#guideModal` di `index.html` baris 134, baris "Ditemukan di" `#detRoom` di `index.html` baris 156; CSS `.guidebtn` di `css/style.css` baris 434, `.catguide` / `.cg-row` grid kolom chip tetap 96px (88px di HP) di `css/style.css` baris 441–447, `.card .src` baris 425 |
 | Harga speed | `js/game.js` baris 93: `function speedCost(level){return 100*Math.pow(2,level-1);}` — level 1→2 = 100, 2→3 = 200, 3→4 = 400, 4→5 = 800, dst. (sejak v21; sebelumnya ×3, sebelum itu ×5) |
 | Pengingat BELI SPEED (sering) | `js/game.js` baris 1024 (`showSpeedAlert()`), 1030 (`nagSpeed()`, jeda minimum 15 detik, mati saat tutorial / speed maks), berkala 45 detik di `animate()`; pemicu: mencuri, barang diamankan, tertangkap, masuk ruangan baru |
 | Dock HP kotak 1:1 (sekali tap = langsung pop-out, tanpa expand) | `css/style.css` baris 435 (46×46 px, tanpa transisi lebar); `js/game.js` baris 1043–1044 (komentar penghapusan expand) — 0 `dockbtn.open` / `collapseDock` / `dockMQ`; judul pop-out: `#catTitle` (baris 891), `#speedTitle` (baris 940), RUANGAN / MARKAS (judul tetap di `index.html`) |
