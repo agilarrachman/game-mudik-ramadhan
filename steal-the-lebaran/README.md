@@ -5,6 +5,48 @@ terjaga, kabur dari **Penjaga Jahat** (monster golem batu bersayap), sampai ke
 Safe Zone, lalu buka hadiah. Versi ini hasil split file dari export artifact
 terbaru — lihat riwayat perubahan di bawah untuk apa yang berubah di tiap ronde.
 
+## Perubahan 2026-12-02 (v24: penyebaran barang curian merata di tiap ruangan)
+
+- **Penyebaran barang curian sekarang MERATA sesuai katalog.** Sebelumnya
+  tiap ruangan utama hanya berisi 3 dari 5 barang katalog utama, tidak
+  merata: Ruangan Pemula tanpa Baju + Kotak Hadiah, Ruangan Penakluk tanpa
+  Nastar + Lentera, Ruangan Sang Legenda tanpa Ketupat + Lentera. Sekarang
+  **ketiga ruangan utama masing-masing berisi KELIMA barang katalog utama
+  lengkap** — Ketupat, Nastar, Lentera (lampion), Kotak Hadiah, dan Baju
+  Lebaran — di `js/game.js` baris 51–53, `ROOMS.items` tiap ruangan
+  menjadi `['ketupat','nastar','lantern','giftbox','baju']`. Ruangan
+  Rahasia Mythic tetap berisi kelima barang Secret
+  `['crescent','mosque','bedug','thr','decor']` (baris 54).
+- **Posisi spawn sudah muat untuk 5 item.** `spotFrac` di `js/game.js`
+  baris 630 sudah punya 5 posisi
+  `[[-30,.3],[-11,.68],[12,.35],[32,.72],[-20,.52]]` (sejak v23), jadi
+  kelima item di tiap ruangan muncul di pedestal masing-masing tanpa
+  tumpang tindih — tidak ada perubahan posisi yang dibutuhkan.
+- **Mutasi tetap mengikuti ruangan, tidak diubah.** `rollReward()`
+  (`js/game.js` baris 80) tetap memakai pool per ruangan — Basic di
+  Pemula, Golden di Penakluk, Diamond di Legenda, Celestial di Secret —
+  jadi semua 20 entri katalog tetap bisa didapat seperti sebelumnya,
+  hanya saja sekarang tiap barang bisa dicuri dari ruangan mana pun
+  (dengan mutasi sesuai ruangan itu).
+- **Dipertahankan:** semua v23 — dock 1:1 sekali tap langsung pop-out
+  (0 kode expand), judul pop-out dinamis + tombol ✕, CHARACTER pop-out
+  (PAKAI/DIPAKAI), progres tersimpan `stl_save_v1` + RESET PROGRES di
+  layar awal dan di Markas, speed ×2, alert BELI SPEED sering, "barang
+  curian" (0 kata "ekstra"), looping v20, AMBIL di sebelah kanan avatar,
+  auto-buka 700 ms, tutorial 6 langkah, Hijab Pink v15 (ciput), katalog
+  20 file, 4 skin penjaga, Secret tersembunyi sampai 15 katalog.
+
+**File yang berubah di ronde ini (v24):**
+
+| File | Sebelum | Sesudah | Yang berubah |
+|---|---|---|---|
+| `js/game.js` | 103.796 byte | 103.852 byte | `ROOMS.items` ruangan 1–3 (baris 51–53) jadi `['ketupat','nastar','lantern','giftbox','baju']` — kelima barang utama di tiap ruangan; Secret (baris 54) tetap 5 spesial; `catImg()` baris 62 tidak berubah |
+| `index.html` | 12.428 byte | 12.428 byte | Tidak berubah (identik dengan v23, kecuali satu baris kosong) |
+| `css/style.css` | 39.127 byte | 39.127 byte | Tidak berubah — aturan mati (`#joy`, `.heroRow`, `body.ui-hidden`, dll.) tetap tidak disalin dari export |
+| `js/three.min.js` | 865.452 byte | 865.452 byte | Tidak berubah (hash MD5 sama) |
+| `assets/` + `assets/catalog/` | tidak berubah | tidak berubah | 15 gambar HD + 20 katalog transparan 480×480 tetap utuh (md5 identik dengan v23; semua 28 data-URI di export cocok) |
+| `README.md` | 69.572 byte | 72.620 byte | Bagian v24 ini (tabel "Yang paling sering diubah" tidak berubah — baris "Item yang muncul di tiap ruangan" sudah menunjuk baris 50) |
+
 ## Perubahan 2026-12-02 (v23: expand dock dihapus — sekali tap langsung pop-out)
 
 - **Expand dock DIHAPUS TOTAL.** Di v21/v22 tombol dock di HP (≤760 px /
