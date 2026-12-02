@@ -2,11 +2,9 @@ const CONFIG = {
   CAMERA_POS: { x: 0, y: 4.2, z: 7.5 },
   CAMERA_TARGET: { x: 0, y: 0.8, z: -10 },
   FOV_BASE: 60,
-  // Maksimum saat kecepatan tinggi
-  FOV_MAX: 72,
+  FOV_MAX: 84,
   PIXEL_RATIO_MAX: 2,
 
-  // Mode etalase halaman awal: mobil diam, jalan bergulir, kamera berayun
   MENU_SPEED: 12,
   MENU_CAM_FOV: 52,
   MENU_CAM_RADIUS: 6.4,
@@ -18,30 +16,30 @@ const CONFIG = {
   LANE_COUNT: 3,
   LANE_WIDTH: 2.2,
   ROAD_WIDTH: 8.0,
-  ROAD_LENGTH: 240,
-  ROAD_SEGMENTS: 4,
-  // 1 km = 400 unit dunia
+  ROAD_LENGTH: 360,
+  ROAD_SEGMENTS: 6,
   UNIT_PER_KM: 400,
 
   SPEED_START: 18,
-  SPEED_MAX: 52,
+  SPEED_KNEE: 52,
+  SPEED_MAX: 150,
   ACCEL: 0.45,
+  ACCEL_LATE: 0.55,
   OBSTACLE_SPEED: 8,
-  // Tampilan km/jam = speed * KMH_FACTOR
   KMH_FACTOR: 3.2,
 
-  SPAWN_DISTANCE: 140,
+  SPAWN_DISTANCE: 220,
   MIN_REACTION_T_START: 0.90,
-  MIN_REACTION_T_END: 0.55,
-  MIN_REACTION_T_MIN: 0.50,
+  MIN_REACTION_T_END: 0.45,
+  MIN_REACTION_T_MIN: 0.38,
   LANE_CHANGE_TIME: 0.15,
   OBSTACLE_MIN_LENGTH: 2.6,
   OBSTACLE_MAX_LENGTH: 4.6,
   OBSTACLE_MARGIN: 1.2,
 
-  // Peluang 2 jalur terisi bersamaan
   DENSITY_MIN: 0.0,
-  DENSITY_MAX: 0.4,
+  DENSITY_MAX: 0.5,
+  DENSITY_LATE_MAX: 0.85,
 
   HITBOX_SHRINK: 0.12,
 
@@ -79,8 +77,8 @@ const CONFIG = {
 
   DECORATION_POOL_SIZE: 60,
   TREE_TYPES: ['round', 'palm'],
-  FOG_NEAR: 60,
-  FOG_FAR: 180,
+  FOG_NEAR: 100,
+  FOG_FAR: 270,
 
   ENGINE_FREQ_MIN: 110,
   ENGINE_FREQ_MAX: 420,
@@ -117,7 +115,6 @@ const CONFIG = {
     { id: 'truck', label: 'Truk Bak Mini', w: 1.60, h: 1.70, l: 3.8, minKm: 8 },
   ],
 
-  // Batas atas delta time agar loop tidak loncat jauh
   DELTA_MAX: 0.050,
 
   SPAWN_SIM_COUNT: 1000,

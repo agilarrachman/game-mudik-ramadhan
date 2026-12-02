@@ -12,7 +12,6 @@
   let noiseBuf = null;
 
   let enabled = true;
-  // idle | menu | playing | paused | over
   let mode = 'idle';
 
   let engineOsc1 = null, engineOsc2 = null, engineFilter = null, engineLfo = null;
@@ -65,7 +64,6 @@
   function unlock() {
     if (!ensureCtx()) return;
     if (ctx.state === 'suspended') ctx.resume();
-    // Trik iOS: putar buffer kosong agar audio terbuka
     try {
       const b = ctx.createBuffer(1, 1, 22050);
       const s = ctx.createBufferSource();
@@ -74,7 +72,6 @@
     if (mode === 'menu' || mode === 'playing' || mode === 'paused') startMusicScheduler();
   }
 
-  // Audio baru aktif setelah interaksi pertama pengguna (aturan autoplay browser)
   ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev =>
     window.addEventListener(ev, unlock, { passive: true, capture: true })
   );
@@ -146,7 +143,6 @@
 
     eg.gain.value = 0.14;
     engineLfo.type = 'sine';
-    // Getaran "putt-putt" mesin
     engineLfo.frequency.value = 14;
     lfoDepth.gain.value = 0.05;
     engineLfo.connect(lfoDepth);
@@ -188,14 +184,12 @@
     { root: 87.31, notes: [174.61, 220.00, 261.63] },
     { root: 98.00, notes: [196.00, 246.94, 293.66] },
   ];
-  // 4 bar x 8 langkah, -1 = jeda
   const MELODY = [
     [2, -1, 4, 2, 3, -1, 2, 0],
     [1, -1, 2, 0, 1, -1, 2, 4],
     [0, -1, 2, 3, 2, -1, 0, -1],
     [3, -1, 4, 5, 4, -1, 3, 2],
   ];
-  // Pengali nada dasar, 0 = jeda
   const BASS = [1, 0, 1, 0, 1.5, 0, 1, 0];
 
   let schedTimer = null;
@@ -335,7 +329,6 @@
     if (mode !== 'playing') return;
     mode = 'paused';
     setEngine(false);
-    // Musik dipelankan saat jeda
     setMusicLevel(0.25, 0.1);
   }
 
@@ -368,7 +361,6 @@
   function isEnabled() { return enabled; }
 
   window.Audio3D = {
-    // Kompatibel dengan pemanggil lama
     resume: unlock,
     unlock,
     startMenuMusic, startGame, pauseGame, resumeGame, stopGame, gameOver,

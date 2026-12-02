@@ -70,7 +70,6 @@
     return CITIES.surabaya;
   }
 
-  // Aturan keras: |x| < 8 khusus jalan & bahu, minX = 8 + 0.8*h + r, bukit di |x| > 45
   function hitungPosisiLateralAman(side, height, radius, layer) {
     const h = height || 1.0;
     const r = radius || 0.5;
@@ -142,7 +141,6 @@
     if (!clouds) return;
     clouds.forEach(c => {
       c.position.x += c.userData.speedX * dt;
-      // Gerak lambat ke arah kamera
       c.position.z += speedZ * 0.15;
       if (c.position.x > 80) c.position.x = -80;
       if (c.position.z > 20) c.position.z -= CONFIG.ROAD_LENGTH + 20;
@@ -676,8 +674,7 @@
 
   function initDecoPool(sc) {
     scene = sc;
-    // Pool besar agar tidak ada alokasi baru saat gameplay
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 150; i++) {
       const type = ALL_DECO_TYPES[i % ALL_DECO_TYPES.length];
       const obj = buatDekorasiObject(type);
       scene.add(obj);
@@ -691,7 +688,6 @@
         return decorPool[i];
       }
     }
-    // Fallback ke objek non-aktif apa saja jika tipe yang dicari habis
     for (let i = 0; i < decorPool.length; i++) {
       if (!decorPool[i].visible) return decorPool[i];
     }
@@ -867,7 +863,7 @@
     recycleDekorasi(8.0);
 
     const frontZ = -CONFIG.SPAWN_DISTANCE;
-    if (Math.random() < 0.18) {
+    if (Math.random() < 0.18 * Math.max(1, deltaSpeed / 0.87)) {
       const city = CITIES[currentCityKey] || CITIES.jakarta;
       spawnDekorasi(frontZ - Math.random() * 15, city);
     }
