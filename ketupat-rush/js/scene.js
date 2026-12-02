@@ -1094,7 +1094,7 @@ export class Scene3D {
   getCustomerScreenPos(customerId) {
     const c = this.customers3D.get(customerId);
     if (!c) return null;
-    return this._projectToScreen(new THREE.Vector3(c.group.position.x, c.group.position.y + 1.38, c.group.position.z));
+    return this._projectToScreen(new THREE.Vector3(c.group.position.x, this.customerBaseY + 1.38, c.group.position.z));
   }
 
   getTableTopScreenY() {
