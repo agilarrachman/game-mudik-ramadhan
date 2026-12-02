@@ -5,6 +5,272 @@ terjaga, kabur dari **Penjaga Jahat** (monster golem batu bersayap), sampai ke
 Safe Zone, lalu buka hadiah. Versi ini hasil split file dari export artifact
 terbaru — lihat riwayat perubahan di bawah untuk apa yang berubah di tiap ronde.
 
+## Perubahan 2026-12-02 (v23: expand dock dihapus — sekali tap langsung pop-out)
+
+- **Expand dock DIHAPUS TOTAL.** Di v21/v22 tombol dock di HP (≤760 px /
+  landscape pendek) berbentuk kotak 1:1 dan butuh dua ketuk: ketuk pertama
+  meng-expand tombol ke bentuk berlabel, ketuk kedua baru menjalankan aksinya,
+  lalu expand menutup sendiri setelah ±4,5 detik. Sekarang tidak ada lagi
+  langkah expand: **sekali ketuk langsung membuka pop-out (modal) milik
+  tombol itu**. Yang dihapus: blok CSS `.dockbtn.open` (3 aturan, termasuk
+  transisi lebar), dan seluruh gerbang expand di `js/game.js` (`dockMQ`,
+  `collapseDock()`, listener capture di `#dock`, timer 4,5 detik, dan
+  listener `document` penutup dock) — 0 referensi `dockbtn.open` /
+  `collapseDock` / `dockMQ` di semua file. Komentar penjelas di game.js
+  baris 1030–1035 mencatat penghapusan ini.
+- **Tombol dock di HP tetap kotak 1:1 yang ringkas** — `css/style.css`
+  baris 435: `#dock .dockbtn{width:46px;height:46px;min-height:46px;...}`
+  (tanpa transisi lebar lagi), ikon 32 px, label `.txt` disembunyikan.
+  Di layar besar dock tetap berlabel penuh dan langsung membuka pop-out
+  seperti biasa.
+- **Info expand pindah ke judul pop-out.** Label + subjudul yang dulu
+  tampil saat tombol meng-expand sekarang menjadi judul tiap pop-out:
+  - **KATALOG** — judul dinamis `#catTitle` (`index.html` baris 117,
+    diisi `renderCatalog()` `js/game.js` baris 880): "📖 KATALOG —
+    X / 20 item • Basic–Secret".
+  - **BELI SPEED** — judul dinamis `#speedTitle` (`index.html`
+    baris 154, diisi `renderSpeedShop()` baris 927): "⚡ BELI SPEED —
+    Lv X • BISA BELI! Y koin" (kalau koin cukup) atau "• berikutnya
+    Y koin"; "⚡ BELI SPEED — Lv MAX" kalau sudah Lv 10.
+  - **RUANGAN** — judul tetap "RUANGAN — Pemula – Legenda"
+    (`index.html` baris 146).
+  - **MARKAS** — judul tetap "MARKAS — Luck & Etalase"
+    (`index.html` baris 162).
+  - **CHARACTER** — baru punya pop-out sendiri `#outfitModal`
+    (`index.html` baris 168, judul dinamis `#outfitTitle` baris 170:
+    "CHARACTER — <nama character aktif>"), berisi daftar 4 gaya
+    (`renderOutfits()` `js/game.js` baris 991) dengan tombol
+    **PAKAI** / **DIPAKAI**; memilih gaya langsung memakainya
+    (`setOutfit()` baris 985), menyimpan progres seperti sebelumnya,
+    dan memperbarui judul + baris jadi DIPAKAI. Sebelumnya tombol
+    CHARACTER langsung berganti gaya tanpa pop-out.
+- **Semua pop-out punya tombol ✕** (`class="xbtn" data-close="..."`),
+  termasuk pop-out CHARACTER yang baru.
+- **Dipertahankan:** semua v22 — progres tersimpan `stl_save_v1`
+  (banner + RESET PROGRES di layar awal dan di Markas via
+  `renderUpgrades()` baris 964), speed ×2 (baris 93), alert BELI SPEED
+  sering, "barang curian" (0 kata "ekstra"), looping v20, AMBIL di
+  sebelah kanan avatar, auto-buka 700 ms, tutorial 6 langkah, Hijab
+  Pink v15 (ciput), katalog 20 file, 4 skin penjaga, Secret
+  tersembunyi sampai 15 katalog.
+
+**File yang berubah di ronde ini (v23):**
+
+| File | Sebelum | Sesudah | Yang berubah |
+|---|---|---|---|
+| `index.html` | 11.960 byte | 12.428 byte | Judul pop-out baru: `#catTitle` (baris 117), "RUANGAN — Pemula – Legenda" (baris 146), `#speedTitle` (baris 154), "MARKAS — Luck & Etalase" (baris 162); modal CHARACTER baru `#outfitModal` + `#outfitTitle` (baris 168–170) |
+| `css/style.css` | 39.473 byte | 39.127 byte | 3 aturan `.dockbtn.open` dihapus; aturan kotak 46×46 (baris 435) dipertahankan tanpa transisi lebar |
+| `js/game.js` | 103.340 byte | 103.796 byte | `renderOutfits()` baru (baris 991) + handler `btnOutfit` membuka `#outfitModal`; judul dinamis `catTitle` (baris 880) + `speedTitle` (baris 927); seluruh gerbang expand dihapus (`dockMQ`/`collapseDock()`/timer 4,5 detik, dulu baris 1014–1031); `catImg()` baris 62 dikembalikan |
+| `js/three.min.js` | 865.452 byte | 865.452 byte | Tidak berubah (hash MD5 sama) |
+| `assets/` + `assets/catalog/` | tidak berubah | tidak berubah | 15 gambar HD + 20 katalog transparan 480×480 tetap utuh (md5 identik dengan v22) |
+| `README.md` | 65.042 byte | 69.572 byte | Bagian v23 ini + baris dock dan outfit di tabel "Yang paling sering diubah" diperbarui + nomor baris tabel diperbarui |
+
+## Perubahan 2026-12-01 (v22: progres tersimpan di localStorage + tombol RESET PROGRES)
+
+- **Progres sekarang tersimpan otomatis di browser ini**
+  (`js/game.js` baris 104 `SAVE_KEY='stl_save_v1'`, baris 105
+  `saveProgress()`, baris 112 `loadProgress()`): koin, koleksi
+  katalog (per kunci `base_mutasi`, jadi mutasi ikut tersimpan) +
+  hitungan, level speed, upgrade markas (luck/etalase), outfit yang
+  dipilih, jumlah barang curian yang diamankan (`escapes`), curian,
+  tertangkap, putaran (`loops`), status Ruangan Rahasia
+  (`secretRevealed`), dan status pengumuman ruangan. Yang TIDAK
+  disimpan: posisi pemain dan barang yang sedang dibawa — tiap buka
+  game selalu mulai dari Zona Aman dengan tangan kosong.
+- **Kapan tersimpan:** `saveProgress()` dipanggil lewat
+  `updateHUD()` di semua jalur progres (koleksi hadiah, beli speed,
+  upgrade markas, tertangkap, ruangan terbuka), di `showWinDone()`
+  (`js/game.js` baris 847 — `loops++` disimpan SEBELUM putaran
+  direset), plus darurat saat tab disembunyikan
+  (`visibilitychange`) dan saat tab ditutup (`beforeunload`).
+  `loadProgress()` dipanggil di BOOT (`js/game.js` baris 1310)
+  SEBELUM `buildWorld()`, jadi gerbang ruangan dan reveal Secret
+  dipulihkan dari simpanan; kalau simpanan sudah mereveal Secret,
+  ruangan itu langsung terlihat tanpa gempa ulang.
+- **Banner ringkasan simpanan di layar awal**
+  (`index.html` baris 94 `#saveInfo`, `js/game.js` baris 143
+  `refreshSaveInfo()`, CSS `css/style.css` baris 425): kalau ada
+  progres, muncul teks "Progres tersimpan di browser ini: X / 20
+  katalog • Y koin • Speed Lv Z" (ditambah "• Putaran ke-N" kalau
+  sudah pernah tamat). Banner dan tombol reset tersembunyi kalau
+  belum ada progres sama sekali (masih 150 koin / 0 katalog / Lv 1).
+- **Tombol RESET PROGRES** (`index.html` baris 95 `#btnResetSave`,
+  CSS baris 426): ada di layar awal, di bawah banner simpanan.
+  Diklik → dialog konfirmasi **"Reset Progres?"**
+  (`index.html` baris 196 `#resetModal`, `js/game.js` baris 150
+  `showResetConfirm()`): **BATAL** menutup dialog tanpa mengubah
+  apa pun, **YA, RESET** menjalankan `doResetProgress()` (baris
+  151) — hapus simpanan `stl_save_v1`, jalankan `resetRun()`,
+  `loops` kembali 0, outfit kembali ke gaya pertama, lalu simpan
+  kondisi segar. Catatan: di artifact ini tombol reset HANYA ada di
+  layar awal — menu Markas (Upgrade Markas) belum punya tombol
+  reset sendiri; handler YA, RESET memang menutup modal Markas juga
+  kalau sedang terbuka. Kalau mau tombol reset di dalam Markas juga,
+  itu perlu edit artifact lagi.
+- **Tutorial tidak ikut ke-reset:** kunci tutorial
+  `stl_tutorial_done_v1` (`js/game.js` baris 1212 `TUT_KEY`)
+  terpisah dari `stl_save_v1` dan TIDAK disentuh `resetRun()`
+  (looping 20/20) maupun `doResetProgress()` — pemain yang sudah
+  menyelesaikan tutorial tidak akan melihat tutorial lagi setelah
+  reset atau setelah tamat dan main lagi dari awal.
+- **Looping + simpanan:** setelah 20/20 dan MAIN LAGI DARI AWAL,
+  putaran baru mulai 0/20 dan progres putaran baru itu ikut
+  tersimpan (koin 150, speed Lv 1, dst.) — jadi menutup browser di
+  tengah putaran ke-2 lalu membukanya lagi tetap lanjut dari posisi
+  terakhir, bukan dari nol.
+- **Dipertahankan:** semua v21 — speed ×2 (baris 92), alert BELI
+  SPEED sering (baris 992/998), "barang curian" di semua teks pemain
+  (0 kata "ekstra"), dock HP kotak 1:1 expandable (baris
+  1014/1016), looping v20 (dialog GAME SELESAI + `resetRun()` +
+  MAIN LAGI DARI AWAL), AMBIL di sebelah kanan avatar (baris 704,
+  radius 2,6 unit, tanpa emoji), hiasan gantung Zona Aman terhapus,
+  hadiah auto-buka 700 ms setelah barang diamankan (0 referensi
+  `btnOpen`), semua tombol tanpa emoji, tutorial 6 langkah +
+  `localStorage stl_tutorial_done_v1`, Hijab Pink v15 (ciput putih,
+  gamis abu-abu gelap — BUKAN gaya hijab halus tanpa ciput yang
+  pernah ditolak user), katalog 20 file, 4 skin penjaga + nama +
+  glow + ukuran berjenjang [0.82, 1.0, 1.28, 1.65], Secret room
+  tersembunyi + reveal gempa di katalog ke-15, nama room baru, hero
+  row tetap dihapus, dock kanan, tombol LARI tetap dihapus, teks
+  mobile kecil, tombol CHARACTER, joystick transparan tak terlihat
+  fullscreen, Three.js lokal, 0 jejak Tung Tung/sahur, dialog
+  Tutorial Completed z-index 70 (dialog GAME SELESAI z-index 72).
+  `catImg()` tetap di `js/game.js` baris 61. Aturan CSS mati
+  `#btnHideUI` (tombol sembunyi-UI v13 yang sudah dihapus) tidak
+  ikut disalin ke folder ini.
+
+**File yang berubah di ronde ini (v22):**
+
+| File | Sebelum | Sesudah | Yang berubah |
+|---|---|---|---|
+| `index.html` | 11.073 byte | 11.960 byte | `#saveInfo` + `#btnResetSave` di layar awal (baris 94–95); modal `#resetModal` "Reset Progres?" dengan BATAL / YA, RESET (baris 196–205) |
+| `css/style.css` | 38.951 byte | 39.473 byte | Blok v24: `#saveInfo` (baris 425) + `#btnResetSave` (baris 426); aturan mati `#btnHideUI` dihapus |
+| `js/game.js` | 98.143 byte | 103.340 byte | Blok SIMPAN PROGRES (baris 104–157): `SAVE_KEY`, `saveProgress()`, `loadProgress()`, `refreshSaveInfo()`, `showResetConfirm()`, `doResetProgress()`; `loadProgress()` di BOOT baris 1310; `S.loops++` + `saveProgress()` di `showWinDone()` baris 849; `catImg()` baris 61 dikembalikan |
+| `js/three.min.js` | 865.452 byte | 865.452 byte | Tidak berubah (hash MD5 sama) |
+| `assets/` + `assets/catalog/` | tidak berubah | tidak berubah | 15 gambar HD + 20 katalog transparan 480×480 tetap utuh (md5 identik dengan v21) |
+| `README.md` | 58.870 byte | 65.042 byte | Bagian v22 ini + baris baru "Progres tersimpan" di tabel "Yang paling sering diubah" + nomor baris tabel diperbarui (bergeser karena blok simpan progres) |
+
+## Perubahan 2026-12-01 (v21: harga speed ×2 + alert BELI SPEED sering + "barang curian" + dock HP kotak 1:1)
+
+- **Harga BELI SPEED turun dari ×3 jadi ×2** (`js/game.js` baris
+  93 `speedCost()`): `100*Math.pow(2,level-1)` — tangga harga
+  100 → 200 → 400 → 800 → 1.600 → 3.200 … koin sampai
+  maksimum Lv 10 (`MAX_SPEED_LEVEL`, baris 92), tetap +10% speed
+  per level (`speedMult()`, baris 94). Teks tangga harga di toko
+  speed ikut diperbarui ("Harga naik 2× tiap level: 100 → 200 →
+  400 → 800 → 1.600 → 3.200 …").
+- **Pengingat BELI SPEED muncul jauh lebih sering**
+  (`js/game.js` baris 920 `showSpeedAlert()`, baris 926
+  `nagSpeed()`): tiap mencuri, tiap berhasil mengamankan barang
+  curian, tiap tertangkap, tiap masuk ruangan baru, dan berkala
+  tiap ±45 detik selama bermain (cek di `animate()`, baris 1107)
+  — supaya pemain tahu mau lari cepat harus beli speed dulu.
+  Jeda minimum 15 detik antar pengingat, tidak muncul saat
+  tutorial berjalan, dan berhenti total setelah speed mencapai
+  level maksimum.
+- **Kata "ekstraksi" diganti "barang curian" di semua teks pemain**
+  (0 kata "ekstra" di `index.html`/`css/style.css`/`js/game.js`):
+  syarat pintu di `unlockText()` (`js/game.js` baris 60) sekarang
+  berbunyi "Pintu ini bisa terbuka kalau kamu berhasil curi X
+  barang (barang curian yang sudah kamu amankan: Y)"; toast sukses
+  "Barang curian ke-N berhasil diamankan!"; label statistik dialog
+  GAME SELESAI jadi "Barang Curian"; header Peta Ruangan jadi
+  "Barang curian yang berhasil kamu amankan". Nama variabel internal
+  (`S.escapes`, `onExtracted()`) tidak diubah — hanya teks yang
+  dilihat pemain.
+- **Dock di HP jadi kotak persegi 1:1 berisi ikon saja**
+  (`css/style.css` baris 406 blok v23, `js/game.js` baris 939
+  `dockMQ` + baris 941 `collapseDock()`): di layar kecil
+  (lebar ≤760 px atau landscape pendek) tiap tombol dock (KATALOG,
+  BELI SPEED, RUANGAN, MARKAS, CHARACTER) menyusut jadi kotak
+  46×46 px berisi ikon saja, supaya tidak menutupi setengah layar,
+  tombol AMBIL, atau jalan karakter. Klik pertama pada kotak
+  meng-expand tombol itu ke bentuk berlabel seperti biasa; klik
+  kedua (saat sudah expand) menjalankan aksinya. Expand menutup
+  sendiri setelah ±4,5 detik, saat tombol lain diklik, atau saat
+  area lain disentuh. Di layar besar dock tetap berlabel penuh dan
+  klik langsung menjalankan aksi seperti sebelumnya.
+- **Dipertahankan:** game looping v20 (dialog GAME SELESAI +
+  `resetRun()` + MAIN LAGI DARI AWAL), AMBIL di sebelah kanan
+  avatar (proyeksi `tutProject()`, radius 2,6 unit, tanpa emoji),
+  hiasan gantung Zona Aman terhapus, hadiah auto-buka 700 ms
+  setelah barang diamankan (0 referensi `btnOpen`), semua tombol
+  tanpa emoji, tutorial 6 langkah + `localStorage
+  stl_tutorial_done_v1` (baris 1137), Hijab Pink v15 (ciput putih,
+  gamis abu-abu gelap — BUKAN gaya hijab halus tanpa ciput yang
+  pernah ditolak user), katalog 20 file, 4 skin penjaga + nama +
+  glow + ukuran berjenjang [0.82, 1.0, 1.28, 1.65], Secret room
+  tersembunyi + reveal gempa di katalog ke-15, nama room baru, hero
+  row tetap dihapus, dock kanan, tombol LARI tetap dihapus, teks
+  mobile kecil, tombol CHARACTER, joystick transparan tak terlihat
+  fullscreen, Three.js lokal, 0 jejak Tung Tung/sahur, dialog
+  Tutorial Completed z-index 70 (dialog GAME SELESAI z-index 72).
+  `catImg()` tetap di `js/game.js` baris 62.
+
+**File yang berubah di ronde ini (v21):**
+
+| File | Sebelum | Sesudah | Yang berubah |
+|---|---|---|---|
+| `index.html` | 11.073 byte | 11.073 byte | Tidak berubah |
+| `css/style.css` | 37.743 byte | 38.951 byte | Blok v23: dock HP kotak 46×46 px ikon-only + `.open` meng-expand ke bentuk berlabel |
+| `js/game.js` | 95.750 byte | 98.143 byte | `speedCost()` ×2 (baris 93); `showSpeedAlert()`/`nagSpeed()` (baris 920/926) + pemicu sering; `unlockText()` "barang curian" (baris 60); blok dock expand (`dockMQ` baris 939, `collapseDock()` baris 941); `catImg()` baris 62 dikembalikan |
+| `js/three.min.js` | 865.452 byte | 865.452 byte | Tidak berubah (hash MD5 sama) |
+| `assets/` + `assets/catalog/` | tidak berubah | tidak berubah | 15 gambar HD + 20 katalog transparan 480×480 tetap utuh (md5 identik dengan v20) |
+| `README.md` | 53.876 byte | 58.870 byte | Bagian v21 ini + nomor baris tutorial, looping, AMBIL, reveal, spawn item dan setOutfit di tabel "Yang paling sering diubah" diperbarui + baris dock kotak dan alert speed baru |
+
+## Perubahan 2026-12-01 (v20: game looping — dialog GAME SELESAI + MAIN LAGI DARI AWAL)
+
+- **Game sekarang looping:** begitu katalog ke-20 terkumpul dan
+  hadiah terakhir ditekan KOLEKSI, toast TAMAT lama digantikan
+  dialog **"GAME SELESAI — TAMAT!"** (`index.html` baris 183,
+  `css/style.css` baris 385 `#winDone`, `js/game.js` baris 779
+  `showWinDone()`). Dialog berisi ringkasan putaran — koin akhir,
+  jumlah ekstraksi, curian, berapa kali tertangkap — plus tombol
+  **MAIN LAGI DARI AWAL**. Dialog muncul 900 ms setelah KOLEKSI
+  terakhir, dengan fanfare dua kali.
+- **Reset tanpa reload** (`js/game.js` baris 791 `resetRun()`,
+  dipanggil tombol `btnWinAgain` baris 803): katalog kembali 0/20,
+  koin kembali 150, speed kembali Lv 1, upgrade markas (luck &
+  etalase) kosong lagi, ekstraksi/curian/tertangkap nol, Ruangan
+  Penakluk dan Sang Legenda terkunci lagi, Ruangan Rahasia Mythic
+  bersembunyi lagi di balik tebing (`secretGroup.visible=false`,
+  `secretCover` kembali ke posisi awal), etalase markas kosong
+  (`refreshStands()`), pemain kembali ke titik spawn Zona Aman
+  (0, 0, 22), lalu toast "PUTARAN KE-2 DIMULAI!" (penghitung
+  putaran `S.loops` naik tiap loop). Yang sengaja **TIDAK**
+  direset: character pilihan pemain (`S.outfit`) dan status
+  tutorial selesai (`localStorage stl_tutorial_done_v1`).
+- **Loop kedua bisa membuka Secret lagi:** setelah reset,
+  `S.secretRevealed`/`secretRevealing` dan `reveal.*` dikembalikan
+  ke awal, jadi mengumpulkan 15 katalog di putaran baru memicu
+  lagi reveal gempa + banner AWAS seperti putaran pertama.
+- **Dipertahankan:** AMBIL di sebelah kanan avatar (proyeksi
+  `tutProject()`, radius 2,6 unit, tanpa emoji), hiasan gantung
+  Zona Aman terhapus, hadiah auto-buka 700 ms setelah ekstraksi
+  (0 referensi `btnOpen`), semua tombol tanpa emoji, tutorial 6
+  langkah + `localStorage stl_tutorial_done_v1` (baris 1105),
+  Hijab Pink v15 (ciput putih, gamis abu-abu gelap — BUKAN gaya
+  hijab halus tanpa ciput yang pernah ditolak user), katalog 20
+  file, speed ×3, 4 skin penjaga + nama + glow + ukuran berjenjang
+  [0.82, 1.0, 1.28, 1.65], Secret room tersembunyi + reveal gempa
+  di katalog ke-15, nama room baru, hero row tetap dihapus, dock
+  kanan, tombol LARI tetap dihapus, teks mobile kecil, tombol
+  CHARACTER, joystick transparan tak terlihat fullscreen, Three.js
+  lokal, 0 jejak Tung Tung/sahur, dialog Tutorial Completed
+  z-index 70 (dialog GAME SELESAI z-index 72). `catImg()` tetap
+  di `js/game.js` baris 62.
+
+**File yang berubah di ronde ini (v20):**
+
+| File | Sebelum | Sesudah | Yang berubah |
+|---|---|---|---|
+| `index.html` | 10.698 byte | 11.073 byte | Dialog `#winDone` baru (GAME SELESAI — TAMAT!, `#winStats`, `#winLoop`, tombol MAIN LAGI DARI AWAL) |
+| `css/style.css` | 36.742 byte | 37.743 byte | Blok v20: `#winDone` (z-index 72) + `#winStats` (grid 4 kolom ringkasan) |
+| `js/game.js` | 93.269 byte | 95.750 byte | `S.loops` baru; toast TAMAT diganti `setTimeout(showWinDone,900)`; blok GAME SELESAI → LOOPING (`showWinDone()` baris 779, `resetRun()` baris 791, listener `btnWinAgain` baris 803); `catImg()` baris 62 dikembalikan |
+| `js/three.min.js` | 865.452 byte | 865.452 byte | Tidak berubah (hash MD5 sama) |
+| `assets/` + `assets/catalog/` | tidak berubah | tidak berubah | 15 gambar HD + 20 katalog transparan 480×480 tetap utuh (md5 identik dengan v19) |
+| `README.md` | 49.914 byte | 53.876 byte | Bagian v20 ini + nomor baris tutorial dan reveal di tabel "Yang paling sering diubah" diperbarui (bergeser +36 baris setelah blok looping) |
+
 ## Perubahan 2026-12-01 (v19: tombol AMBIL di sebelah avatar)
 
 - **Tombol AMBIL pindah dari tengah bawah ke sebelah kanan avatar**
@@ -632,23 +898,27 @@ steal-the-lebaran/
 
 | Mau ubah apa | File & baris |
 |---|---|
-| Tutorial pemain baru (6 langkah, panah + ring, localStorage) | `js/game.js` baris 1069 (`var TUT_KEY='stl_tutorial_done_v1'`, `TUT_STEPS` baris 1073, `startTutorial()` baris 1081, `updateTutorialFrame()` baris 1128); reset: `localStorage.removeItem('stl_tutorial_done_v1')` di Console lalu refresh |
-| Tombol AMBIL kontekstual (di sebelah kanan avatar, muncul saat dekat item) | `js/game.js` baris 638 (`updateActionButton()`, dipanggil tiap frame di `animate()`), radius 2,6 unit (`nearestItem()` baris 633); CSS `#btnAction` / `.show` di `css/style.css` baris 389 |
+| Progres tersimpan (localStorage, per browser) | `js/game.js` baris 105 (`SAVE_KEY='stl_save_v1'`), 106 (`saveProgress()`, dipanggil lewat `updateHUD()` + `visibilitychange`/`beforeunload`), 113 (`loadProgress()`, di BOOT baris 1314 sebelum `buildWorld()`), 144 (`refreshSaveInfo()` — banner `#saveInfo` di `index.html` baris 95), 152 (`doResetProgress()` — dialog `#resetModal` baris 205, BATAL / YA, RESET); tutorial `stl_tutorial_done_v1` terpisah dan tidak ikut ke-reset |
+| Tutorial pemain baru (6 langkah, panah + ring, localStorage) | `js/game.js` baris 1216 (`var TUT_KEY='stl_tutorial_done_v1'`, `TUT_STEPS` baris 1220, `startTutorial()` baris 1228, `updateTutorialFrame()` baris 1275); reset: `localStorage.removeItem('stl_tutorial_done_v1')` di Console lalu refresh |
+| Game looping (GAME SELESAI + MAIN LAGI DARI AWAL) | `js/game.js` baris 849 (`showWinDone()`), 862 (`resetRun()`), 874 (listener `btnWinAgain`); dialog `#winDone` di `index.html` baris 194, CSS `#winDone` di `css/style.css` baris 402 |
+| Tombol AMBIL kontekstual (di sebelah kanan avatar, muncul saat dekat item) | `js/game.js` baris 706 (`updateActionButton()`, dipanggil tiap frame di `animate()`), radius 2,6 unit (`nearestItem()` baris 701); CSS `#btnAction` / `.show` di `css/style.css` baris 402 |
 | Hadiah auto-buka di Zona Aman (tanpa tombol BUKA) | `js/game.js`: `onExtracted()` memanggil `openOpening()` setelah 700 ms, `doOpenAnimation()`; 0 referensi `btnOpen` |
-| Daftar ruangan (nama, warna lantai, tingkat kesulitan, syarat buka) | `js/game.js` baris 50 (`var ROOMS=[...]`) — 4 ruangan: Ruangan Pemula (buka, 0), Ruangan Penakluk (2 ekstraksi), Ruangan Sang Legenda (5 ekstraksi), Ruangan Rahasia Mythic (15 katalog, tersembunyi sampai reveal) |
-| Ukuran penjaga tiap ruangan | `js/game.js` baris 224 (`makeMonster()`): `g.scale.setScalar([0.82,1.0,1.28,1.65][room.id-1]\|\|1)` — Pemula ×0,82, Penakluk ×1,0, Sang Legenda ×1,28, Rahasia Mythic ×1,65 |
-| Reveal Ruangan Rahasia Mythic (gempa + banner AWAS) | `js/game.js` baris 675 (`startSecretReveal()`) dan 681 (`updateSecretReveal()`); banner `#secretAlert` di `index.html` + `css/style.css` |
+| Daftar ruangan (nama, warna lantai, tingkat kesulitan, syarat buka) | `js/game.js` baris 49 (`var ROOMS=[...]`) — 4 ruangan: Ruangan Pemula (buka, 0), Ruangan Penakluk (2 barang curian), Ruangan Sang Legenda (5 barang curian), Ruangan Rahasia Mythic (15 katalog, tersembunyi sampai reveal) |
+| Ukuran penjaga tiap ruangan | `js/game.js` baris 622 (`makeMonster()` baris 290): `g.scale.setScalar([0.82,1.0,1.28,1.65][room.id-1]\|\|1)` — Pemula ×0,82, Penakluk ×1,0, Sang Legenda ×1,28, Rahasia Mythic ×1,65 |
+| Reveal Ruangan Rahasia Mythic (gempa + banner AWAS) | `js/game.js` baris 756 (`startSecretReveal()`) dan 762 (`updateSecretReveal()`); banner `#secretAlert` di `index.html` + `css/style.css` |
 | Kecepatan penjaga tiap ruangan (`patrol`, `chase`, `detect`, `reaction`, `attack`) | `js/game.js` baris 50, di dalam `guard:{...}` tiap ruangan |
 | Item yang muncul di tiap ruangan + peluang rarity (`items`, `pool`) | `js/game.js` baris 50, di dalam tiap ruangan |
-| Harga speed | `js/game.js` baris 93: `function speedCost(level){return 100*Math.pow(3,level-1);}` — level 1→2 = 100, 2→3 = 300, 3→4 = 900, dst. (sejak v13; sebelumnya ×5) |
+| Harga speed | `js/game.js` baris 93: `function speedCost(level){return 100*Math.pow(2,level-1);}` — level 1→2 = 100, 2→3 = 200, 3→4 = 400, 4→5 = 800, dst. (sejak v21; sebelumnya ×3, sebelum itu ×5) |
+| Pengingat BELI SPEED (sering) | `js/game.js` baris 1012 (`showSpeedAlert()`), 1018 (`nagSpeed()`, jeda minimum 15 detik, mati saat tutorial / speed maks), berkala 45 detik di `animate()`; pemicu: mencuri, barang diamankan, tertangkap, masuk ruangan baru |
+| Dock HP kotak 1:1 (sekali tap = langsung pop-out, tanpa expand) | `css/style.css` baris 435 (46×46 px, tanpa transisi lebar); `js/game.js` baris 1030–1035 (komentar penghapusan expand) — 0 `dockbtn.open` / `collapseDock` / `dockMQ`; judul pop-out: `#catTitle` (baris 880), `#speedTitle` (baris 927), RUANGAN / MARKAS (judul tetap di `index.html`) |
 | Level speed maksimal | `js/game.js` baris 92: `var MAX_SPEED_LEVEL=10;` |
 | Kenaikan speed per level (+10%) | `js/game.js` baris 94: `function speedMult(){return Math.pow(1.1,S.speedLevel-1);}` |
 | Hadiah koin per rarity | `js/game.js` baris 11 (`var COIN_RANGES={basic:[10,30],rare:[50,120],legendary:[200,500],secret:[800,1500]}`) |
 | Daftar item dasar (nama, gambar, deskripsi) | `js/game.js` baris 18 (`var BASES=[...]`) — 10 barang dasar |
-| Posisi spawn item | `js/game.js` baris 582 (`function spawnItem(...)`) |
+| Posisi spawn item | `js/game.js` baris 642 (`function spawnItem(...)`) |
 | Gambar katalog per mutasi | `js/game.js` baris 62 (`function catImg(...)`) — lihat bagian Aset Katalog di bawah |
-| Outfit pemain (4 gaya Bondee) | `js/game.js` baris 141 (`var OUTFITS=[...]`), ganti outfit: `setOutfit()` baris 856 |
-| Aura mutasi 3D di taman/etalase | `js/game.js` baris 399 (`function applyMutation(...)`) |
+| Outfit pemain (4 gaya Bondee, pop-out CHARACTER) | `js/game.js` baris 207 (`var OUTFITS=[...]`), `setOutfit()` baris 985, `renderOutfits()` baris 991 (tombol PAKAI / DIPAKAI); pop-out `#outfitModal` di `index.html` baris 168, judul `#outfitTitle` baris 170 |
+| Aura mutasi 3D di taman/etalase | `js/game.js` baris 465 (`function applyMutation(...)`) |
 | Warna tema UI (emas, hijau, krem, dll.) | `css/style.css` baris 1 (`:root{--gold:...; --green:...}`) |
 | Ganti gambar item | Timpa file di `assets/` dengan nama yang sama, atau ubah `img:'assets/...'` di `js/game.js` baris 18 |
 
@@ -692,7 +962,9 @@ yang sama (mis. ganti `ketupat_golden.png`). Kode mengambil gambar lewat
 `catImg(base, mut)` di `js/game.js` baris 2 — katalog, detail koleksi, modal
 buka hadiah, dan carry bar semuanya memakai gambar ini. Objek 3D di taman
 tetap memakai model Three.js seperti semula, jadi gameplay tidak berubah.
-Begitu 20 / 20 katalog lengkap, muncul perayaan TAMAT.
+Begitu 20 / 20 katalog lengkap dan hadiah terakhir ditekan KOLEKSI, muncul
+dialog GAME SELESAI — TAMAT! berisi ringkasan putaran; tombol MAIN LAGI DARI
+AWAL mengulang game dari nol (lihat bagian v20 di atas).
 
 - **Progres tidak tersimpan permanen.** Koin, koleksi, dan level speed hanya
   berlaku selama halaman terbuka; reload akan mengulang dari nol. Itu perilaku
