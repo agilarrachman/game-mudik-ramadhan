@@ -1,19 +1,17 @@
-// sim-spawn.js — Simulasi keadilan spawn tanpa Three.js
 const CONFIG = {
-  SPEED_START: 18, SPEED_MAX: 52, ACCEL: 0.45,
+  SPEED_START: 18, SPEED_KNEE: 52, SPEED_MAX: 150, ACCEL: 0.45, ACCEL_LATE: 0.55,
   OBSTACLE_SPEED: 8,
-  MIN_REACTION_T_START: 0.90, MIN_REACTION_T_END: 0.55, MIN_REACTION_T_MIN: 0.50,
+  MIN_REACTION_T_START: 0.90, MIN_REACTION_T_END: 0.45, MIN_REACTION_T_MIN: 0.38,
   LANE_CHANGE_TIME: 0.15,
   OBSTACLE_MAX_LENGTH: 4.6, OBSTACLE_MARGIN: 1.2,
-  DENSITY_MIN: 0.0, DENSITY_MAX: 0.4,
+  DENSITY_MIN: 0.0, DENSITY_MAX: 0.5, DENSITY_LATE_MAX: 0.85,
 };
 
 function computeMinGap(spd) {
   const relSpeed = spd - CONFIG.OBSTACLE_SPEED;
-  const t = Math.max(0, Math.min(1, (spd - CONFIG.SPEED_START) / (CONFIG.SPEED_MAX - CONFIG.SPEED_START)));
+  const t = Math.max(0, Math.min(1, (spd - CONFIG.SPEED_START) / (CONFIG.SPEED_KNEE - CONFIG.SPEED_START)));
   const reactionT = CONFIG.MIN_REACTION_T_START + t * (CONFIG.MIN_REACTION_T_END - CONFIG.MIN_REACTION_T_START);
   const rt = Math.max(CONFIG.MIN_REACTION_T_MIN, reactionT);
-  // Worst case: laneChange = 2 (pindah 2 jalur)
   const minGapWorst = relSpeed * (CONFIG.LANE_CHANGE_TIME * 2 + rt);
   const obstacleGap = CONFIG.OBSTACLE_MAX_LENGTH + CONFIG.OBSTACLE_MARGIN;
   return Math.max(minGapWorst, obstacleGap);
@@ -21,7 +19,7 @@ function computeMinGap(spd) {
 
 function computeMinGapForChange(spd, laneChange) {
   const relSpeed = spd - CONFIG.OBSTACLE_SPEED;
-  const t = Math.max(0, Math.min(1, (spd - CONFIG.SPEED_START) / (CONFIG.SPEED_MAX - CONFIG.SPEED_START)));
+  const t = Math.max(0, Math.min(1, (spd - CONFIG.SPEED_START) / (CONFIG.SPEED_KNEE - CONFIG.SPEED_START)));
   const reactionT = CONFIG.MIN_REACTION_T_START + t * (CONFIG.MIN_REACTION_T_END - CONFIG.MIN_REACTION_T_START);
   const rt = Math.max(CONFIG.MIN_REACTION_T_MIN, reactionT);
   const minGap = relSpeed * (CONFIG.LANE_CHANGE_TIME * laneChange + rt);
@@ -30,8 +28,9 @@ function computeMinGapForChange(spd, laneChange) {
 }
 
 function chooseEmptyLane(prevEmpty, spd) {
-  const t = Math.max(0, Math.min(1, (spd - CONFIG.SPEED_START) / (CONFIG.SPEED_MAX - CONFIG.SPEED_START)));
-  const density = CONFIG.DENSITY_MIN + t * (CONFIG.DENSITY_MAX - CONFIG.DENSITY_MIN);
+  const t = Math.max(0, Math.min(1, (spd - CONFIG.SPEED_START) / (CONFIG.SPEED_KNEE - CONFIG.SPEED_START)));
+  const lateT = Math.max(0, Math.min(1, (spd - CONFIG.SPEED_KNEE) / (CONFIG.SPEED_MAX - CONFIG.SPEED_KNEE)));
+  const density = CONFIG.DENSITY_MIN + t * (CONFIG.DENSITY_MAX - CONFIG.DENSITY_MIN) + lateT * (CONFIG.DENSITY_LATE_MAX - CONFIG.DENSITY_MAX);
   const fillCount = Math.random() < density ? 2 : 1;
   const lanes = [0, 1, 2];
   let candidates = lanes.slice();
@@ -47,7 +46,7 @@ function chooseEmptyLane(prevEmpty, spd) {
   return { empty: emptyLane, filled: filledLanes };
 }
 
-const speeds = [18, 25, 35, 45, 52];
+const speeds = [18, 25, 35, 45, 52, 70, 90, 110, 130, 150];
 const N = 1000;
 var totalFail = 0;
 
@@ -64,8 +63,7 @@ speeds.forEach(function(spd) {
     var emptyLane = result.empty;
     var laneChange = Math.abs(emptyLane - lane);
     var gap = computeMinGapForChange(spd, laneChange);
-    // Gap yang sebenarnya diberikan (worst-case)
-    var gapUsed = computeMinGap(spd);
+    var gapUsed = gap;
 
     var relSpeed = spd - CONFIG.OBSTACLE_SPEED;
     var timeAvail = relSpeed > 0 ? gapUsed / relSpeed : 999;

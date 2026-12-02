@@ -30,7 +30,7 @@
     CONFIG.FOV_BASE,
     window.innerWidth / window.innerHeight,
     0.1,
-    300
+    320
   );
   camera.position.set(CONFIG.CAMERA_POS.x, CONFIG.CAMERA_POS.y, CONFIG.CAMERA_POS.z);
   camera.lookAt(CONFIG.CAMERA_TARGET.x, CONFIG.CAMERA_TARGET.y, CONFIG.CAMERA_TARGET.z);
@@ -380,7 +380,6 @@
     loop();
   }
 
-  // Expose untuk pengujian (test-restart.js)
   window._camera = camera;
   window._renderer = renderer;
 

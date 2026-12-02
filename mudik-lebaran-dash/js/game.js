@@ -4,7 +4,6 @@
   let scene, camera, renderer;
 
   let playerCar = null;
-  // 0 = kiri, 1 = tengah, 2 = kanan
   let playerLane = 1;
   let laneAnimProgress = 1;
   let laneAnimDir = 0;
@@ -19,6 +18,7 @@
 
   let distKm = 0;
   let bestKm = 0;
+  let debugRun = false;
 
   let lastCheckpointKm = -1;
   let lastCityIndex = -1;
@@ -27,6 +27,7 @@
   const activeObstacles = [];
   let lastSpawnZ = -CONFIG.SPAWN_DISTANCE;
   let lastSpawnLane = 1;
+  let nextRow = null;
 
   let crashed = false;
   let crashTimer = 0;
@@ -47,8 +48,18 @@
 
   let isPlaying = false;
 
-  // Cooldown klakson near-miss agar tidak spam
   let hornCooldown = 0;
+
+  function difficultyT(spd) {
+    return Math.max(0, Math.min(1, (spd - CONFIG.SPEED_START) / (CONFIG.SPEED_KNEE - CONFIG.SPEED_START)));
+  }
+
+  function speedAt(t) {
+    const early = CONFIG.SPEED_START + CONFIG.ACCEL * t;
+    if (early <= CONFIG.SPEED_KNEE) return early;
+    const kneeTime = (CONFIG.SPEED_KNEE - CONFIG.SPEED_START) / CONFIG.ACCEL;
+    return Math.min(CONFIG.SPEED_MAX, CONFIG.SPEED_KNEE + CONFIG.ACCEL_LATE * (t - kneeTime));
+  }
 
   function getLaneX(lane) {
     const laneW = CONFIG.LANE_WIDTH;
@@ -95,10 +106,9 @@
 
   function computeMinGap(spd, fromLane, toLane) {
     const relSpeed = Math.max(0, spd - CONFIG.OBSTACLE_SPEED);
-    const t = Math.max(0, Math.min(1, (spd - CONFIG.SPEED_START) / (CONFIG.SPEED_MAX - CONFIG.SPEED_START)));
+    const t = difficultyT(spd);
     const reactionT = CONFIG.MIN_REACTION_T_START + t * (CONFIG.MIN_REACTION_T_END - CONFIG.MIN_REACTION_T_START);
     const rt = Math.max(CONFIG.MIN_REACTION_T_MIN, reactionT);
-    // Worst-case lane diff = 2 (pindah dari jalur 0 ke 2 atau sebaliknya)
     const laneDiff = (fromLane !== undefined && toLane !== undefined) ?
       Math.abs(fromLane - toLane) : 2;
     const minGap = relSpeed * (CONFIG.LANE_CHANGE_TIME * laneDiff + rt);
@@ -107,8 +117,10 @@
   }
 
   function chooseEmptyLane(prevEmpty, spd) {
-    const t = Math.max(0, Math.min(1, (spd - CONFIG.SPEED_START) / (CONFIG.SPEED_MAX - CONFIG.SPEED_START)));
-    const density = CONFIG.DENSITY_MIN + t * (CONFIG.DENSITY_MAX - CONFIG.DENSITY_MIN);
+    const t = difficultyT(spd);
+    const lateT = Math.max(0, Math.min(1, (spd - CONFIG.SPEED_KNEE) / (CONFIG.SPEED_MAX - CONFIG.SPEED_KNEE)));
+    const density = CONFIG.DENSITY_MIN + t * (CONFIG.DENSITY_MAX - CONFIG.DENSITY_MIN)
+      + lateT * (CONFIG.DENSITY_LATE_MAX - CONFIG.DENSITY_MAX);
 
     const fillCount = Math.random() < density ? 2 : 1;
     const lanes = [0, 1, 2];
@@ -131,9 +143,8 @@
 
   let lastRowColors = {};
 
-  function spawnRow(zPos, sc) {
-    const spd = speed;
-    const { empty: emptyLane, filled: filledLanes } = chooseEmptyLane(lastSpawnLane, spd);
+  function spawnRow(zPos, sc, row) {
+    const { empty: emptyLane, filled: filledLanes } = row;
     lastSpawnLane = emptyLane;
 
     const rowColors = {};
@@ -150,8 +161,8 @@
       obs.lane = lane;
       obs.type = type.id;
       obs.group.position.set(getLaneX(lane), 0, zPos);
+      obs.prevZ = zPos;
       obs.group.rotation.set(0, 0, 0);
-      // Efek pop saat spawn
       obs.group.scale.set(0.01, 0.01, 0.01);
 
       _recolorObstacle(obs, warna, type.id);
@@ -165,7 +176,6 @@
   function _recolorObstacle(obs, warna, tipeId) {
     obs.group.traverse(child => {
       if (child.isMesh && child.material) {
-        // Hanya warnai bagian bodi agar kaca & lampu tidak ikut terwarnai
         if (child.userData && child.userData.isBody) {
           const mat = child.material.clone();
           mat.color = new THREE.Color(warna).convertSRGBToLinear();
@@ -195,8 +205,9 @@
       const oZ = obs.group.position.z;
       const oX1 = oX - oW / 2;
       const oX2 = oX + oW / 2;
-      const oZ1 = oZ - oL / 2;
-      const oZ2 = oZ + oL / 2;
+      const oPrevZ = obs.prevZ === undefined ? oZ : obs.prevZ;
+      const oZ1 = Math.min(oZ, oPrevZ) - oL / 2;
+      const oZ2 = Math.max(oZ, oPrevZ) + oL / 2;
 
       if (pX1 < oX2 && pX2 > oX1 && pZ1 < oZ2 && pZ2 > oZ1) {
         return true;
@@ -304,7 +315,7 @@
 
   function updateSpeedLines(spd, dt) {
     if (!speedLinesGroup) return;
-    const t = Math.max(0, (spd - CONFIG.SPEED_MAX * 0.65) / (CONFIG.SPEED_MAX * 0.35));
+    const t = Math.min(1, Math.max(0, (spd - CONFIG.SPEED_KNEE * 0.65) / (CONFIG.SPEED_KNEE * 0.35)));
     speedLinesGroup.children.forEach(line => {
       line.material.opacity = t * 0.4;
     });
@@ -320,6 +331,7 @@
     distance = 0;
     distKm = 0;
     timeScale = 1.0;
+    debugRun = false;
 
     playerLane = 1;
     laneAnimProgress = 1;
@@ -357,6 +369,7 @@
     activeObstacles.length = 0;
     lastSpawnZ = -CONFIG.SPAWN_DISTANCE;
     lastSpawnLane = 1;
+    nextRow = null;
 
     dustParticles.forEach(p => { p.active = false; if (p.mesh) p.mesh.visible = false; });
 
@@ -394,7 +407,6 @@
 
   function requestLaneShift(dir) {
     if (crashed) return true;
-    // Return false agar input disimpan ke buffer saat animasi berlangsung
     if (laneAnimProgress < 1) {
       return false;
     }
@@ -426,13 +438,12 @@
 
     if (isPlaying) {
       elapsed += dt;
-      speed = Math.min(CONFIG.SPEED_MAX, CONFIG.SPEED_START + CONFIG.ACCEL * elapsed);
+      speed = speedAt(elapsed);
 
-      const moveZ = (speed - CONFIG.OBSTACLE_SPEED) * dt;
       distance += (speed * dt);
       distKm = distance / CONFIG.UNIT_PER_KM;
 
-      if (distKm > bestKm) {
+      if (!debugRun && distKm > bestKm) {
         bestKm = distKm;
         try { localStorage.setItem('mudik_best', String(bestKm)); } catch (e) { }
       }
@@ -470,15 +481,18 @@
 
       lastSpawnZ += speed * dt;
 
-      const minGap = computeMinGap(speed, 0, 2);
+      if (!nextRow) nextRow = chooseEmptyLane(lastSpawnLane, speed);
+      const minGap = computeMinGap(speed, lastSpawnLane, nextRow.empty);
       if (lastSpawnZ > -CONFIG.SPAWN_DISTANCE + minGap) {
         const nextZ = -CONFIG.SPAWN_DISTANCE;
-        spawnRow(nextZ, scene);
+        spawnRow(nextZ, scene, nextRow);
+        nextRow = null;
         lastSpawnZ = nextZ;
       }
 
       for (let i = activeObstacles.length - 1; i >= 0; i--) {
         const obs = activeObstacles[i];
+        obs.prevZ = obs.group.position.z;
         obs.group.position.z += speed * dt;
 
         if (obs.group.scale.x < 1) {
@@ -519,7 +533,7 @@
 
       Audio3D.updateEngine(speed);
 
-      const speedT = Math.max(0, (speed - CONFIG.SPEED_MAX * 0.70) / (CONFIG.SPEED_MAX * 0.30));
+      const speedT = Math.min(1.5, Math.max(0, (speed - CONFIG.SPEED_KNEE * 0.70) / (CONFIG.SPEED_KNEE * 0.30)));
       if (speedT > 0) {
         const sAmp = CONFIG.SPEED_SHAKE_AMP * speedT;
         const sFreq = CONFIG.SPEED_SHAKE_FREQ;
@@ -529,7 +543,7 @@
         shakeOffset.set(0, 0, 0);
       }
 
-      const fovT = (speed - CONFIG.SPEED_START) / (CONFIG.SPEED_MAX - CONFIG.SPEED_START);
+      const fovT = Math.min(1, (speed - CONFIG.SPEED_START) / (CONFIG.SPEED_MAX - CONFIG.SPEED_START));
       camera.fov = CONFIG.FOV_BASE + fovT * (CONFIG.FOV_MAX - CONFIG.FOV_BASE);
       camera.updateProjectionMatrix();
     }
@@ -649,11 +663,28 @@
   function getSpeed() { return speed; }
   function isCrashed() { return crashed; }
 
+  function timeForDistance(dist) {
+    const kneeTime = (CONFIG.SPEED_KNEE - CONFIG.SPEED_START) / CONFIG.ACCEL;
+    const kneeDist = (CONFIG.SPEED_START + CONFIG.SPEED_KNEE) / 2 * kneeTime;
+    if (dist <= kneeDist) {
+      const a = CONFIG.ACCEL / 2;
+      return (-CONFIG.SPEED_START + Math.sqrt(CONFIG.SPEED_START * CONFIG.SPEED_START + 4 * a * dist)) / (2 * a);
+    }
+    const rest = dist - kneeDist;
+    const maxTime = (CONFIG.SPEED_MAX - CONFIG.SPEED_KNEE) / CONFIG.ACCEL_LATE;
+    const maxDist = (CONFIG.SPEED_KNEE + CONFIG.SPEED_MAX) / 2 * maxTime;
+    if (rest >= maxDist) return kneeTime + maxTime + (rest - maxDist) / CONFIG.SPEED_MAX;
+    const a = CONFIG.ACCEL_LATE / 2;
+    return kneeTime + (-CONFIG.SPEED_KNEE + Math.sqrt(CONFIG.SPEED_KNEE * CONFIG.SPEED_KNEE + 4 * a * rest)) / (2 * a);
+  }
+
   function setStartKm(km) {
     if (km <= 0) return;
+    debugRun = true;
     distance = km * CONFIG.UNIT_PER_KM;
     distKm = km;
-    // Set lastCityIndex tanpa memicu popup
+    elapsed = timeForDistance(distance);
+    speed = speedAt(elapsed);
     const kotaState = CONFIG.getKotaState(km);
     lastCityIndex = kotaState.index;
     World.setThemeByIndex(kotaState.index);
