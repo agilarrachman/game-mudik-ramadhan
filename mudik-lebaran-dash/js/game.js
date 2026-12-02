@@ -174,7 +174,13 @@
       Math.abs(fromLane - toLane) : 2;
     const minGap = relSpeed * (CONFIG.LANE_CHANGE_TIME * laneDiff + rt);
     const obstacleGap = CONFIG.OBSTACLE_MAX_LENGTH + CONFIG.OBSTACLE_MARGIN;
-    return Math.max(minGap, obstacleGap);
+    const safeGap = Math.max(minGap, obstacleGap);
+    const progress = Math.max(0, Math.min(1,
+      (spd - CONFIG.SPEED_START) / (CONFIG.SPEED_MAX - CONFIG.SPEED_START)
+    ));
+    const spacingMultiplier = 1.8 - progress * 0.8;
+
+    return safeGap * spacingMultiplier;
   }
 
   function chooseEmptyLane(prevEmpty, spd) {
