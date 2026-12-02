@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const STATE = { MENU: 'MENU', PLAYING: 'PLAYING', PAUSED: 'PAUSED', GAME_OVER: 'GAME_OVER' };
+  const STATE = { MENU: 'MENU', PLAYING: 'PLAYING', PAUSED: 'PAUSED', GAME_OVER: 'GAME_OVER', HOWTO: 'HOWTO' };
   let currentState = STATE.MENU;
 
   function setState(newState) {
@@ -240,13 +240,15 @@
     Input.setPauseCallback(() => {
       if (currentState === STATE.PLAYING) doPause();
       else if (currentState === STATE.PAUSED) doResume();
-      else if (currentState === STATE.MENU && UI.isHowtoOpen()) UI.hideHowto();
+      else if ((currentState === STATE.MENU || currentState === STATE.HOWTO) && UI.isHowtoOpen()) UI.hideHowto();
     });
 
     Input.setConfirmCallback(() => {
       if (currentState === STATE.MENU) {
         if (UI.isHowtoOpen()) UI.hideHowto();
         else doStart();
+      } else if (currentState === STATE.HOWTO) {
+        UI.hideHowto();
       } else if (currentState === STATE.GAME_OVER) doRestart();
     });
 
@@ -291,7 +293,6 @@
     if (hasKmParam && kmParam > 0) {
       Game.setStartKm(kmParam);
     }
-    Game.start();
     setState(STATE.PLAYING);
     UI.showPlaying();
     const distKm = Game.getDistKm();
@@ -299,6 +300,17 @@
     if (hasKmParam) {
       UI.updateCityChip(CONFIG.getKotaState(distKm));
     }
+
+    Audio3D.pauseGame();
+    setState(STATE.HOWTO);
+    UI.showHowto(resumeAfterHowto);
+  }
+
+  function resumeAfterHowto() {
+    if (currentState !== STATE.HOWTO) return;
+    Audio3D.resumeGame();
+    setState(STATE.PLAYING);
+    Game.start();
   }
 
   function doPause() {

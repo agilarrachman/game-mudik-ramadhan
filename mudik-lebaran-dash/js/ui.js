@@ -44,6 +44,7 @@
   function hide(e) { e && e.classList.add('hidden'); }
 
   function showMenu() {
+    howtoCloseCb = null;
     show(el.screenStart);
     hide(el.panelHowto);
     hide(el.panelPause);
@@ -78,7 +79,6 @@
       el.goBest.classList.remove('new-record');
     }
 
-    // Trigger reflow agar animasi CSS bisa diputar ulang
     el.panelGO.querySelector('.modal-box').style.animation = 'none';
     void el.panelGO.querySelector('.modal-box').offsetHeight;
     el.panelGO.querySelector('.modal-box').style.animation = '';
@@ -93,8 +93,17 @@
     show(el.btnPause);
   }
 
-  function showHowto() { show(el.panelHowto); }
-  function hideHowto() { hide(el.panelHowto); }
+  let howtoCloseCb = null;
+  function showHowto(onClose) {
+    howtoCloseCb = typeof onClose === 'function' ? onClose : null;
+    show(el.panelHowto);
+  }
+  function hideHowto() {
+    hide(el.panelHowto);
+    const cb = howtoCloseCb;
+    howtoCloseCb = null;
+    if (cb) cb();
+  }
   function isHowtoOpen() {
     return !!el.panelHowto && !el.panelHowto.classList.contains('hidden');
   }
@@ -165,7 +174,7 @@
     if (el.cityPopupDesc) el.cityPopupDesc.textContent = desc || '';
 
     popup.classList.remove('city-popup-hidden', 'city-popup-enter', 'city-popup-exit');
-    // Trigger reflow agar animasi CSS bisa diputar ulang
+
     void popup.offsetHeight;
     popup.classList.add('city-popup-enter');
 
@@ -179,7 +188,7 @@
         popup.classList.add('city-popup-hidden');
         popup.classList.remove('city-popup-exit');
         _processPopupQueue();
-      // 400 ms sesuai durasi animasi exit
+
       }, 400);
     }, 2500);
   }
@@ -210,10 +219,10 @@
     el.btnMenuPause.addEventListener('click', () => callbacks.onMenu && callbacks.onMenu());
     el.btnPause.addEventListener('click', () => callbacks.onPause && callbacks.onPause());
 
-    el.btnHowto.addEventListener('click', showHowto);
+    el.btnHowto.addEventListener('click', () => showHowto());
     el.btnHowtoClose.addEventListener('click', hideHowto);
     el.panelHowto.addEventListener('click', e => {
-      // Ketuk area gelap untuk menutup
+
       if (e.target === el.panelHowto) hideHowto();
     });
 
@@ -239,7 +248,7 @@
     showCityPopup,
     resetPopupQueue,
     setSoundIcon,
-    // Kompatibilitas mundur
+
     showCheckpoint: (nama) => showCityPopup(nama, ''),
   };
 
