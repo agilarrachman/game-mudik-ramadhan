@@ -6,6 +6,8 @@ const BUBBLE_HEAD_GAP = 14;
 const BUBBLE_MIN_TOP = 72;
 const BUBBLE_MIN_SCALE = 0.75;
 const BUBBLE_TABLE_GAP = 8;
+const PLATE_PRICE_OFFSET_Y = 120;
+const PLATE_PRICE_MIN_Y = 56;
 
 function formatTime(ms) {
   const totalSec = Math.floor(ms / 1000);
@@ -194,6 +196,35 @@ export class UI {
 
   setDragging(active) {
     document.getElementById('btn-catalog')?.classList.toggle('dragging', !!active);
+    if (!active) this.hidePlatePrice();
+  }
+
+  showPlatePrice(items, clientX, clientY) {
+    const label = this._platePriceEl();
+    const total = items.reduce((sum, id) => sum + (INGREDIENT_MAP[id]?.price || 0), 0);
+    const text = `Total Rp ${total.toLocaleString('id-ID')}`;
+    if (label.textContent !== text) label.textContent = text;
+    const y = Math.max(PLATE_PRICE_MIN_Y, clientY - PLATE_PRICE_OFFSET_Y);
+    label.style.transform = `translate(${Math.round(clientX)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
+    label.classList.add('visible');
+  }
+
+  hidePlatePrice() {
+    this._platePriceEl().classList.remove('visible');
+  }
+
+  _platePriceEl() {
+    if (!this._platePrice || !this._platePrice.isConnected) {
+      let el = document.getElementById('plate-price-label');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'plate-price-label';
+        el.className = 'plate-price-label';
+        (document.getElementById('screen-game') || document.body).appendChild(el);
+      }
+      this._platePrice = el;
+    }
+    return this._platePrice;
   }
 
   initMenuCatalog(unlockTier) {

@@ -165,6 +165,8 @@ function bindCanvasPointerEvents(canvas) {
       const hasItems = gameState.plates[dragState.plateKey].length > 0;
       const overTrash = hasItems && isOverTrash(e.clientX, e.clientY, effY);
       setTrashState(hasItems, overTrash);
+      if (hasItems) ui.showPlatePrice(gameState.plates[dragState.plateKey], e.clientX, effY);
+      else ui.hidePlatePrice();
       const hoverCust = overTrash ? null : findServeTarget(e.clientX, effY, e.clientY, dragState.plateKey);
       const matchState = hoverCust ? getCustomerMatchState(hoverCust, dragState.plateKey) : null;
       scene3D.setCustomerHover(hoverCust, matchState);
