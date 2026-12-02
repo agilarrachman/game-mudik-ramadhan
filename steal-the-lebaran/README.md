@@ -5,6 +5,58 @@ terjaga, kabur dari **Penjaga Jahat** (monster golem batu bersayap), sampai ke
 Safe Zone, lalu buka hadiah. Versi ini hasil split file dari export artifact
 terbaru — lihat riwayat perubahan di bawah untuk apa yang berubah di tiap ronde.
 
+## Perubahan 2026-12-02 (v25: penjelasan sumber ruangan di katalog)
+
+- **Katalog sekarang menjelaskan tiap tier ditemukan di ruangan mana.**
+  Di bagian atas modal Katalog ada blok panduan 4 baris berchip warna
+  rarity (`index.html` baris 120, `.catguide` di `css/style.css`
+  baris 425):
+  - Basic → 📍 Ruangan Pemula (label BASIC, langsung terbuka)
+  - Rare (mutasi Golden) → 📍 Ruangan Penakluk (label RARE, terbuka
+    setelah 2 barang curian diamankan)
+  - Legendary (mutasi Diamond) → 📍 Ruangan Sang Legenda (label
+    LEGEND, setelah 5 barang curian)
+  - Secret (mutasi Celestial) → 📍 Ruangan Rahasia Mythic (label
+    SECRET, setelah 15 katalog utama)
+- **Tiap kartu katalog menampilkan label ruangan sumbernya** di bawah
+  tag rarity (`.card .src`, `css/style.css` baris 430), mis.
+  "📍 Ruangan Penakluk (RARE)" — termasuk kartu yang belum ditemukan
+  (siluet "???").
+- **Modal detail item punya baris baru "Ditemukan di"**
+  (`index.html` baris 141, `#detRoom`) yang **selalu terisi** —
+  termasuk untuk item yang belum ditemukan. Untuk item yang belum
+  ditemukan, deskripsinya juga menyebut ruangan spesifik tempat
+  varian itu harus dicuri, bukan lagi "dari ruangan mana pun"
+  (`js/game.js` baris 907 `showDetail()`, baris 914).
+- **Peta sumbernya satu tempat saja:** `TIER_SOURCE` di
+  `js/game.js` baris 883 (+ `tierSource()` baris 889) memetakan
+  mutasi → ruangan + label, dan cocok dengan `MUT_RARITY`
+  (baris 32) dan `ROOMS` (baris 50): shorts BASIC / RARE / LEGEND /
+  SECRET, unlock 0 / 2 / 5 barang curian, reveal Secret di 15
+  katalog. Kalau mau mengubah ruangan sumber satu tier, cukup ubah
+  `TIER_SOURCE` — panduan, label kartu, dan detail item ikut berubah.
+- **Dipertahankan:** semua v24 — penyebaran merata (ROOMS.items
+  ruangan 1–3 `['ketupat','nastar','lantern','giftbox','baju']`),
+  dock 1:1 sekali tap langsung pop-out (0 kode expand), judul
+  pop-out dinamis + tombol ✕, CHARACTER pop-out (PAKAI/DIPAKAI),
+  progres tersimpan `stl_save_v1` + RESET PROGRES di layar awal dan
+  di Markas, speed ×2, alert BELI SPEED sering, "barang curian"
+  (0 kata "ekstra"), looping v20, AMBIL di sebelah kanan avatar,
+  auto-buka 700 ms, tutorial 6 langkah, Hijab Pink v15 (ciput),
+  katalog 20 file, 4 skin penjaga, Secret tersembunyi sampai
+  15 katalog.
+
+**File yang berubah di ronde ini (v25):**
+
+| File | Sebelum | Sesudah | Yang berubah |
+|---|---|---|---|
+| `index.html` | 12.428 byte | 13.683 byte | Blok panduan `.catguide` 4 baris (baris 120–125); baris "Ditemukan di" `#detRoom` di modal detail (baris 141) |
+| `css/style.css` | 39.127 byte | 39.997 byte | Blok v28: `.catguide` / `.cg-row` (baris 425–429) + `.card .src` (baris 430) |
+| `js/game.js` | 103.852 byte | 104.630 byte | `TIER_SOURCE` + `tierSource()` (baris 883–889); label `.src` di kartu katalog (baris 902); `detRoom` + deskripsi ruangan spesifik di `showDetail()` (baris 907–918); `catImg()` baris 61 tidak berubah |
+| `js/three.min.js` | 865.452 byte | 865.452 byte | Tidak berubah (hash MD5 sama) |
+| `assets/` + `assets/catalog/` | tidak berubah | tidak berubah | 15 gambar HD + 20 katalog transparan 480×480 tetap utuh (md5 identik dengan v24; semua 28 data-URI di export cocok) |
+| `README.md` | 72.620 byte | 76.656 byte | Bagian v25 ini + baris baru "Penjelasan sumber ruangan di katalog" di tabel "Yang paling sering diubah" + nomor baris tabel diperbarui (bergeser +10 baris setelah blok TIER_SOURCE di game.js) |
+
 ## Perubahan 2026-12-02 (v24: penyebaran barang curian merata di tiap ruangan)
 
 - **Penyebaran barang curian sekarang MERATA sesuai katalog.** Sebelumnya
@@ -941,7 +993,7 @@ steal-the-lebaran/
 | Mau ubah apa | File & baris |
 |---|---|
 | Progres tersimpan (localStorage, per browser) | `js/game.js` baris 105 (`SAVE_KEY='stl_save_v1'`), 106 (`saveProgress()`, dipanggil lewat `updateHUD()` + `visibilitychange`/`beforeunload`), 113 (`loadProgress()`, di BOOT baris 1314 sebelum `buildWorld()`), 144 (`refreshSaveInfo()` — banner `#saveInfo` di `index.html` baris 95), 152 (`doResetProgress()` — dialog `#resetModal` baris 205, BATAL / YA, RESET); tutorial `stl_tutorial_done_v1` terpisah dan tidak ikut ke-reset |
-| Tutorial pemain baru (6 langkah, panah + ring, localStorage) | `js/game.js` baris 1216 (`var TUT_KEY='stl_tutorial_done_v1'`, `TUT_STEPS` baris 1220, `startTutorial()` baris 1228, `updateTutorialFrame()` baris 1275); reset: `localStorage.removeItem('stl_tutorial_done_v1')` di Console lalu refresh |
+| Tutorial pemain baru (6 langkah, panah + ring, localStorage) | `js/game.js` baris 1228 (`var TUT_KEY='stl_tutorial_done_v1'`, `TUT_STEPS` baris 1232, `startTutorial()` baris 1240, `updateTutorialFrame()` baris 1287); reset: `localStorage.removeItem('stl_tutorial_done_v1')` di Console lalu refresh |
 | Game looping (GAME SELESAI + MAIN LAGI DARI AWAL) | `js/game.js` baris 849 (`showWinDone()`), 862 (`resetRun()`), 874 (listener `btnWinAgain`); dialog `#winDone` di `index.html` baris 194, CSS `#winDone` di `css/style.css` baris 402 |
 | Tombol AMBIL kontekstual (di sebelah kanan avatar, muncul saat dekat item) | `js/game.js` baris 706 (`updateActionButton()`, dipanggil tiap frame di `animate()`), radius 2,6 unit (`nearestItem()` baris 701); CSS `#btnAction` / `.show` di `css/style.css` baris 402 |
 | Hadiah auto-buka di Zona Aman (tanpa tombol BUKA) | `js/game.js`: `onExtracted()` memanggil `openOpening()` setelah 700 ms, `doOpenAnimation()`; 0 referensi `btnOpen` |
@@ -950,16 +1002,17 @@ steal-the-lebaran/
 | Reveal Ruangan Rahasia Mythic (gempa + banner AWAS) | `js/game.js` baris 756 (`startSecretReveal()`) dan 762 (`updateSecretReveal()`); banner `#secretAlert` di `index.html` + `css/style.css` |
 | Kecepatan penjaga tiap ruangan (`patrol`, `chase`, `detect`, `reaction`, `attack`) | `js/game.js` baris 50, di dalam `guard:{...}` tiap ruangan |
 | Item yang muncul di tiap ruangan + peluang rarity (`items`, `pool`) | `js/game.js` baris 50, di dalam tiap ruangan |
+| Penjelasan sumber ruangan di katalog (panduan 4 baris + label kartu + "Ditemukan di" di detail) | `js/game.js` baris 883 (`TIER_SOURCE` — mutasi → ruangan + label), 889 (`tierSource()`), 890 (`renderCatalog()` — label `.src` di kartu, baris 902), 907 (`showDetail()` — `#detRoom` baris 914 + deskripsi ruangan spesifik untuk item belum ditemukan); panduan 4 baris di `index.html` baris 120 (`.catguide`), baris "Ditemukan di" `#detRoom` di `index.html` baris 141; CSS `.catguide` / `.cg-row` di `css/style.css` baris 425–429, `.card .src` baris 430 |
 | Harga speed | `js/game.js` baris 93: `function speedCost(level){return 100*Math.pow(2,level-1);}` — level 1→2 = 100, 2→3 = 200, 3→4 = 400, 4→5 = 800, dst. (sejak v21; sebelumnya ×3, sebelum itu ×5) |
-| Pengingat BELI SPEED (sering) | `js/game.js` baris 1012 (`showSpeedAlert()`), 1018 (`nagSpeed()`, jeda minimum 15 detik, mati saat tutorial / speed maks), berkala 45 detik di `animate()`; pemicu: mencuri, barang diamankan, tertangkap, masuk ruangan baru |
-| Dock HP kotak 1:1 (sekali tap = langsung pop-out, tanpa expand) | `css/style.css` baris 435 (46×46 px, tanpa transisi lebar); `js/game.js` baris 1030–1035 (komentar penghapusan expand) — 0 `dockbtn.open` / `collapseDock` / `dockMQ`; judul pop-out: `#catTitle` (baris 880), `#speedTitle` (baris 927), RUANGAN / MARKAS (judul tetap di `index.html`) |
+| Pengingat BELI SPEED (sering) | `js/game.js` baris 1024 (`showSpeedAlert()`), 1030 (`nagSpeed()`, jeda minimum 15 detik, mati saat tutorial / speed maks), berkala 45 detik di `animate()`; pemicu: mencuri, barang diamankan, tertangkap, masuk ruangan baru |
+| Dock HP kotak 1:1 (sekali tap = langsung pop-out, tanpa expand) | `css/style.css` baris 435 (46×46 px, tanpa transisi lebar); `js/game.js` baris 1043–1044 (komentar penghapusan expand) — 0 `dockbtn.open` / `collapseDock` / `dockMQ`; judul pop-out: `#catTitle` (baris 891), `#speedTitle` (baris 940), RUANGAN / MARKAS (judul tetap di `index.html`) |
 | Level speed maksimal | `js/game.js` baris 92: `var MAX_SPEED_LEVEL=10;` |
 | Kenaikan speed per level (+10%) | `js/game.js` baris 94: `function speedMult(){return Math.pow(1.1,S.speedLevel-1);}` |
 | Hadiah koin per rarity | `js/game.js` baris 11 (`var COIN_RANGES={basic:[10,30],rare:[50,120],legendary:[200,500],secret:[800,1500]}`) |
 | Daftar item dasar (nama, gambar, deskripsi) | `js/game.js` baris 18 (`var BASES=[...]`) — 10 barang dasar |
 | Posisi spawn item | `js/game.js` baris 642 (`function spawnItem(...)`) |
 | Gambar katalog per mutasi | `js/game.js` baris 62 (`function catImg(...)`) — lihat bagian Aset Katalog di bawah |
-| Outfit pemain (4 gaya Bondee, pop-out CHARACTER) | `js/game.js` baris 207 (`var OUTFITS=[...]`), `setOutfit()` baris 985, `renderOutfits()` baris 991 (tombol PAKAI / DIPAKAI); pop-out `#outfitModal` di `index.html` baris 168, judul `#outfitTitle` baris 170 |
+| Outfit pemain (4 gaya Bondee, pop-out CHARACTER) | `js/game.js` baris 207 (`var OUTFITS=[...]`), `setOutfit()` baris 997, `renderOutfits()` baris 1003 (tombol PAKAI / DIPAKAI); pop-out `#outfitModal` di `index.html` baris 175, judul `#outfitTitle` baris 177 |
 | Aura mutasi 3D di taman/etalase | `js/game.js` baris 465 (`function applyMutation(...)`) |
 | Warna tema UI (emas, hijau, krem, dll.) | `css/style.css` baris 1 (`:root{--gold:...; --green:...}`) |
 | Ganti gambar item | Timpa file di `assets/` dengan nama yang sama, atau ubah `img:'assets/...'` di `js/game.js` baris 18 |

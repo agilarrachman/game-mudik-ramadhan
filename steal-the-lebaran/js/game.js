@@ -58,8 +58,8 @@ var BOUNDARIES=[{z:12,gap:6.8,north:1,always:true},{z:-18,gap:5,north:2},{z:-48,
 function roomAt(z){if(z>12)return 0;for(var i=0;i<ROOMS.length;i++){if(z<=ROOMS[i].zMax&&z>ROOMS[i].zMin)return ROOMS[i].id;}return 4;}
 function isUnlocked(room){if(room.secret)return S.secretRevealed===true;return S.escapes>=room.unlock;}
 function unlockText(room){if(room.secret)return 'Ruangan rahasia masih tersembunyi di dalam bumi — butuh 15 katalog terbuka (kamu: '+discoveredCount()+' / 15).';return 'Pintu ini bisa terbuka kalau kamu berhasil curi '+room.unlock+' barang (barang curian yang sudah kamu amankan: '+S.escapes+').';}
-/* ============ REWARD ROLLS ============ */
 function catImg(base,mut){return 'assets/catalog/'+base.id+'_'+mut.id+'.png';}
+/* ============ REWARD ROLLS ============ */
 function visualHTML(base,big,mut){
   if(mut)return '<img class="asset-img catimg mut-'+mut.id+'" src="'+catImg(base,mut)+'" alt="'+base.name+' '+mut.name+'">';
   if(base.img)return '<img class="asset-img" src="'+base.img+'" alt="'+base.name+'">';
@@ -877,6 +877,16 @@ $('btnWinAgain').addEventListener('click',function(){
 });
 /* ============ CATALOGUE UI ============ */
 var catFilter='all';
+/* Tiap tier katalog hanya bisa ditemukan/dikumpulkan dari satu ruangan berlabel:
+   Basic → Ruangan Pemula (BASIC), Rare/Golden → Ruangan Penakluk (RARE),
+   Legendary/Diamond → Ruangan Sang Legenda (LEGEND), Secret/Celestial → Ruangan Rahasia Mythic (SECRET). */
+var TIER_SOURCE={
+ basic:{room:'Ruangan Pemula',label:'BASIC'},
+ golden:{room:'Ruangan Penakluk',label:'RARE'},
+ diamond:{room:'Ruangan Sang Legenda',label:'LEGEND'},
+ celestial:{room:'Ruangan Rahasia Mythic',label:'SECRET'}
+};
+function tierSource(e){return TIER_SOURCE[e.mut.id]||TIER_SOURCE.basic;}
 function renderCatalog(){
   $('catTitle').textContent='📖 KATALOG — '+discoveredCount()+' / '+TOTAL+' item • Basic–Secret';
   $('catProgText').textContent=discoveredCount()+' / '+TOTAL+' ditemukan'+(discoveredCount()>=TOTAL?' • 🏆 TAMAT!':'');
@@ -889,7 +899,7 @@ function renderCatalog(){
     var ownedInst=S.collection[e.key];var owned=!!ownedInst;
     var dispRarity=owned?ownedInst.rarity:e.rarity;
     var card=document.createElement('div');card.className='card'+(owned?'':' locked');
-    card.innerHTML='<div class="tile mut-'+e.mut.id+'">'+visualHTML(e.base,false,e.mut)+'</div><div class="nm">'+(owned?(e.mut.id==='basic'?'':e.mut.name+' ')+e.base.name:'???')+'</div><span class="tag" style="background:'+(owned?dispRarity.color:'#7a828e')+'">'+(owned?dispRarity.name:'Undiscovered')+'</span>'+(owned&&S.counts[e.key]>1?'<div style="font-size:11px;font-weight:900">× '+S.counts[e.key]+'</div>':'');
+    card.innerHTML='<div class="tile mut-'+e.mut.id+'">'+visualHTML(e.base,false,e.mut)+'</div><div class="nm">'+(owned?(e.mut.id==='basic'?'':e.mut.name+' ')+e.base.name:'???')+'</div><span class="tag" style="background:'+(owned?dispRarity.color:'#7a828e')+'">'+(owned?dispRarity.name:'Undiscovered')+'</span><div class="src">📍 '+tierSource(e).room+' ('+tierSource(e).label+')</div>'+(owned&&S.counts[e.key]>1?'<div style="font-size:11px;font-weight:900">× '+S.counts[e.key]+'</div>':'');
     card.addEventListener('click',function(){showDetail(e,owned);});
     grid.appendChild(card);
   });
@@ -900,10 +910,12 @@ function showDetail(e,owned){
   $('detEmo').className='detailEmo'+(owned?' mut-'+e.mut.id:'');
   $('detEmo').innerHTML=owned?visualHTML(e.base,true,e.mut):'<span class="emo-big">❓</span>';
   $('detRarity').textContent=owned?inst.rarity.name:'—';
+  var src=tierSource(e);
+  $('detRoom').textContent='📍 '+src.room+' ('+src.label+')';
   $('detMut').textContent=owned?e.mut.name:'—';
   $('detStatus').textContent=owned?('✅ Dimiliki × '+(S.counts[e.key]||1)):'🔒 Belum ditemukan';
   $('detValue').textContent=owned?(inst.value+' 🪙'):'—';
-  $('detDesc').textContent=owned?e.base.desc:'Curi '+e.base.name+' dari ruangan mana pun, kabur ke zona aman, dan hadiahnya langsung terbuka otomatis untuk menemukan varian ini. Ruangan lebih jauh = peluang rarity lebih tinggi!';
+  $('detDesc').textContent=owned?e.base.desc:'Varian '+e.rarity.name+' ini hanya bisa ditemukan di 📍 '+src.room+' (label '+src.label+'). Curi '+e.base.name+' dari ruangan itu, kabur ke zona aman, dan hadiahnya langsung terbuka otomatis untuk menemukan varian ini.';
   $('detailModal').classList.add('open');
 }
 $('btnCatalog').addEventListener('click',function(){ac();renderCatalog();$('catModal').classList.add('open');});
