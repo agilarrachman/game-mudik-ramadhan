@@ -1477,6 +1477,45 @@ body {
   }
 }
 
+.serve-reward-fly {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  line-height: 1.15;
+  animation: serve-reward-anim 2.2s ease-out forwards;
+}
+
+.serve-reward-base {
+  color: #FFFFFF;
+  font-size: 1.05rem;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.78);
+}
+
+.serve-reward-bonus {
+  color: var(--gold);
+  font-size: 1rem;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.78);
+}
+
+@keyframes serve-reward-anim {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  65% {
+    opacity: 1;
+    transform: translate(-50%, -38px) scale(1.12);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -60px) scale(1.18);
+  }
+}
+
 .modal-box {
   background: var(--cream);
   color: var(--brown-dark);

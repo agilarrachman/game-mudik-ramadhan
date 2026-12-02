@@ -466,7 +466,7 @@ function onGameEvent(event, data) {
       ui.showToast(`Tepat! +Rp ${data.payment.toLocaleString('id-ID')}`, 'success');
       {
         const r = ui.customerBubbles.get(data.customerId)?.getBoundingClientRect();
-        if (r) ui.showMoneyFly(`+Rp ${data.payment.toLocaleString('id-ID')}`, r.left + r.width / 2 - 30, r.bottom + 4);
+        if (r) ui.showServeReward(data.basePrice, data.bonus, r.left + r.width / 2, r.bottom + 4);
       }
       break;
 
