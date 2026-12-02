@@ -10,8 +10,8 @@
 <script>/* Fonts load via JS injection so a slow/blocked font CDN can never stall page parsing or first paint; font-display=swap in the URL handles the swap. */
 (function(){var fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap';document.head.appendChild(fl);})();</script>
 <link rel="stylesheet" href="css/style.css">
-
 </head>
+
 <body>
 <div id="game" aria-label="Arena 3D Steal the Lebaran"></div>
 <div id="vignette" aria-hidden="true"></div>
@@ -117,6 +117,12 @@
     <header><h2 id="catTitle">📖 KATALOG — 20 item • Basic–Secret</h2><button class="xbtn" data-close="catModal" aria-label="Tutup">✕</button></header>
     <div class="body">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:10px;flex-wrap:wrap"><img class="hd-ic" src="assets/hd-ketupat.png" alt="Ketupat Basic"><img class="hd-ic" src="assets/hd-nastar.png" alt="Nastar"><img class="hd-ic" src="assets/hd-gift.png" alt="Kotak hadiah"><img class="hd-ic" src="assets/hd-lantern.png" alt="Lentera"><img class="hd-ic" src="assets/hd-crescent.png" alt="Bulan sabit Secret"><img class="hd-ic" src="assets/hd-baju.png" alt="Baju Lebaran"><img class="hd-ic" src="assets/hd-thr.png" alt="Amplop THR"><img class="hd-ic" src="assets/hd-mosque.png" alt="Masjid"><span style="font-weight:900;font-size:12.5px">20 hadiah: Basic • Rare • Legendary • Secret — lengkapi 15 katalog utama untuk membuka Ruangan Rahasia Mythic!</span></div>
+      <div class="catguide" aria-label="Penjelasan: tiap tier katalog ditemukan di ruangan mana">
+        <div class="cg-row"><span class="tag" style="background:#9aa3ad">Basic</span><p><b>📍 Ruangan Pemula</b> — label <b>BASIC</b>. Semua barang Basic (mutasi Basic) dicuri dari ruangan pertama ini. Langsung terbuka, tanpa syarat.</p></div>
+        <div class="cg-row"><span class="tag" style="background:#2f7fe0">Rare</span><p><b>📍 Ruangan Penakluk</b> — label <b>RARE</b>. Barang Rare bermutasi Golden dikumpulkan di sini. Terbuka setelah kamu berhasil mengamankan 2 barang curian.</p></div>
+        <div class="cg-row"><span class="tag" style="background:#f5a623">Legendary</span><p><b>📍 Ruangan Sang Legenda</b> — label <b>LEGEND</b>. Barang Legendary bermutasi Diamond hanya ada di ruangan ini. Terbuka setelah 5 barang curian berhasil diamankan.</p></div>
+        <div class="cg-row"><span class="tag" style="background:#22242c">Secret</span><p><b>📍 Ruangan Rahasia Mythic</b> — label <b>SECRET</b>. Barang Secret bermutasi Celestial cuma bisa ditemukan di ruangan rahasia ini. Terbuka setelah 15 katalog utama terkumpul.</p></div>
+      </div>
       <div style="font-weight:900" id="catProgText">0 / 20 ditemukan</div>
       <div class="progbar"><i id="catProgBar"></i></div>
       <div class="tabs" id="catTabs"></div>
@@ -132,6 +138,7 @@
     <div class="body">
       <div class="detailEmo" id="detEmo"><span class="emo-big">❓</span></div>
       <div class="kv"><span>Rarity</span><span id="detRarity">—</span></div>
+      <div class="kv"><span>Ditemukan di</span><span id="detRoom">—</span></div>
       <div class="kv"><span>Mutasi</span><span id="detMut">—</span></div>
       <div class="kv"><span>Status</span><span id="detStatus">—</span></div>
       <div class="kv"><span>Nilai</span><span id="detValue">—</span></div>
@@ -214,6 +221,7 @@
     </div>
   </div>
 </div>
+
 
 <script src="js/three.min.js"></script>
 <script src="js/game.js"></script>
