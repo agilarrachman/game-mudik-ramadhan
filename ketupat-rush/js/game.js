@@ -71,7 +71,10 @@ export class GameState {
   start() {
     this.running = true;
     this.lastTick = performance.now();
-    if (this.options.customers4) {
+    if (this.options.orders1234) {
+      for (let count = 1; count <= MAX_CUSTOMERS; count++) this._spawnCustomer(count);
+      this.nextSpawnMs = 999999;
+    } else if (this.options.customers4) {
       for (let i = 0; i < MAX_CUSTOMERS; i++) this._spawnCustomer();
       this.nextSpawnMs = 999999;
     } else {
@@ -207,14 +210,16 @@ export class GameState {
     return 0;
   }
 
-  _spawnCustomer() {
+  _spawnCustomer(forcedCount = null) {
     const slotIdx = this._getFreeSlotIdx();
 
     const eligible = Object.entries(ARCHETYPES).filter(([, a]) => a.minTier <= this.diff.unlockTier);
     const [archetypeId, archetype] = eligible[Math.floor(Math.random() * eligible.length)];
 
     const guided = this.guidedSpawned < this.guidedOrders;
-    const order = guided ? [...GUIDED_ORDERS[this.guidedSpawned % GUIDED_ORDERS.length]] : this._generateOrder(archetype);
+    const order = guided
+      ? [...GUIDED_ORDERS[this.guidedSpawned % GUIDED_ORDERS.length]]
+      : forcedCount ? this._generateFixedOrder(forcedCount) : this._generateOrder(archetype);
     if (guided) this.guidedSpawned++;
     const complexityBonus = lerp(4, 2, this.diff.d) * Math.max(0, order.length - 2);
     const patienceMax = clamp((this.diff.basePatience + complexityBonus) * archetype.patienceMult, 12, 55);
@@ -237,6 +242,17 @@ export class GameState {
 
     this.customers.push(customer);
     this.onStateChange('customer_spawn', { customer });
+  }
+
+  _generateFixedOrder(count) {
+    const unlocked = INGREDIENTS.filter(i => i.unlockAt <= this.diff.unlockTier);
+    const order = [];
+    for (const category of ['carb', 'main', 'side', 'side']) {
+      if (order.length >= count) break;
+      const pool = unlocked.filter(i => i.category === category && !order.includes(i.id));
+      if (pool.length) order.push(pool[Math.floor(Math.random() * pool.length)].id);
+    }
+    return order;
   }
 
   _generateOrder(archetype) {

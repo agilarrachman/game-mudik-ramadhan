@@ -15,7 +15,8 @@ function parseForcedTier(value) {
 
 const DEBUG_OPTS = {
   customers4: urlParams.get('debug') === 'customers4',
-  forcedTier: parseForcedTier(urlParams.get('tier')),
+  orders1234: urlParams.get('debug') === 'orders1234',
+  forcedTier: parseForcedTier(urlParams.get('tier')) ?? (urlParams.get('debug') === 'orders1234' ? 3 : null),
 };
 
 const SAVE_KEY = 'ketupat_rush_endless_v1';
@@ -328,7 +329,7 @@ async function startGame() {
 
   unbindPointer = bindCanvasPointerEvents(canvas);
 
-  const guidedOrders = ui.hintsEnabled && !DEBUG_OPTS.customers4 ? GUIDED_ORDER_COUNT : 0;
+  const guidedOrders = ui.hintsEnabled && !DEBUG_OPTS.customers4 && !DEBUG_OPTS.orders1234 ? GUIDED_ORDER_COUNT : 0;
   gameState = new GameState(audio, onGameEvent, { ...DEBUG_OPTS, guidedOrders });
   guide = new GestureGuide(gameState, scene3D, canvas);
   scene3D.setUnlockedTier(gameState.diff.unlockTier, gameState.diff.plateBUnlocked);

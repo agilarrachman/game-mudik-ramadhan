@@ -27,6 +27,7 @@ const TRASH_TABLE_Y = 1.01;
 const TRASH_LANDSCAPE_POS = new THREE.Vector3(1.95, TRASH_TABLE_Y, 1.46);
 const TRASH_PORTRAIT_Z = 2.62;
 const TRASH_EDGE_MARGIN = 0.18;
+const LANDSCAPE_VIEW_SHIFT = 0.09;
 const FLOOR_PLANE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
 const CONTAINER_LAYOUT = {
@@ -45,6 +46,31 @@ const CONTAINER_LAYOUT = {
   sambal: { x: 0.72, z: 0.70 },
   emping: { x: 1.44, z: 0.70 },
 };
+
+function buildZigzagRows(n) {
+  if (n <= 4) return [n];
+  const minRows = Math.ceil(n / 5);
+  for (let rows = minRows; rows <= minRows + 1; rows++) {
+    for (let big = 5; big >= 3; big--) {
+      for (const startBig of [true, false]) {
+        const sizes = [];
+        for (let r = 0; r < rows; r++) {
+          const isBig = (r % 2 === 0) === startBig;
+          sizes.push(isBig ? big : big - 1);
+        }
+        if (sizes.reduce((a, b) => a + b, 0) === n) return sizes;
+      }
+    }
+  }
+  const sizes = [];
+  let left = n;
+  for (let r = minRows; r > 0; r--) {
+    const take = Math.ceil(left / r);
+    sizes.push(take);
+    left -= take;
+  }
+  return sizes;
+}
 
 const PLATE_HOMES = {
   a: new THREE.Vector3(-0.62, 1.01, 1.44),
@@ -110,7 +136,7 @@ export class Scene3D {
 
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' });
 
-    this._pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+    this._pixelRatio = Math.min(window.devicePixelRatio || 1, 3);
     this._maxPixelRatio = this._pixelRatio;
     this.renderer.setPixelRatio(this._pixelRatio);
     this.renderer.setSize(W, H);
@@ -201,12 +227,14 @@ export class Scene3D {
       this.camera.fov = 52;
       this.camera.position.set(0, 5.35, 5.95);
       this.camera.lookAt(0, 1.0, -0.42);
+      this.camera.clearViewOffset();
       this.customerBaseY = 0.52;
     } else {
 
       this.camera.fov = 40;
       this.camera.position.set(0, 4.15, 4.55);
       this.camera.lookAt(0, 1.0, 0.08);
+      this.camera.setViewOffset(W, H, 0, -Math.round(H * LANDSCAPE_VIEW_SHIFT), W, H);
       this.customerBaseY = 0.36;
     }
     this.camera.updateProjectionMatrix();
@@ -224,7 +252,7 @@ export class Scene3D {
     const key = new THREE.DirectionalLight(0xFFE0A8, 1.50);
     key.position.set(-4.0, 7.2, 4.4);
     key.castShadow = true;
-    key.shadow.mapSize.set(512, 512);
+    key.shadow.mapSize.set(1024, 1024);
     key.shadow.camera.near = 2;
     key.shadow.camera.far = 15;
     key.shadow.camera.left = -3.2;
@@ -312,6 +340,7 @@ export class Scene3D {
     }
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(repeatX, repeatY);
     return tex;
@@ -342,6 +371,7 @@ export class Scene3D {
     }
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(2, 1.5);
     return tex;
@@ -380,6 +410,7 @@ export class Scene3D {
     }
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(2, 1);
     return tex;
@@ -407,16 +438,16 @@ export class Scene3D {
     ctx.fillText('Ketupat & Hidangan Nusantara', 256, 94);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
     return tex;
   }
 
   _buildStall() {
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(30, 30),
-      new THREE.MeshStandardMaterial({ color: 0x3B2314, roughness: 0.95 })
+      new THREE.MeshBasicMaterial({ color: 0x3A2418, toneMapped: false })
     );
     floor.rotation.x = -Math.PI / 2;
-    floor.receiveShadow = true;
     this.scene.add(floor);
 
     const woodMat = new THREE.MeshStandardMaterial({
@@ -447,7 +478,7 @@ export class Scene3D {
 
     const counterBase = new THREE.Mesh(
       new THREE.BoxGeometry(5.25, 0.85, 3.25),
-      new THREE.MeshStandardMaterial({ color: 0x265E2B, roughness: 0.78 })
+      new THREE.MeshStandardMaterial({ color: 0x4A2E1C, roughness: 0.88 })
     );
     counterBase.position.set(0, 0.425, 0.60);
     counterBase.receiveShadow = true;
@@ -754,8 +785,8 @@ export class Scene3D {
     const bottomRadius = 0.185;
     const bodyMaterial = new THREE.MeshStandardMaterial({
       map: this._makeSasakTexture(256, 256, 3, 3),
-      color: 0xC69A6B,
-      roughness: 0.85,
+      color: 0x8F6B45,
+      roughness: 0.92,
       side: THREE.DoubleSide,
       emissive: new THREE.Color(0xF9A825),
       emissiveIntensity: 0,
@@ -843,6 +874,7 @@ export class Scene3D {
     const BOWL = 0.66;
 
     let cols;
+    let rowSizes = null;
     let xStep;
     let zStep;
     let zCenter;
@@ -866,14 +898,19 @@ export class Scene3D {
       scale = Math.max(0.6, Math.min(wantScale, (xStep * 0.98) / BOWL, (zStep * 1.0) / BOWL));
       zCenter = rows === 1 ? 0.05 : -0.08;
     } else {
-      cols = n <= 4 ? Math.max(1, n) : 5;
-      const rows = Math.max(1, Math.ceil(n / cols));
+      rowSizes = buildZigzagRows(n);
+      cols = Math.max(...rowSizes);
+      const rows = rowSizes.length;
       xStep = cols <= 4 ? 1.05 : 0.86;
       zStep = rows <= 2 ? 0.64 : rows === 3 ? 0.56 : 0.44;
       zCenter = rows === 1 ? 0.18 : 0.04;
       scale = n <= 6 ? 1.18 : 1.0;
     }
-    const rows = Math.max(1, Math.ceil(n / cols));
+    if (!rowSizes) {
+      rowSizes = [];
+      for (let left = n; left > 0; left -= cols) rowSizes.push(Math.min(cols, left));
+    }
+    const rows = rowSizes.length;
     this.baseContainerScale = scale;
     this.containerCell = { xStep, zStep, cols, rows };
 
@@ -882,12 +919,15 @@ export class Scene3D {
       entry.group.visible = false;
     }
 
+    const slots = [];
+    rowSizes.forEach((size, r) => {
+      for (let c = 0; c < size; c++) slots.push({ r, c, itemsInRow: size });
+    });
+
     unlocked.forEach((ing, idx) => {
       const entry = this.containers.get(ing.id);
       if (!entry) return;
-      const r = Math.floor(idx / cols);
-      const c = idx % cols;
-      const itemsInRow = (r === rows - 1) ? (n - r * cols) : cols;
+      const { r, c, itemsInRow } = slots[idx];
       const x = (c - (itemsInRow - 1) / 2) * xStep;
       const z = zCenter + (r - (rows - 1) / 2) * zStep;
 
@@ -1054,7 +1094,11 @@ export class Scene3D {
   getCustomerScreenPos(customerId) {
     const c = this.customers3D.get(customerId);
     if (!c) return null;
-    return this._projectToScreen(new THREE.Vector3(c.group.position.x, c.group.position.y + 1.48, c.group.position.z));
+    return this._projectToScreen(new THREE.Vector3(c.group.position.x, c.group.position.y + 1.38, c.group.position.z));
+  }
+
+  getTableTopScreenY() {
+    return this._projectToScreen(new THREE.Vector3(0, 1.01, -1.15)).y;
   }
 
   getPlateScreenPos(plateKey) {
@@ -1353,7 +1397,7 @@ export class Scene3D {
     else { this._slowFrames = 0; this._fastFrames = 0; }
 
     let next = null;
-    if (this._slowFrames > 45 && this._pixelRatio > 0.8) next = Math.max(0.8, this._pixelRatio - 0.25);
+    if (this._slowFrames > 45 && this._pixelRatio > 1) next = Math.max(1, this._pixelRatio - 0.25);
     else if (this._fastFrames > 600 && this._pixelRatio < this._maxPixelRatio) next = Math.min(this._maxPixelRatio, this._pixelRatio + 0.25);
     if (next !== null) {
       this._pixelRatio = next;
@@ -1554,7 +1598,7 @@ export class MenuScene {
     else { this._slowFrames = 0; this._fastFrames = 0; }
 
     let next = null;
-    if (this._slowFrames > 45 && this._pixelRatio > 0.8) next = Math.max(0.8, this._pixelRatio - 0.25);
+    if (this._slowFrames > 45 && this._pixelRatio > 1) next = Math.max(1, this._pixelRatio - 0.25);
     else if (this._fastFrames > 600 && this._pixelRatio < this._maxPixelRatio) next = Math.min(this._maxPixelRatio, this._pixelRatio + 0.25);
     if (next !== null) {
       this._pixelRatio = next;
@@ -1570,7 +1614,7 @@ export class MenuScene {
     const W = this.canvas.clientWidth || window.innerWidth;
     const H = this.canvas.clientHeight || window.innerHeight;
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-    this._maxPixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+    this._maxPixelRatio = Math.min(window.devicePixelRatio || 1, 3);
     this._pixelRatio = this._maxPixelRatio;
     this.renderer.setPixelRatio(this._pixelRatio);
     this.renderer.setSize(W, H);
