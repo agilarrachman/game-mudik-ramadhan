@@ -455,6 +455,28 @@ export class UI {
     setTimeout(() => fly.remove(), 1250);
   }
 
+  showServeReward(basePrice, bonus, x, y) {
+    const container = document.createElement('div');
+    container.className = 'money-fly serve-reward-fly';
+    container.style.left = `${x}px`;
+    container.style.top = `${y}px`;
+
+    const baseEl = document.createElement('span');
+    baseEl.className = 'serve-reward-base';
+    baseEl.textContent = `+Rp ${basePrice.toLocaleString('id-ID')}`;
+    container.appendChild(baseEl);
+
+    if (bonus > 0) {
+      const bonusEl = document.createElement('span');
+      bonusEl.className = 'serve-reward-bonus';
+      bonusEl.textContent = `+Rp ${bonus.toLocaleString('id-ID')}`;
+      container.appendChild(bonusEl);
+    }
+
+    document.getElementById('screen-game')?.appendChild(container);
+    setTimeout(() => container.remove(), 2250);
+  }
+
   showGameOver(data, bestRevenue) {
     document.getElementById('gameover-reason').textContent = 'Terlalu banyak pelanggan yang menunggu terlalu lama.';
     document.getElementById('go-revenue').textContent = `Rp ${data.revenue.toLocaleString('id-ID')}`;

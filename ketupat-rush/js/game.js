@@ -521,6 +521,9 @@ export class GameState {
     this.tips += Math.round(tip);
     this.served++;
 
+    const basePrice = orderValue;
+    const bonus = Math.max(0, payment - basePrice);
+
     customer.state = 'LEAVING_HAPPY';
     this.plates[pKey] = [];
     this.plateRemovals[pKey] = 0;
@@ -533,6 +536,8 @@ export class GameState {
     this.onStateChange('serve_correct', {
       customerId: customer.id,
       payment,
+      basePrice,
+      bonus,
       tip: Math.round(tip),
       comboStreak: this.comboStreak,
       plate: pKey,
