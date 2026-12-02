@@ -3,7 +3,7 @@ import { Scene3D, MenuScene } from './scene.js';
 import { GameState, GUIDED_ORDER_COUNT } from './game.js';
 import { GestureGuide } from './tutorial.js';
 import { UI } from './ui.js';
-import { LOAD_TIPS, INGREDIENT_MAP } from './data.js';
+import { LOAD_TIPS } from './data.js';
 import { setTurbo, paintFrame, delay } from './food/sched.js';
 
 const urlParams = new URLSearchParams(window.location.search);
@@ -98,8 +98,6 @@ function bindCanvasPointerEvents(canvas) {
     const containerId = scene3D.pickNearestContainerScreen(e.clientX, e.clientY, isTouch ? 68 : 54) || scene3D.pickContainer(x, y);
     if (containerId) {
       dragState = { type: 'food', ingredientId: containerId, startX: e.clientX, startY: e.clientY, moved: false, isTouch };
-      const ing = INGREDIENT_MAP[containerId];
-      if (ing) document.getElementById('drag-hint').textContent = `${ing.name} — Rp ${ing.price.toLocaleString('id-ID')}`;
       return;
     }
 
@@ -167,6 +165,8 @@ function bindCanvasPointerEvents(canvas) {
       const hasItems = gameState.plates[dragState.plateKey].length > 0;
       const overTrash = hasItems && isOverTrash(e.clientX, e.clientY, effY);
       setTrashState(hasItems, overTrash);
+      if (hasItems) ui.showPlatePrice(gameState.plates[dragState.plateKey], e.clientX, effY);
+      else ui.hidePlatePrice();
       const hoverCust = overTrash ? null : findServeTarget(e.clientX, effY, e.clientY, dragState.plateKey);
       const matchState = hoverCust ? getCustomerMatchState(hoverCust, dragState.plateKey) : null;
       scene3D.setCustomerHover(hoverCust, matchState);
@@ -344,6 +344,7 @@ async function startGame() {
 
   gameState.start();
   audio.startMusic();
+  ui.showDragHint();
 
   function loop(now) {
     gameLoopId = requestAnimationFrame(loop);
