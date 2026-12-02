@@ -1,4 +1,4 @@
-import { INGREDIENTS, INGREDIENT_MAP, ARCHETYPES, ECONOMY, getDifficulty, lerp } from './data.js';
+import { INGREDIENTS, INGREDIENT_MAP, ARCHETYPES, ECONOMY, MAX_CUSTOMERS, getDifficulty, lerp } from './data.js';
 
 function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
 function round500(val) { return Math.round(val / 500) * 500; }
@@ -54,9 +54,11 @@ export class GameState {
 
   _computeDiff(sec, served) {
     const d = getDifficulty(sec, served);
-    if (this.options.tierAll) {
-      d.unlockTier = 3;
+    const forcedTier = this.options.forcedTier;
+    if (forcedTier !== null && forcedTier !== undefined) {
+      d.unlockTier = forcedTier;
       d.plateBUnlocked = true;
+      d.removeFeeRate = forcedTier >= 2 ? 0.25 : 0;
     }
     return d;
   }
@@ -69,8 +71,8 @@ export class GameState {
   start() {
     this.running = true;
     this.lastTick = performance.now();
-    if (this.options.customers5) {
-      for (let i = 0; i < 5; i++) this._spawnCustomer();
+    if (this.options.customers4) {
+      for (let i = 0; i < MAX_CUSTOMERS; i++) this._spawnCustomer();
       this.nextSpawnMs = 999999;
     } else {
       this._spawnCustomer();
@@ -199,7 +201,7 @@ export class GameState {
 
   _getFreeSlotIdx() {
     const used = new Set(this.customers.map(c => c.slotIdx));
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < MAX_CUSTOMERS; i++) {
       if (!used.has(i)) return i;
     }
     return 0;

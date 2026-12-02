@@ -113,7 +113,7 @@ body {
 }
 
 #screen-loading {
-  /* Above game & overlays while game renders underneath to warm shaders */
+
   z-index: 300;
   background: linear-gradient(160deg, var(--green-dark) 0%, var(--green) 55%, #4E342E 100%);
 }
@@ -397,7 +397,6 @@ body {
   will-change: transform;
 }
 
-/* Static gradient instead of drop-shadow filter recalculated on each sway frame */
 .lantern-wrap::before {
   content: '';
   position: absolute;
@@ -676,7 +675,6 @@ body {
     0 10px 24px rgba(255, 213, 79, 0.34);
 }
 
-/* GPU-only transform+opacity pulse; animating box-shadow caused full-screen WebGL repaints */
 .btn-play-hero::after {
   content: '';
   position: absolute;
@@ -950,7 +948,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Only the money chip may shrink with ellipsis on very long values */
 .hud-money {
   flex: 0 1 auto;
   min-width: 0;
@@ -1170,6 +1167,7 @@ body {
 }
 
 .order-bubble {
+  container-type: inline-size;
   position: relative;
   flex: 1 1 0;
   min-width: 0;
@@ -1266,12 +1264,14 @@ body {
 .bf-name {
   width: 100%;
   min-height: 2.2em;
-  font-size: 0.5rem;
+  font-size: clamp(5.5px, calc(9.4cqw - 1.6px), 8px);
   font-weight: 800;
   line-height: 1.1;
   text-align: center;
   color: var(--brown-dark);
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
 }
 
 .bubble-food.checked {
@@ -1661,7 +1661,6 @@ body {
     display: none;
   }
 
-  /* Dark scrim behind bottom buttons for contrast below the table */
   #screen-game::before {
     content: '';
     position: absolute;
@@ -1738,5 +1737,9 @@ body {
 
   .bubble-food {
     flex-basis: calc(33.333% - 2px);
+  }
+
+  .bf-name {
+    font-size: clamp(5.5px, calc(6.3cqw - 1.9px), 8px);
   }
 }

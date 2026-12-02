@@ -18,6 +18,8 @@ export const INGREDIENTS = [
   { id: 'emping', name: 'Emping', category: 'crunch', price: 2000, unlockAt: 3, weight: 1.0, sfx: 'place_crisp', color: '#D9B77A', isHot: false, container: 'mangkuk_kayu' },
 ];
 
+export const MAX_CUSTOMERS = 4;
+
 export const INGREDIENT_MAP = Object.fromEntries(INGREDIENTS.map(i => [i.id, i]));
 
 export const PLATE_SLOTS = {
@@ -88,7 +90,7 @@ export function getDifficulty(elapsedSeconds, servedCount) {
     unlockTier,
     plateBUnlocked,
     spawnInterval: lerp(14, 5, d),
-    maxActive: Math.round(lerp(2, 5, d)),
+    maxActive: Math.round(lerp(2, MAX_CUSTOMERS, d)),
     basePatience: Math.max(12, lerp(40, 20, d) - overtime * 0.03),
     minItems,
     maxItems,
