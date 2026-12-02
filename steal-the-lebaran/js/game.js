@@ -184,7 +184,7 @@ var secretGroup=null,secretCover=null;
 var reveal={active:false,t:0,shown:false,lastRoar:0};
 var camYaw=0;
 var rainbowFx=[];
-var keys={},joyVec={x:0,y:0},sprinting=false;
+var keys={},joyVec={x:0,y:0};
 var stepTimer=0;
 var playerPos;
 function mat(c,r,m){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.75:r,metalness:m||0});}
@@ -1153,8 +1153,7 @@ function animate(){
       if(keys['a']||keys['arrowleft'])ix-=1;if(keys['d']||keys['arrowright'])ix+=1;
       if(keys['w']||keys['arrowup'])iz-=1;if(keys['s']||keys['arrowdown'])iz+=1;
       var il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il;}
-      var speed=8.6*speedMult()*run*(S.carrying?.88:1);
-      var run=(sprinting||keys['shift'])?1.45:1;
+      var speed=8.6*speedMult()*(S.carrying?.88:1);
       var moving=il>.12;
       var prevX=playerPos.x,prevZ=playerPos.z;
       if(moving){
@@ -1163,10 +1162,10 @@ function animate(){
         var mx=fx*(-iz)+rx*ix,mz=fz*(-iz)+rz*ix;
         playerPos.x+=mx*speed*dt;playerPos.z+=mz*speed*dt;
         player.rotation.y=Math.atan2(mx,mz);
-        var sw=Math.sin(t*(run>1?14:10.5))*.6;
+        var sw=Math.sin(t*10.5)*.6;
         player.userData.legL.rotation.x=sw;player.userData.legR.rotation.x=-sw;
         player.userData.armL.rotation.x=-sw;player.userData.armR.rotation.x=sw;
-        stepTimer-=dt;if(stepTimer<=0){stepTimer=run>1?.26:.34;sfx('step');}
+        stepTimer-=dt;if(stepTimer<=0){stepTimer=.34;sfx('step');}
       }else{player.userData.legL.rotation.x=0;player.userData.legR.rotation.x=0;player.userData.armL.rotation.x=Math.sin(t*2)*.06;player.userData.armR.rotation.x=-Math.sin(t*2)*.06;}
       playerPos.x=Math.max(-45,Math.min(45,playerPos.x));
       playerPos.z=Math.max(-106,Math.min(31,playerPos.z));
