@@ -23,6 +23,7 @@
   const btnPlay = document.getElementById('btn-play');
   const btnRestart = document.getElementById('btn-restart');
   const btnToMenu = document.getElementById('btn-to-menu');
+  const btnToMenuGameOver = document.getElementById('btn-to-menu-gameover');
   const btnResume = document.getElementById('btn-resume');
   const btnRestartPause = document.getElementById('btn-restart-pause');
 
@@ -199,18 +200,22 @@
       });
     }
 
-    if (btnToMenu) {
-      btnToMenu.addEventListener('pointerdown', (e) => {
+    const bindToMenuButton = (btn) => {
+      if (!btn) return;
+      btn.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
       });
-      btnToMenu.addEventListener('click', (e) => {
+      btn.addEventListener('click', (e) => {
         e.stopPropagation();
         e.preventDefault();
         if (global.GameEngine && global.GameEngine.toMainMenu) {
           global.GameEngine.toMainMenu();
         }
       });
-    }
+    };
+
+    bindToMenuButton(btnToMenu);
+    bindToMenuButton(btnToMenuGameOver);
 
     if (btnPause) {
       btnPause.addEventListener('pointerdown', (e) => {

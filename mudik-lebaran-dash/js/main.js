@@ -381,7 +381,7 @@
   }
 
   function doMenu() {
-    if (currentState !== STATE.PAUSED) return;
+    if (currentState !== STATE.PAUSED && currentState !== STATE.GAME_OVER) return;
     Audio3D.stopGame();
     Game.resetGame();
     setState(STATE.MENU);
