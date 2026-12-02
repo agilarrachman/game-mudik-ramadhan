@@ -2,7 +2,7 @@
       "use strict";
       var M = window.Matter;
       var Engine=M.Engine, Bodies=M.Bodies, Body=M.Body, Composite=M.Composite,
-          Events=M.Events, Vector=M.Vector;
+          Events=M.Events, Vector=M.Vector, Sleeping=M.Sleeping;
 
       /* ============ CONFIG ============ */
       var W=420, H=600;
@@ -10,12 +10,12 @@
       var LEVELS=[
         {name:"Mini Nastar",        r:17},
         {name:"Jumbo Nastar",       r:25},
-        {name:"Kastengel",          r:34},
+        {name:"Kastengel",          r:34, w:60,  h:35,  ch:12}, /* flat stick: rect body matches the drawn art, no empty gap above/below */
         {name:"Putri Salju",        r:44},
-        {name:"Kue Semprit",        r:55},
-        {name:"Lidah Kucing",       r:67},
-        {name:"Toples Kue Lebaran", r:82},
-        {name:"Hampers Lebaran",    r:99}
+        {name:"Kue Semprit",        r:55, star:true}, /* star art: 16 points alternating r and r*0.78 — physics body follows that exact star outline (see makeStarBody), not a circle, so no ~12px gap at the valleys */
+        {name:"Lidah Kucing",       r:67, w:128, h:56}, /* wide & flat: physics body is a rounded rectangle matching images/lidah-kucing.png exactly, so no big empty gap */
+        {name:"Toples Kue Lebaran", r:82, w:141, h:135, ch:16}, /* jar art is a rounded rect, not a full circle: body matches the art */
+        {name:"Hampers Lebaran",    r:99, w:174, h:166, ch:14}  /* basket art is wide & shorter than the old circle body: body matches the art */
       ];
       var MERGE_POINTS=[10,20,40,80,150,250,500]; /* merging two of level i (0-based) */
       var DROP_POOL=[0,0,0,1,1,1,2,2,3];         /* levels 1-4, weighted small */
@@ -29,15 +29,26 @@
       var aimX=W/2, canDrop=true, dropCooldown=0, previewPop=1;
       var dangerTimer=0, dangerActive=false;
       var hasDropped=false;
+      var shakeReadyAt=0; /* timestamp (performance.now) when Shake can be used again */
       var particles=[], floaters=[];
       var anim=new Map(); /* bodyId -> {pop, squash, born} */
 
       function randDrop(){ return DROP_POOL[Math.floor(Math.random()*DROP_POOL.length)]; }
 
+      /* half extents of a level's physics body (circles: r; Lidah Kucing: w/2, h/2) */
+      function halfW(lv){ var L=LEVELS[lv]; return L.w? L.w/2 : L.r; }
+      function halfH(lv){ var L=LEVELS[lv]; return L.h? L.h/2 : L.r; }
+
+      /* Lidah Kucing artwork: tight-cropped transparent PNG (512x224),
+         drawn at exactly the physics-body size so there is no empty gap. */
+      var lidahImg=new Image();
+      lidahImg.src="images/lidah-kucing.png";
+
       /* ============ DOM ============ */
       function $(id){ return document.getElementById(id); }
       var canvas=$("game"), ctx=canvas.getContext("2d");
       var frame=$("boardFrame");
+      var boardShell=document.querySelector(".board-shell");
       var scoreVal=$("scoreVal"), bestVal=$("bestVal"), comboVal=$("comboVal"),
           comboCard=$("comboCard"), scoreCard=$("scoreCard"), modePill=$("modePill");
       bestVal.textContent=best.toLocaleString("id-ID");
@@ -84,6 +95,12 @@
         tone(392,0,0.25,"triangle",0.16); tone(330,0.22,0.25,"triangle",0.16); tone(262,0.44,0.45,"triangle",0.18);
       }
       function sfxClick(){ tone(660,0,0.07,"triangle",0.10); }
+      function sfxShake(){
+        tone(90,0,0.35,"sawtooth",0.05,55);
+        tone(180,0.05,0.2,"triangle",0.10,90);
+        tone(520,0.14,0.12,"triangle",0.08);
+        tone(660,0.22,0.12,"triangle",0.07);
+      }
       /* gentle festive loop: pentatonic plucks + soft bass */
       var MELODY=[392,440,523,587,523,440,392,330, 349,392,440,523,440,392,349,294,
                   392,440,523,587,659,587,523,440, 523,494,440,392,349,330,294,262];
@@ -212,22 +229,20 @@
             c.beginPath(); c.arc(-r*0.07,-r*0.12,r*0.08,0,Math.PI*2); c.fillStyle="rgba(255,255,255,.6)"; c.fill();
             face(c,0,r*0.3,r*0.62);
             break;
-          case 5: /* Lidah Kucing */
-            c.save(); c.rotate(-0.5);
-            rr(c,-r*0.95,-r*0.34,r*1.9,r*0.68,r*0.34);
-            c.fillStyle="#eebd6d"; c.fill(); c.lineWidth=Math.max(2,r*0.07); c.strokeStyle=OUTLINE; c.stroke();
-            c.strokeStyle="#c98d3d"; c.lineWidth=r*0.08;
-            [-0.55,-0.18,0.18,0.55].forEach(function(fx){
-              c.beginPath(); c.moveTo(fx*r,-r*0.24); c.lineTo(fx*r+ r*0.08,r*0.24); c.stroke();
-            });
-            c.restore();
-            c.save(); c.rotate(0.85); c.translate(r*0.18,r*0.34);
-            rr(c,-r*0.8,-r*0.26,r*1.6,r*0.52,r*0.26);
-            c.fillStyle="#f4cd82"; c.fill(); c.lineWidth=Math.max(2,r*0.06); c.strokeStyle=OUTLINE; c.stroke();
-            c.restore();
-            face(c,-r*0.1,-r*0.02,r*0.6);
+          case 5: /* Lidah Kucing — PNG rapat tanpa gap, ukuran = badan fisik */
+            if(lidahImg.complete && lidahImg.naturalWidth>0){
+              var lw=r*1.91, lh=lw*(56/128);
+              c.drawImage(lidahImg,-lw/2,-lh/2,lw,lh);
+            } else {
+              c.save(); c.rotate(-0.5);
+              rr(c,-r*0.95,-r*0.34,r*1.9,r*0.68,r*0.34);
+              c.fillStyle="#eebd6d"; c.fill(); c.lineWidth=Math.max(2,r*0.07); c.strokeStyle=OUTLINE; c.stroke();
+              c.restore();
+              face(c,-r*0.1,-r*0.02,r*0.6);
+            }
             break;
-          case 6: /* Toples Kue Lebaran */
+          case 6: /* Toples Kue Lebaran — art recentered so it fills the rect body exactly */
+            c.translate(0,r*0.035);
             rr(c,-r*0.78,-r*0.55,r*1.56,r*1.34,r*0.22);
             c.fillStyle="rgba(196,232,244,.92)"; c.fill();
             c.lineWidth=Math.max(2.4,r*0.07); c.strokeStyle=OUTLINE; c.stroke();
@@ -243,7 +258,8 @@
             star(c,0,-r*0.69,r*0.13,"#ffd66e");
             face(c,0,r*0.42,r*0.55);
             break;
-          case 7: /* Hampers Lebaran */
+          case 7: /* Hampers Lebaran — art recentered so it fills the rect body exactly */
+            c.translate(0,-r*0.01);
             c.strokeStyle=OUTLINE; c.lineWidth=r*0.09;
             c.beginPath(); c.arc(0,-r*0.28,r*0.55,Math.PI,0); c.stroke();
             rr(c,-r*0.88,-r*0.05,r*1.76,r*0.9,r*0.14);
@@ -277,14 +293,69 @@
       var wallR=Bodies.rectangle(W+WALL_T/2-4,H/2,WALL_T,H*3,wallOpts);
       Composite.add(world,[floor,wallL,wallR]);
 
+      /* Kue Semprit's art is a 16-point star (outer r, inner r*0.78).
+         A plain circle body sticks out up to r-(r*0.78) ≈ 12px past the
+         valleys, so the body is built from the star outline itself: the
+         centre octagon through the 8 inner points plus the 8 outer tip
+         triangles. The parts tile the star exactly (no overlap, no gap),
+         so Semprit stacks and touches exactly where it is drawn.
+         (Bodies.fromVertices on the whole star cannot do this: without
+         poly-decomp it falls back to the convex hull — almost the old
+         circle — so the star is assembled from convex parts instead.) */
+      function makeStarBody(x,y,L,physOpts){
+        var partOpts=Object.assign({},physOpts); delete partOpts.label;
+        var rIn=L.r*0.78;
+        var parts=[Bodies.polygon(x,y,8,rIn,partOpts)];
+        for(var k=0;k<8;k++){
+          var aO=k*Math.PI/4;
+          var ox=x+Math.cos(aO)*L.r, oy=y+Math.sin(aO)*L.r;
+          var i1x=x+Math.cos(aO-Math.PI/8)*rIn, i1y=y+Math.sin(aO-Math.PI/8)*rIn;
+          var i2x=x+Math.cos(aO+Math.PI/8)*rIn, i2y=y+Math.sin(aO+Math.PI/8)*rIn;
+          var cx=(ox+i1x+i2x)/3, cy=(oy+i1y+i2y)/3;
+          parts.push(Bodies.fromVertices(cx,cy,[[{x:ox,y:oy},{x:i1x,y:i1y},{x:i2x,y:i2y}]],partOpts));
+        }
+        return Body.create(Object.assign({},physOpts,{parts:parts}));
+      }
+      /* collision pairs report a compound body's parts, not the parent:
+         resolve any body/part back to its cookie parent (itself if simple) */
+      function cookieParent(b){
+        if(!b) return null;
+        var p=b.parent||b;
+        if(p.label==="cookie") return p;
+        return b.label==="cookie"? b : null;
+      }
+      /* true/false when any part of a touches any part of b, or null when
+         no collision API is available. A compound body's own vertices are
+         only its convex hull, so they cannot be used for this check. */
+      function partsTouching(a,b){
+        var coll=M.Collision||M.SAT;
+        if(!coll||!coll.collides) return null;
+        var pa=a.parts.length>1? a.parts.slice(1):a.parts;
+        var pb=b.parts.length>1? b.parts.slice(1):b.parts;
+        for(var i=0;i<pa.length;i++) for(var j=0;j<pb.length;j++){
+          var res=coll.collides(pa[i],pb[j]);
+          if(res&&res.collided) return true;
+        }
+        return false;
+      }
+
       function makeCookie(level,x,y,opts){
         opts=opts||{};
-        var r=LEVELS[level].r;
-        var b=Bodies.circle(x,y,r,{
+        var L=LEVELS[level];
+        var physOpts={
           restitution:0.22, friction:0.45, frictionAir:0.008,
           density:0.0016, slop:0.02,
           label:"cookie"
-        });
+        };
+        var b;
+        if(L.star){ /* Kue Semprit: compound body built to the exact star outline of the artwork, so no circular gap */
+          b=makeStarBody(x,y,L,physOpts);
+        } else if(L.w){ /* non-round cookie (Kastengel, Lidah Kucing, Toples, Hampers): rounded-rectangle body sized to the artwork, so no circular gap */
+          physOpts.chamfer={ radius:(L.ch!=null? L.ch : L.h*0.46) };
+          b=Bodies.rectangle(x,y,L.w,L.h,physOpts);
+        } else {
+          b=Bodies.circle(x,y,L.r,physOpts);
+        }
         b.plugin.level=level;
         b.plugin.bornAt=performance.now();
         b.plugin.fromMerge=!!opts.fromMerge;
@@ -299,8 +370,9 @@
       /* squash on impact */
       Events.on(engine,"collisionStart",function(ev){
         ev.pairs.forEach(function(p){
-          [p.bodyA,p.bodyB].forEach(function(b){
-            if(b.label!=="cookie") return;
+          [p.bodyA,p.bodyB].forEach(function(raw){
+            var b=cookieParent(raw);
+            if(!b) return;
             var sp=b.speed;
             if(sp>3.2){
               var a=anim.get(b.id); if(a) a.squash=Math.min(0.3,sp*0.03);
@@ -311,8 +383,9 @@
 
       /* ============ MERGE LOGIC ============ */
       var merging=new Set();
-      function tryMerge(a,b){
-        if(a.label!=="cookie"||b.label!=="cookie") return;
+      function tryMerge(rawA,rawB){
+        var a=cookieParent(rawA), b=cookieParent(rawB);
+        if(!a||!b) return;
         if(a===b) return;
         var la=a.plugin.level, lb=b.plugin.level;
         if(la!==lb || la>=7) return;
@@ -330,7 +403,7 @@
         combo = (comboTimer>0)? combo+1 : 1;
         comboTimer=2.5;
         var bonus=(combo>=2)? (combo-1)*5 : 0;
-        addScore(pts+bonus,mx,my-LEVELS[la+1].r,la+1,combo);
+        addScore(pts+bonus,mx,my-halfH(la+1),la+1,combo);
         burst(mx,my,la+1);
         if(la+1>=6){ sfxGolden(); goldenBurst(mx,my); }
         else sfxPop(la+1);
@@ -350,9 +423,15 @@
           for(var j=i+1;j<list.length;j++){
             var a=list[i], b=list[j];
             if(a.plugin.level!==b.plugin.level||a.plugin.level>=7) continue;
-            var d=Vector.magnitude(Vector.sub(a.position,b.position));
-            var rr2=LEVELS[a.plugin.level].r*2;
-            if(d<rr2*0.92){ tryMerge(a,b); return; }
+            var pt=partsTouching(a,b);
+            var touching;
+            if(pt!==null) touching=pt;
+            else {
+              var dx=Math.abs(a.position.x-b.position.x), dy=Math.abs(a.position.y-b.position.y);
+              touching = dx < (halfW(a.plugin.level)+halfW(b.plugin.level))*0.9 &&
+                         dy < (halfH(a.plugin.level)+halfH(b.plugin.level))*0.9;
+            }
+            if(touching){ tryMerge(a,b); return; }
           }
         }
       }
@@ -393,8 +472,8 @@
       /* ============ DROP ============ */
       function drop(){
         if(!started||paused||gameOver||!canDrop) return;
-        var r=LEVELS[currentLevel].r;
-        var x=Math.max(r+8,Math.min(W-r-8,aimX));
+        var hw=halfW(currentLevel);
+        var x=Math.max(hw+8,Math.min(W-hw-8,aimX));
         var b=makeCookie(currentLevel,x,DROP_Y,{});
         Body.setVelocity(b,{x:0,y:1});
         sfxDrop();
@@ -444,7 +523,7 @@
         var now=performance.now(), over=false;
         cookies().forEach(function(b){
           if(now-b.plugin.bornAt<1200) return;
-          if(b.position.y-LEVELS[b.plugin.level].r < DANGER_Y && Math.abs(b.velocity.y)<2.2) over=true;
+          if(b.position.y-halfH(b.plugin.level) < DANGER_Y && Math.abs(b.velocity.y)<2.2) over=true;
         });
         dangerActive=over;
         if(over){
@@ -510,6 +589,47 @@
       $("resumeBtn").addEventListener("click",function(){ sfxClick(); setPaused(false); });
       $("restartFromPauseBtn").addEventListener("click",function(){ sfxClick(); resetGame(); setPaused(false); started=true; $("startOverlay").hidden=true; });
       $("pauseBtn").addEventListener("click",function(){ sfxClick(); setPaused(!paused); });
+
+      /* ============ SHAKE (cooldown 60 detik) ============ */
+      function updateShakeUI(){
+        var btn=$("shakeBtn"), lab=$("shakeLabel");
+        var rem=Math.ceil((shakeReadyAt-performance.now())/1000);
+        if(rem>0){
+          btn.disabled=true;
+          btn.classList.add("off");
+          lab.textContent="Shake "+rem+"s";
+        } else {
+          btn.disabled=false;
+          btn.classList.remove("off");
+          lab.textContent="Shake";
+        }
+      }
+      function doShake(){
+        if(!started||paused||gameOver) return;
+        if(performance.now()<shakeReadyAt) return;
+        var list=cookies();
+        if(!list.length) return;
+        shakeReadyAt=performance.now()+60000;
+        list.forEach(function(b){
+          if(Sleeping) Sleeping.set(b,false);
+          Body.setVelocity(b,{
+            x:b.velocity.x+(Math.random()*7-3.5),
+            y:b.velocity.y-(6+Math.random()*5)
+          });
+          Body.setAngularVelocity(b,(Math.random()-0.5)*0.35);
+        });
+        sfxShake();
+        if(boardShell){
+          boardShell.classList.remove("shaking");
+          void boardShell.offsetWidth;
+          boardShell.classList.add("shaking");
+        }
+        burst(W/2,H-46,3);
+        updateShakeUI();
+      }
+      $("shakeBtn").addEventListener("click",function(){ doShake(); });
+      setInterval(updateShakeUI,250);
+      updateShakeUI();
       $("soundBtn").addEventListener("click",function(){ setSound(!soundOn); if(soundOn) sfxClick(); });
       $("soundToggle").addEventListener("change",function(){ setSound(this.checked); });
       $("settingsBtn").addEventListener("click",function(){
@@ -541,9 +661,11 @@
         }
         if(e.key==="ArrowLeft") aimX=Math.max(20,aimX-18);
         if(e.key==="ArrowRight") aimX=Math.min(W-20,aimX+18);
+        if(e.key==="s"||e.key==="S") doShake();
       });
 
       /* evolution bar */
+      var evoPainters=[];
       (function buildEvo(){
         var track=$("evoTrack");
         LEVELS.forEach(function(lv,i){
@@ -556,13 +678,22 @@
           var cv=document.createElement("canvas");
           var size=54; cv.width=size*2; cv.height=size*2; cv.style.width=size+"px"; cv.style.height=size+"px";
           var c2=cv.getContext("2d"); c2.scale(2,2);
-          drawCookie(c2,i,size/2,size/2+2,Math.min(size/2-3,lv.r),0);
+          var paint=function(){
+            c2.clearRect(0,0,size,size);
+            drawCookie(c2,i,size/2,size/2+2,Math.min(size/2-3,lv.r),0);
+          };
+          paint(); evoPainters.push(paint);
           var nm=document.createElement("div"); nm.className="evo-name"; nm.textContent=lv.name;
           item.appendChild(badge); item.appendChild(cv); item.appendChild(nm);
           track.appendChild(item);
         });
       })();
       drawNext();
+      /* redraw previews with the real PNG once it has loaded */
+      lidahImg.addEventListener("load",function(){
+        evoPainters.forEach(function(p){ p(); });
+        drawNext();
+      });
 
       /* ============ RENDER ============ */
       function drawStarShape(c,x,y,r,fill){
@@ -636,11 +767,11 @@
 
         /* guide line + preview */
         if(started&&!paused&&!gameOver&&canDrop){
-          var pr=LEVELS[currentLevel].r;
-          var gx=Math.max(pr+8,Math.min(W-pr-8,aimX));
+          var pr=LEVELS[currentLevel].r, phw=halfW(currentLevel), phh=halfH(currentLevel);
+          var gx=Math.max(phw+8,Math.min(W-phw-8,aimX));
           ctx.save();
           ctx.strokeStyle="rgba(107,66,38,.4)"; ctx.lineWidth=2; ctx.setLineDash([6,7]);
-          ctx.beginPath(); ctx.moveTo(gx,DROP_Y+pr+4); ctx.lineTo(gx,H-14); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(gx,DROP_Y+phh+4); ctx.lineTo(gx,H-14); ctx.stroke();
           ctx.restore();
           var popScale=0.6+0.4*easeOutBack(previewPop);
           ctx.save();
@@ -651,7 +782,7 @@
 
         /* cookies */
         cookies().forEach(function(b){
-          var lv=b.plugin.level, r=LEVELS[lv].r;
+          var lv=b.plugin.level, r=LEVELS[lv].r, hw=halfW(lv), hh=halfH(lv);
           var a=anim.get(b.id); if(!a){ a={pop:1,squash:0,flash:0}; anim.set(b.id,a); }
           if(a.pop<1) a.pop=Math.min(1,a.pop+dt*3.2);
           if(a.flash>0) a.flash=Math.max(0,a.flash-dt*2.4);
@@ -663,12 +794,12 @@
           /* soft shadow */
           ctx.save();
           ctx.globalAlpha=0.14; ctx.fillStyle="#4a2c14";
-          ctx.beginPath(); ctx.ellipse(0,r*0.82,r*0.8,r*0.2,0,0,Math.PI*2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(0,hh*0.82,hw*0.8,Math.max(3,hh*0.2),0,0,Math.PI*2); ctx.fill();
           ctx.restore();
           ctx.scale(scale*(1+sq*0.5),scale*(1-sq*0.55));
           if(a.flash>0){
             ctx.save(); ctx.globalAlpha=a.flash*0.75;
-            ctx.beginPath(); ctx.arc(0,0,r*1.12,0,Math.PI*2);
+            ctx.beginPath(); ctx.ellipse(0,0,hw*1.12,hh*1.12,0,0,Math.PI*2);
             ctx.fillStyle=lv>=6?"#ffd66e":"#fff3bf"; ctx.fill(); ctx.restore();
           }
           drawCookie(ctx,lv,0,0,r,b.angle);

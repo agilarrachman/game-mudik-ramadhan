@@ -57,7 +57,7 @@ var ROOMS=[
 var BOUNDARIES=[{z:12,gap:6.8,north:1,always:true},{z:-18,gap:5,north:2},{z:-48,gap:5,north:3},{z:-78,gap:5,north:4}];
 function roomAt(z){if(z>12)return 0;for(var i=0;i<ROOMS.length;i++){if(z<=ROOMS[i].zMax&&z>ROOMS[i].zMin)return ROOMS[i].id;}return 4;}
 function isUnlocked(room){if(room.secret)return S.secretRevealed===true;return S.escapes>=room.unlock;}
-function unlockText(room){if(room.secret)return 'Ruangan rahasia masih tersembunyi di dalam bumi — butuh 15 katalog terbuka (kamu: '+discoveredCount()+' / 15).';return 'Butuh '+room.unlock+' ekstraksi berhasil (kamu: '+S.escapes+').';}
+function unlockText(room){if(room.secret)return 'Ruangan rahasia masih tersembunyi di dalam bumi — butuh 15 katalog terbuka (kamu: '+discoveredCount()+' / 15).';return 'Pintu ini bisa terbuka kalau kamu berhasil curi '+room.unlock+' barang (barang curian yang sudah kamu amankan: '+S.escapes+').';}
 /* ============ REWARD ROLLS ============ */
 function catImg(base,mut){return 'assets/catalog/'+base.id+'_'+mut.id+'.png';}
 function visualHTML(base,big,mut){
@@ -88,12 +88,78 @@ function rollReward(base,roomId){
 }
 /* ============ STATE ============ */
 var S={coins:150,collection:{},counts:{},carrying:null,extracted:null,started:false,muted:false,secretRevealed:false,secretRevealing:false,
- speedLevel:1,luckLv:0,standLv:0,outfit:0,steals:0,escapes:0,caught:0,lastReward:null,currentRoom:0,announced:{1:true},lockToastAt:0};
+ speedLevel:1,luckLv:0,standLv:0,outfit:0,steals:0,escapes:0,caught:0,loops:0,lastReward:null,currentRoom:0,announced:{1:true},lockToastAt:0};
 var MAX_SPEED_LEVEL=10;
-function speedCost(level){return 100*Math.pow(3,level-1);} /* cost from `level` to level+1 */
+function speedCost(level){return 100*Math.pow(2,level-1);} /* cost from `level` to level+1 — naik 2× tiap level */
 function speedMult(){return Math.pow(1.1,S.speedLevel-1);}
 function playerLevel(){return 1+Math.floor(S.escapes/3)+Math.floor(discoveredCount()/5);}
 function discoveredCount(){return Object.keys(S.collection).length;}
+/* ============ SIMPAN PROGRES (localStorage, per browser ini) ============
+   Koin, koleksi katalog + hitungan, level speed, upgrade markas (luck/etalase),
+   character, statistik curian/barang curian/tertangkap, jumlah putaran (loops),
+   dan status Ruangan Rahasia tersimpan otomatis tiap progres berubah (lewat
+   updateHUD + simpan darurat saat tab disembunyikan/ditutup), jadi reload atau
+   menutup tab tidak lagi menghapus progres. Yang TIDAK disimpan: posisi pemain
+   dan barang yang sedang dibawa (selalu mulai dari Zona Aman, tangan kosong).
+   Tombol RESET PROGRES (layar awal / menu Markas) menghapus simpanan ini. */
+var SAVE_KEY='stl_save_v1';
+function saveProgress(){
+  try{
+    var col={};Object.keys(S.collection).forEach(function(k){col[k]=S.collection[k].value;});
+    localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,coins:S.coins,collection:col,counts:S.counts,speedLevel:S.speedLevel,luckLv:S.luckLv,standLv:S.standLv,outfit:S.outfit,steals:S.steals,escapes:S.escapes,caught:S.caught,loops:S.loops,secretRevealed:S.secretRevealed,announced:S.announced,muted:S.muted}));
+  }catch(e){}
+}
+function clearSavedProgress(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
+function loadProgress(){
+  var raw=null;try{raw=localStorage.getItem(SAVE_KEY);}catch(e){}
+  if(!raw)return false;
+  var d=null;try{d=JSON.parse(raw);}catch(e){return false;}
+  if(!d||typeof d!=='object')return false;
+  function num(v,def,min,max){v=parseInt(v,10);if(isNaN(v))return def;return Math.max(min,Math.min(max,v));}
+  S.coins=num(d.coins,150,0,999999999);
+  S.speedLevel=num(d.speedLevel,1,1,MAX_SPEED_LEVEL);
+  S.luckLv=num(d.luckLv,0,0,4);
+  S.standLv=num(d.standLv,0,0,1);
+  S.outfit=num(d.outfit,0,0,OUTFITS.length-1);
+  S.steals=num(d.steals,0,0,999999);
+  S.escapes=num(d.escapes,0,0,999999);
+  S.caught=num(d.caught,0,0,999999);
+  S.loops=num(d.loops,0,0,9999);
+  S.muted=!!d.muted;
+  S.collection={};S.counts={};
+  if(d.collection&&typeof d.collection==='object'){
+    Object.keys(d.collection).forEach(function(k){
+      for(var i=0;i<CATALOG.length;i++){if(CATALOG[i].key===k){var e=CATALOG[i];S.collection[k]={base:e.base,mut:e.mut,rarity:e.rarity,value:num(d.collection[k],e.value,0,999999)};break;}}
+    });
+  }
+  if(d.counts&&typeof d.counts==='object'){Object.keys(d.counts).forEach(function(k){if(S.collection[k])S.counts[k]=num(d.counts[k],1,1,999999);});}
+  Object.keys(S.collection).forEach(function(k){if(!S.counts[k])S.counts[k]=1;});
+  S.announced={1:true};
+  ROOMS.forEach(function(room){if(!room.secret&&S.escapes>=room.unlock)S.announced[room.id]=true;});
+  if(d.announced&&typeof d.announced==='object'){Object.keys(d.announced).forEach(function(k){if(d.announced[k])S.announced[k]=true;});}
+  S.secretRevealed=!!d.secretRevealed||discoveredCount()>=15;
+  if(S.secretRevealed)S.announced[4]=true;
+  return true;
+}
+function refreshSaveInfo(){
+  var el=document.getElementById('saveInfo'),btn=document.getElementById('btnResetSave');
+  if(!el||!btn)return;
+  var has=discoveredCount()>0||S.escapes>0||S.steals>0||S.speedLevel>1||S.luckLv>0||S.standLv>0||S.coins!==150||S.loops>0;
+  el.style.display=has?'block':'none';btn.style.display=has?'inline-block':'none';
+  if(has)el.textContent='💾 Progres tersimpan di browser ini: '+discoveredCount()+' / '+TOTAL+' katalog • '+fmt(S.coins)+' koin • Speed Lv '+S.speedLevel+(S.loops>0?' • Putaran ke-'+(S.loops+1):'');
+}
+function showResetConfirm(){var m=document.getElementById('resetModal');if(m)m.classList.add('open');}
+function doResetProgress(){
+  clearSavedProgress();
+  resetRun();
+  S.loops=0;
+  if(S.outfit!==0)setOutfit(0);
+  saveProgress();
+  refreshSaveInfo();
+  updateHUD();
+}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')saveProgress();});
+window.addEventListener('beforeunload',function(){saveProgress();});
 /* ============ AUDIO (WebAudio synth) ============ */
 var AC=null;
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
@@ -531,7 +597,7 @@ function buildWorld(){
   });
   var sunGlow=new THREE.Mesh(new THREE.SphereGeometry(3.4,16,12),new THREE.MeshBasicMaterial({color:0xfff3b0,transparent:true,opacity:.85}));
   sunGlow.position.set(38,34,-120);scene.add(sunGlow);
-  /* Mosque silhouette far north, beyond the Ruangan Rahasia Mythic */
+  /* Mosque silhouette far north, beyond the Secret Room */
   var mosqueG=new THREE.Group();
   mosqueG.add(box(10,4,6,0xe8f4f2,0,2,0));var md=sph(3.1,0x2f9e8f,0,5.4,0);md.scale.y=.8;mosqueG.add(md);mosqueG.add(cyl(.3,.3,2.6,0xffc93c,0,8.2,0,8));
   mosqueG.add(cyl(.7,.9,9,0xe8f4f2,-7,4.5,0,10));mosqueG.add(cyl(.7,.9,9,0xe8f4f2,7,4.5,0,10));
@@ -584,7 +650,7 @@ function spawnItem(base,x,z,roomId){
 }
 function respawnLater(base,roomId){
   var room=ROOMS[(roomId||1)-1]||ROOMS[0];
-  var delay=room.id===4?12000:4000; /* Ruangan Rahasia Mythic stock is deliberately scarce */
+  var delay=room.id===4?12000:4000; /* Secret Room stock is deliberately scarce */
   setTimeout(function(){if(!scene)return;var x=Math.random()*80-40,z=room.zMin+3+Math.random()*(room.zMax-room.zMin-6);if(Math.abs(x)<3.5)x+=6;spawnItem(base,x,z,room.id);},delay);
 }
 function refreshGates(){
@@ -602,12 +668,14 @@ function updateHUD(){
   $('playerLv').textContent=playerLevel();
   var ds=$('dockSpeedSub');if(ds)ds.textContent=S.speedLevel>=MAX_SPEED_LEVEL?'Lv MAX':'Lv '+S.speedLevel+(S.coins>=speedCost(S.speedLevel)?' • BISA BELI! '+fmt(speedCost(S.speedLevel))+' koin':' • berikutnya '+fmt(speedCost(S.speedLevel))+' koin');
   var dc=$('dockColSub');if(dc)dc.textContent=discoveredCount()+' / '+TOTAL+' • Basic–Secret';
+  var dof=$('dockOutfitSub');if(dof)dof.textContent=OUTFITS[S.outfit].name;
   var sb=$('btnSpeed');if(sb)sb.classList.toggle('attention',S.speedLevel<3&&S.coins>=speedCost(S.speedLevel));
   var cb=$('carryBar'),ab=$('btnAction');
   if(S.extracted){cb.className='hud on ready';cb.innerHTML=thumbHTML(S.extracted.base)+'<span>AMAN! '+S.extracted.base.name+' sedang dibuka otomatis…</span>';ab.innerHTML='AMBIL';ab.classList.remove('open');}
   else if(S.carrying){cb.className='hud on';cb.innerHTML=thumbHTML(S.carrying.base)+'<span>Membawa '+S.carrying.base.name+' dari '+ROOMS[S.carrying.room-1].name+' — lari ke zona aman!</span>';ab.innerHTML='KABUR!';ab.classList.remove('open');}
   else{cb.className='hud';cb.innerHTML='';ab.innerHTML='AMBIL';ab.classList.remove('open');}
   updateRoomUI();
+  saveProgress();
 }
 function updateRoomUI(){
   var pill=$('roomPill');
@@ -669,6 +737,7 @@ function doAction(){
   $('chaseText').textContent=ROOMS[it.room-1].guardName.toUpperCase()+' MENGEJARMU! Lari ke zona aman!';
   $('chaseBanner').classList.add('on');
   toast('😱 KETAHUAN! '+ROOMS[it.room-1].guardName+' mengejarmu — KABUR!',2200);
+  nagSpeed(9000);
   respawnLater(it.base,it.room);
   updateHUD();
 }
@@ -709,7 +778,8 @@ function onExtracted(){
   S.extracted=S.carrying;S.carrying=null;S.escapes++;
   if(carryMesh){scene.remove(carryMesh);carryMesh=null;}
   resetGuardians();
-  sfx('safe');toast('🎉 SELAMAT! Ekstraksi ke-'+S.escapes+' berhasil. Hadiahmu langsung dibuka otomatis!',3000);
+  sfx('safe');toast('🎉 SELAMAT! Barang curian ke-'+S.escapes+' berhasil diamankan! Hadiahmu langsung dibuka otomatis!',3000);
+  nagSpeed(9000);
   checkUnlocks();
   updateHUD();
   /* Tidak ada tombol BUKA lagi: hadiah langsung terbuka begitu pemain sampai Zona Aman. */
@@ -722,8 +792,8 @@ function onCaught(){
   sfx('caught');sfx('drop');
   if(dropped)spawnItem(dropped.base,playerPos.x,Math.max(ROOMS[dropped.room-1].zMin+2,Math.min(playerPos.z,ROOMS[dropped.room-1].zMax-2)),dropped.room);
   playerPos.set(0,0,24);
-  toast('💥 TERTANGKAP '+(dropped?ROOMS[dropped.room-1].guardName.toUpperCase():'PENJAGA JAHAT')+'! Barangmu jatuh di '+ (dropped?ROOMS[dropped.room-1].name:'taman') +'. Tidak ada koin untuk barang yang gagal diekstrak!',3200);
-  if(S.speedLevel<3)showSpeedAlert(8000);
+  toast('💥 TERTANGKAP '+(dropped?ROOMS[dropped.room-1].guardName.toUpperCase():'PENJAGA JAHAT')+'! Barangmu jatuh di '+ (dropped?ROOMS[dropped.room-1].name:'taman') +'. Tidak ada koin untuk barang curian yang gagal dibawa pulang!',3200);
+  nagSpeed(8000);
   updateHUD();
 }
 /* Opening flow */
@@ -765,12 +835,50 @@ $('btnCollect').addEventListener('click',function(){
   $('openModal').classList.remove('open');sfx('coin');
   toast('🎁 +'+rw.value+' 🪙 dari '+ROOMS[rw.room-1].name+'! Koleksi: '+discoveredCount()+' / '+TOTAL,2600);
   checkUnlocks();
-  if(discoveredCount()>=TOTAL){sfx('fanfare');setTimeout(function(){toast('🏆 TAMAT! 20 / 20 katalog lengkap — kamu resmi Master Steal the Lebaran! 🎉',5200);},2800);}
+  if(discoveredCount()>=TOTAL){setTimeout(showWinDone,900);}
   refreshStands();updateHUD();
+});
+/* ============ GAME SELESAI → LOOPING ============
+   Katalog 20/20 lengkap → muncul pemberitahuan GAME SELESAI berisi ringkasan
+   putaran. Tombol MAIN LAGI DARI AWAL menjalankan resetRun(): SEMUA progres
+   putaran diulang dari awal — katalog 0/20, koin kembali 150, speed Lv 1,
+   upgrade markas kosong lagi, ruangan terkunci lagi, dan Ruangan Rahasia
+   Mythic bersembunyi lagi di balik tebing — jadi game looping tanpa reload.
+   Yang TIDAK ikut direset: character pilihan pemain, status tutorial selesai,
+   dan penghitung putaran S.loops. */
+function showWinDone(){
+  if($('winDone').classList.contains('on'))return;
+  S.loops++;
+  saveProgress();
+  $('winStats').innerHTML=
+    '<div class="ws"><b>'+S.coins+' 🪙</b><span>Koin akhir</span></div>'
+   +'<div class="ws"><b>'+S.escapes+'</b><span>Barang Curian</span></div>'
+   +'<div class="ws"><b>'+S.steals+'</b><span>Curian</span></div>'
+   +'<div class="ws"><b>'+S.caught+'×</b><span>Tertangkap</span></div>';
+  $('winLoop').textContent='Putaran ke-'+S.loops+' tuntas! Tekan tombol di bawah untuk mengulang semuanya dari awal — katalog kembali 0 / '+TOTAL+', koin, speed, dan ruangan mulai lagi seperti permainan baru.';
+  $('winDone').classList.add('on');
+  sfx('fanfare');setTimeout(function(){sfx('fanfare');},450);
+}
+function resetRun(){
+  S.coins=150;S.collection={};S.counts={};S.carrying=null;S.extracted=null;S.lastReward=null;
+  S.speedLevel=1;S.luckLv=0;S.standLv=0;S.steals=0;S.escapes=0;S.caught=0;S.currentRoom=0;
+  S.announced={1:true};S.secretRevealed=false;S.secretRevealing=false;reveal.active=false;reveal.shown=false;reveal.t=0;
+  if(carryMesh){scene.remove(carryMesh);carryMesh=null;}
+  if(secretGroup)secretGroup.visible=false;
+  if(secretCover){secretCover.visible=true;secretCover.position.set(0,0,0);}
+  var sa=$('secretAlert');if(sa)sa.classList.remove('on');
+  resetGuardians();
+  playerPos.set(0,0,22);if(player){player.position.copy(playerPos);player.rotation.y=Math.PI;}
+  refreshGates();refreshStands();updateHUD();
+}
+$('btnWinAgain').addEventListener('click',function(){
+  $('winDone').classList.remove('on');ac();resetRun();sfx('coin');
+  toast('🔄 PUTARAN KE-'+(S.loops+1)+' DIMULAI! Katalog kembali 0 / '+TOTAL+' — curi lagi dari Ruangan Pemula. Selamat bermain!',3600);
 });
 /* ============ CATALOGUE UI ============ */
 var catFilter='all';
 function renderCatalog(){
+  $('catTitle').textContent='📖 KATALOG — '+discoveredCount()+' / '+TOTAL+' item • Basic–Secret';
   $('catProgText').textContent=discoveredCount()+' / '+TOTAL+' ditemukan'+(discoveredCount()>=TOTAL?' • 🏆 TAMAT!':'');
   $('catProgBar').style.width=(discoveredCount()/TOTAL*100)+'%';
   var tabs=$('catTabs');tabs.innerHTML='';
@@ -801,7 +909,7 @@ function showDetail(e,owned){
 $('btnCatalog').addEventListener('click',function(){ac();renderCatalog();$('catModal').classList.add('open');});
 /* ============ ROOMS UI ============ */
 function renderRooms(){
-  var list=$('roomsList');list.innerHTML='<p style="font-weight:900;margin-top:0">Ekstraksi berhasilmu: '+S.escapes+' • Level pemain: '+playerLevel()+'</p>';
+  var list=$('roomsList');list.innerHTML='<p style="font-weight:900;margin-top:0">Barang curian yang berhasil kamu amankan: '+S.escapes+' • Level pemain: '+playerLevel()+'</p>';
   ROOMS.forEach(function(room){
     var un=isUnlocked(room);
     var row=document.createElement('div');row.className='roomrow'+(un?'':' locked');
@@ -817,6 +925,7 @@ $('btnRooms').addEventListener('click',function(){ac();renderRooms();$('roomsMod
 /* ============ SPEED SHOP ============ */
 function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
 function renderSpeedShop(){
+  $('speedTitle').textContent=S.speedLevel>=MAX_SPEED_LEVEL?'⚡ BELI SPEED — Lv MAX':'⚡ BELI SPEED — Lv '+S.speedLevel+(S.coins>=speedCost(S.speedLevel)?' • BISA BELI! '+fmt(speedCost(S.speedLevel))+' koin':' • berikutnya '+fmt(speedCost(S.speedLevel))+' koin');
   var body=$('speedBody');
   var maxed=S.speedLevel>=MAX_SPEED_LEVEL;
   var cost=maxed?0:speedCost(S.speedLevel);
@@ -833,7 +942,7 @@ function renderSpeedShop(){
       +'<div class="kv"><span>Speed Increase</span><span>+10% → '+nextSpeed.toFixed(1)+'</span></div>'
       +'<div class="kv"><span>Upgrade Cost</span><span>'+fmt(cost)+' Coins</span></div>'
       +'<button class="bigbtn" id="btnBuySpeed" style="margin-top:12px" '+(afford?'':'disabled')+'>'+(afford?'UPGRADE SPEED':'KURANG '+fmt(cost-S.coins)+' COINS LAGI')+'</button>'
-      +'<p class="fineprint" style="margin-top:10px">Harga naik 3× tiap level: 100 → 300 → 900 → 2.700 → 8.100 → 24.300 … Maksimum Level '+MAX_SPEED_LEVEL+'. Upgrade berlaku permanen selama sesi bermain ini.</p>';
+      +'<p class="fineprint" style="margin-top:10px">Harga naik 2× tiap level: 100 → 200 → 400 → 800 → 1.600 → 3.200 … Maksimum Level '+MAX_SPEED_LEVEL+'. Upgrade tersimpan otomatis di browser ini, jadi tidak hilang saat reload.</p>';
   }
   body.innerHTML=html;
   var btn=$('btnBuySpeed');
@@ -866,6 +975,11 @@ function renderUpgrades(){
     });
     row.appendChild(btn);list.appendChild(row);
   });
+  var rrow=document.createElement('div');rrow.className='upg';
+  rrow.innerHTML='<div class="emo">🗑️</div><div class="info"><b>Reset Progres</b><div>Hapus semua progres tersimpan di browser ini dan mulai dari nol.</div></div>';
+  var rbtn=document.createElement('button');rbtn.className='buybtn';rbtn.textContent='RESET';rbtn.style.background='#f3d7d7';
+  rbtn.addEventListener('click',function(){showResetConfirm();});
+  rrow.appendChild(rbtn);list.appendChild(rrow);
 }
 $('btnUpg').addEventListener('click',function(){ac();renderUpgrades();$('upgModal').classList.add('open');});
 function setOutfit(i){
@@ -874,12 +988,34 @@ function setOutfit(i){
   np.position.copy(playerPos);np.rotation.y=player.rotation.y;
   scene.remove(player);player=np;scene.add(player);
 }
-$('btnOutfit').addEventListener('click',function(){ac();setOutfit((S.outfit+1)%OUTFITS.length);sfx('open');toast('🧒 Character baru: '+OUTFITS[S.outfit].name+'! Ketuk CHARACTER lagi buat ganti gaya.',2400);});
-$('btnSound').addEventListener('click',function(){S.muted=!S.muted;var w=document.querySelector('#btnSound .snd-waves');if(w)w.style.display=S.muted?'none':'';$('btnSound').style.opacity=S.muted?.55:1;if(!S.muted)sfx('coin');});
+function renderOutfits(){
+  $('outfitTitle').textContent='CHARACTER — '+OUTFITS[S.outfit].name;
+  var list=$('outfitList');list.innerHTML='<p style="font-weight:900;margin-top:0">Pilih gaya character kamu — langsung dipakai &amp; tersimpan di browser ini.</p>';
+  OUTFITS.forEach(function(o,i){
+    var cur=i===S.outfit;
+    var hex='#'+('000000'+o.shirt.toString(16)).slice(-6);
+    var row=document.createElement('div');row.className='upg';
+    row.innerHTML='<span style="width:38px;height:38px;border-radius:12px;border:3px solid var(--ink);background:'+hex+';flex:none" aria-hidden="true"></span><div class="info"><b>'+o.name+'</b><div>'+(cur?'Sedang dipakai sekarang.':'Ketuk PAKAI untuk memakai gaya ini.')+'</div></div>';
+    var btn=document.createElement('button');btn.className='buybtn';btn.textContent=cur?'DIPAKAI':'PAKAI';btn.disabled=cur;
+    btn.addEventListener('click',function(){
+      setOutfit(i);sfx('open');saveProgress();renderOutfits();updateHUD();
+      toast('🧒 Character baru: '+o.name+'!',2200);
+    });
+    row.appendChild(btn);list.appendChild(row);
+  });
+}
+$('btnOutfit').addEventListener('click',function(){ac();renderOutfits();$('outfitModal').classList.add('open');});
+$('btnSound').addEventListener('click',function(){S.muted=!S.muted;var w=document.querySelector('#btnSound .snd-waves');if(w)w.style.display=S.muted?'none':'';$('btnSound').style.opacity=S.muted?.55:1;saveProgress();if(!S.muted)sfx('coin');});
 document.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',function(){$(b.getAttribute('data-close')).classList.remove('open');});});
 $('btnAction').addEventListener('click',doAction);
-var speedAlertTimer=null,speedAlertSeen=false;
-function showSpeedAlert(ms){var a=$('speedAlert');if(!a)return;a.classList.add('on');speedAlertSeen=true;clearTimeout(speedAlertTimer);speedAlertTimer=setTimeout(function(){a.classList.remove('on');},ms||9000);}
+var speedAlertTimer=null,speedAlertSeen=false,speedNagAt=0;
+function showSpeedAlert(ms){var a=$('speedAlert');if(!a)return;a.classList.add('on');speedAlertSeen=true;speedNagAt=Date.now();clearTimeout(speedAlertTimer);speedAlertTimer=setTimeout(function(){a.classList.remove('on');},ms||9000);}
+/* Pengingat BELI SPEED yang SERING muncul — tiap mencuri, tiap berhasil mengamankan
+   barang curian, tiap tertangkap, tiap masuk ruangan baru, dan berkala tiap ±45 detik
+   (cek di animate) — supaya pemain tahu: mau lari cepat harus beli speed dulu.
+   Jeda minimum 15 detik antar pengingat, tidak muncul saat tutorial berjalan,
+   dan berhenti total setelah speed mencapai level maksimum. */
+function nagSpeed(ms){if(tutActive)return;if(S.speedLevel>=MAX_SPEED_LEVEL)return;if(Date.now()-speedNagAt<15000)return;showSpeedAlert(ms||8000);}
 function hideSpeedAlert(){$('speedAlert').classList.remove('on');clearTimeout(speedAlertTimer);}
 $('speedAlertClose').addEventListener('click',hideSpeedAlert);
 $('btnSpeedAlert').addEventListener('click',function(){hideSpeedAlert();ac();renderSpeedShop();$('speedModal').classList.add('open');});
@@ -888,6 +1024,15 @@ $('btnStart').addEventListener('click',function(){ac();S.started=true;$('start')
   if(!tutIsDone()){startTutorial();}
   else{toast('🏃 Ruangan Pemula ada tepat di depan gerbang. Ambil barang terdekat, lalu kabur!',3400);showSpeedAlert(10000);}});
 $('btnTutReplay').addEventListener('click',function(){ac();S.started=true;$('start').style.display='none';updateHUD();startTutorial();});
+$('btnResetSave').addEventListener('click',function(){ac();showResetConfirm();});
+$('btnResetNo').addEventListener('click',function(){$('resetModal').classList.remove('open');});
+$('btnResetYes').addEventListener('click',function(){$('resetModal').classList.remove('open');var um=$('upgModal');if(um)um.classList.remove('open');doResetProgress();toast('🗑️ Progres dihapus! Mulai lagi dari nol: 150 koin, katalog 0 / '+TOTAL+'.',3200);});
+/* ===== DOCK: TANPA EXPAND — satu klik langsung membuka pop-out =====
+   Dulu tombol dock di HP meng-expand dulu (klik pertama) baru beraksi (klik
+   kedua). Sekarang expand dihapus total: handler asli tiap tombol dock di atas
+   (KATALOG / BELI SPEED / RUANGAN / MARKAS / CHARACTER) langsung membuka
+   pop-out modal-nya masing-masing dalam satu klik, di semua ukuran layar.
+   Info label + subjudul tombol tampil sebagai judul pop-out-nya. */
 /* ============ INPUT ============ */
 window.addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;if(e.key===' '||e.key.toLowerCase()==='e'){e.preventDefault();if(S.started)doAction();}});
 window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
@@ -914,7 +1059,7 @@ document.addEventListener('pointermove',function(e){
 function ptrEnd(e){if(e.pointerId===dragId)dragId=null;if(e.pointerId===joyTouchId){joyTouchId=null;joyVec.x=0;joyVec.y=0;}}
 document.addEventListener('pointerup',ptrEnd);
 document.addEventListener('pointercancel',ptrEnd);
-/* ============ BOT AI (rival bots stay around Ruangan Pemula + safe zone) ============ */
+/* ============ BOT AI (rival bots stay around Basic Room + safe zone) ============ */
 function updateBot(b,dt,t){
   var ai=b.userData.ai;ai.t-=dt;
   var p=b.position;
@@ -1033,10 +1178,12 @@ function animate(){
       var rNow=roomAt(playerPos.z);
       if(rNow!==S.currentRoom){
         S.currentRoom=rNow;
-        if(rNow>0){var rm2=ROOMS[rNow-1];toast('🚪 Memasuki '+rm2.name+' — Rarity: '+rm2.rarities+' • Penjaga: '+rm2.guardName+' ('+rm2.diff+')',2600);sfx('open');}
+        if(rNow>0){var rm2=ROOMS[rNow-1];toast('🚪 Memasuki '+rm2.name+' — Rarity: '+rm2.rarities+' • Penjaga: '+rm2.guardName+' ('+rm2.diff+')',2600);sfx('open');nagSpeed(8000);}
         updateRoomUI();
       }
       if(S.carrying&&playerPos.z>BOUND_Z+1.2)onExtracted();
+      /* Pengingat BELI SPEED berkala: tiap ±45 detik selama bermain (tanpa modal terbuka) */
+      if(S.speedLevel<MAX_SPEED_LEVEL&&Date.now()-speedNagAt>45000&&!document.querySelector('.modal.open'))nagSpeed(7000);
       items.forEach(function(it){it.group.position.y=1.05+Math.sin(t*2.2+it.bob)*.14;it.group.rotation.y=t*.9+it.bob;it.ring.rotation.z=t*1.4;});
       updateActionButton();
       guardians.forEach(function(gd){if(gd.room.id===4&&!S.secretRevealed)return;updateGuardian(gd,dt,t);});
@@ -1164,7 +1311,12 @@ function updateTutorialFrame(){
 }
 /* ============ BOOT ============ */
 try{
+  loadProgress();
   buildWorld();clock=new THREE.Clock();
-  document.getElementById('colProg').textContent='0 / '+TOTAL;
-  updateHUD();animate();
+  if(S.secretRevealed){if(secretGroup)secretGroup.visible=true;if(secretCover)secretCover.visible=false;}
+  if(S.outfit>0)setOutfit(S.outfit);
+  if(S.muted){var sw0=document.querySelector('#btnSound .snd-waves');if(sw0)sw0.style.display='none';$('btnSound').style.opacity=.55;}
+  refreshStands();refreshGates();
+  document.getElementById('colProg').textContent=discoveredCount()+' / '+TOTAL;
+  updateHUD();refreshSaveInfo();animate();
 }catch(err){var d=$('err');d.style.display='block';d.textContent='Gagal memuat 3D: '+err.message;}

@@ -5,10 +5,12 @@ gambar yang sama untuk menggabungkannya, dan ketuk item tingkat terakhir
 5× untuk memanen koin.
 
 Versi folder dari artifact `ramadan-merge-game` (versi live terbaru, sudah
-termasuk perbaikan ukuran mobile: container max 430px, board max 302px di
-mobile). Gameplay dan tampilan tidak diubah — hanya file HTML tunggalnya
-yang dipecah jadi `index.html` + `css/` + `js/` supaya mudah diedit di
-VS Code.
+termasuk perbaikan bug Game Over: item Level 4 (emas) tidak lagi dihitung
+sebagai merge yang masih mungkin, jadi papan penuh tanpa pasangan merge
+benar-benar memunculkan pop-up Game Over — dan ukuran board terkunci sama
+seperti desktop: wrap 386px, board 304px, frame 338px, shell 358px).
+Gameplay tidak diubah — hanya file HTML tunggalnya yang dipecah jadi
+`index.html` + `css/` + `js/` supaya mudah diedit di VS Code.
 
 ## Cara membuka
 Cara paling mudah: double-click `index.html` di browser.
@@ -30,6 +32,9 @@ Live Server).
   +10 koin, setelah ketukan ke-5 item hilang dan slotnya kosong lagi.
 - Kalau 12 slot penuh dan tidak ada lagi pasangan yang bisa digabung,
   permainan berakhir — tekan **Main Lagi** untuk mulai dari awal.
+  Item Level 4 (emas) tidak dihitung sebagai pasangan merge: papan penuh
+  tanpa pasangan merge memunculkan Game Over walaupun masih ada item emas
+  (item emas tetap bisa dipanen 5×, tapi tidak bisa digabung lagi).
 
 ## Struktur folder
 ```
@@ -40,7 +45,12 @@ ramadan-merge-game-folder/
 ├── js/
 │   └── game.js         # logika game: board, drag-merge, koper, panen koin, skor, game over
 ├── assets/
-│   └── README.md       # penjelasan: semua ikon adalah SVG inline, tidak ada file gambar
+│   ├── bedug_01.png … bedug_04.png         # Bedug Level 1–4
+│   ├── ketupat_01.png … ketupat_04.png     # Ketupat Level 1–4
+│   ├── mobil_mudik_01.png … mobil_mudik_04.png # Mobil Mudik Level 1–4
+│   ├── outfit_lebaran_01.png … outfit_lebaran_04.png # Baju Lebaran Level 1–4
+│   ├── kue_lebaran_01.png … kue_lebaran_04.png   # Kue Lebaran Level 1–4
+│   └── README.md       # daftar pemetaan 20 PNG merge di atas
 └── README.md
 ```
 
@@ -52,12 +62,35 @@ ramadan-merge-game-folder/
 - Level 4 diketuk 5× untuk +50 koin total, lalu hilang.
 - Koper mengeluarkan tepat 1 bahan dasar acak per ketukan.
 - Game Over saat 12 slot penuh tanpa pasangan yang bisa digabung.
+  Hanya pasangan dua item sama di bawah Level 4 yang dihitung — dua item
+  Level 4 yang sama tidak bisa digabung, jadi papan penuh berisi item
+  Level 4 tetap Game Over. Pop-up Game Over menampilkan skor akhir dan
+  total koin; tombol **Main Lagi** mereset skor/koin ke 0 dan papan ke
+  4 item starter.
+
+## Ikon merge — 20 PNG transparan
+
+Ikon merge bukan lagi SVG inline: tiap item dirender sebagai
+`<img src="assets/<nama>.png">` dari `js/game.js` (objek `ART`), dipakai
+di papan, di drag ghost saat diseret, dan di panduan gabungan.
+CSS `.item-art img` memakai `width/height:100%` + `object-fit:contain`,
+jadi gambar tidak terpotong dan tetap muat di dalam sel.
+
+Pemetaan (Level 1 → Level 4):
+- Bedug: `bedug_01.png` → `bedug_04.png`
+- Ketupat: `ketupat_01.png` → `ketupat_04.png`
+- Mobil Mudik: `mobil_mudik_01.png` → `mobil_mudik_04.png`
+- Baju Lebaran: `outfit_lebaran_01.png` → `outfit_lebaran_04.png`
+- Kue Lebaran: `kue_lebaran_01.png` → `kue_lebaran_04.png`
+
+Yang masih SVG inline: koin, koper mudik, ilustrasi Game Over, dan
+dekorasi langit (bulan, lampion, ketupat, bintang).
 
 ## Catatan
-- Ukuran mobile: container max 430px dan board max 302px di layar
-  ≤480px (262px kalau tinggi layar ≤780px), jadi game muat satu layar HP
-  tanpa kebesaran.
+- Ukuran board terkunci sama seperti desktop di semua layar: wrap 386px,
+  board 304px, frame 338px, shell 358px — jadi tampilannya di HP sama
+  seperti di desktop, muat di lebar 390px tanpa overflow horizontal.
 - Font Fredoka & Nunito dimuat dari Google Fonts, jadi butuh internet
   sekali saat pertama buka untuk font-nya; gamenya sendiri (CSS, JS, ikon
-  SVG) sudah lokal dan tetap jalan.
+  PNG) sudah lokal dan tetap jalan.
 - Suara memakai WebAudio (tidak ada file audio).

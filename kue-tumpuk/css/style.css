@@ -89,6 +89,18 @@
       .icon-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 rgba(107,66,38,.2); }
       .icon-btn svg{ width:21px; height:21px; flex:0 0 auto; }
       .icon-btn.off{ opacity:.55; }
+      .icon-btn:disabled{ opacity:.55; cursor:not-allowed; }
+      .icon-btn:disabled:active{ transform:none; box-shadow:0 4px 0 rgba(107,66,38,.2); }
+      #shakeLabel{ font-variant-numeric:tabular-nums; white-space:nowrap; }
+      @keyframes boardShake{
+        0%,100%{ transform:translate(0,0) rotate(0); }
+        15%{ transform:translate(-7px,2px) rotate(-1.1deg); }
+        30%{ transform:translate(6px,-2px) rotate(1deg); }
+        45%{ transform:translate(-5px,-1px) rotate(-.7deg); }
+        60%{ transform:translate(5px,2px) rotate(.6deg); }
+        75%{ transform:translate(-3px,0) rotate(-.3deg); }
+      }
+      .board-shell.shaking{ animation:boardShake .55s ease; }
       .combo-card{ transition:transform .15s ease; }
       .combo-card.hot{ background:#fff3cf; border-color:#d98a06; transform:scale(1.05); }
       .combo-card .value{ color:#d98a06; }
@@ -256,7 +268,7 @@
         }
         .panel-left .card .label{ margin-bottom:0; }
         #nextCanvas{ width:46px; height:46px; }
-        .panel-left .icon-btn{ flex:1 1 0; padding:8px 4px; }
+        .panel-left .icon-btn{ flex:1 1 0; padding:7px 2px; flex-direction:column; gap:2px; font-size:12px; }
         /* Score / Best / Combo share one tidy row, natural height */
         .panel-right{ align-items:stretch; }
         .panel-right .card{ flex:1 1 0; padding:8px 6px; }
@@ -283,4 +295,5 @@
       }
       @media (prefers-reduced-motion: reduce){
         .sky svg, .hand{ animation:none !important; }
+        .board-shell.shaking{ animation:none !important; }
       }
