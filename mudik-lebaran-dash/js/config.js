@@ -43,15 +43,14 @@ const CONFIG = {
 
   HITBOX_SHRINK: 0.12,
 
-  CHECKPOINT_INTERVAL_KM: 5,
   CHECKPOINTS: [
     { km: 0, nama: 'Jakarta', desc: 'Titik awal perjalanan' },
-    { km: 5, nama: 'Cikampek', desc: 'Gerbang tol menuju timur' },
-    { km: 10, nama: 'Cirebon', desc: 'Kota udang dan batik mega mendung' },
+    { km: 3, nama: 'Cikampek', desc: 'Gerbang tol menuju timur' },
+    { km: 8, nama: 'Cirebon', desc: 'Kota udang dan batik mega mendung' },
     { km: 15, nama: 'Brebes', desc: 'Sentra telur asin dan bawang merah' },
-    { km: 20, nama: 'Semarang', desc: 'Kota Lawang Sewu' },
-    { km: 25, nama: 'Surabaya', desc: 'Kota Pahlawan' },
-    { km: 30, nama: 'Kampung Halaman', desc: 'Selamat datang, perjalanan mudik selesai' },
+    { km: 25, nama: 'Semarang', desc: 'Kota Lawang Sewu' },
+    { km: 38, nama: 'Surabaya', desc: 'Kota Pahlawan' },
+    { km: 55, nama: 'Kampung Halaman', desc: 'Selamat datang, perjalanan mudik selesai' },
   ],
 
   LANE_ANIM_MS: 150,
