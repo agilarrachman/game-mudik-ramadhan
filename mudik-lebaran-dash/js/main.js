@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const STATE = { MENU: 'MENU', PLAYING: 'PLAYING', PAUSED: 'PAUSED', GAME_OVER: 'GAME_OVER' };
+  const STATE = { MENU: 'MENU', PLAYING: 'PLAYING', PAUSED: 'PAUSED', GAME_OVER: 'GAME_OVER', HOWTO: 'HOWTO', ARRIVAL: 'ARRIVAL' };
   let currentState = STATE.MENU;
 
   function setState(newState) {
@@ -240,15 +240,25 @@
     Input.setPauseCallback(() => {
       if (currentState === STATE.PLAYING) doPause();
       else if (currentState === STATE.PAUSED) doResume();
-      else if (currentState === STATE.MENU && UI.isHowtoOpen()) UI.hideHowto();
+      else if ((currentState === STATE.MENU || currentState === STATE.HOWTO) && UI.isHowtoOpen()) UI.hideHowto();
     });
 
     Input.setConfirmCallback(() => {
       if (currentState === STATE.MENU) {
         if (UI.isHowtoOpen()) UI.hideHowto();
         else doStart();
+      } else if (currentState === STATE.HOWTO) {
+        UI.hideHowto();
+      } else if (currentState === STATE.ARRIVAL) {
+        doContinue();
       } else if (currentState === STATE.GAME_OVER) doRestart();
     });
+
+    window._onArrival = () => {
+      if (currentState !== STATE.PLAYING) return;
+      setState(STATE.ARRIVAL);
+      UI.showArrival();
+    };
 
     window._onCrashComplete = (distKm, bestKm) => {
       const isNewRecord = distKm >= bestKm - 0.001;
@@ -261,6 +271,8 @@
       onStart: doStart,
       onResume: doResume,
       onRestart: doRestart,
+      onContinue: doContinue,
+      onArrivalMenu: doArrivalMenu,
       onMenu: doMenu,
       onPause: doPause,
       onSound: toggleSound,
@@ -288,10 +300,17 @@
   function doStart() {
     Audio3D.startGame();
     Game.resetGame();
+    let resumeKm = 0;
+    try {
+      resumeKm = parseFloat(localStorage.getItem('mudik_saved_km')) || 0;
+      localStorage.removeItem('mudik_saved_km');
+    } catch (e) { }
+
     if (hasKmParam && kmParam > 0) {
       Game.setStartKm(kmParam);
+    } else if (resumeKm > 0) {
+      Game.setStartKm(resumeKm);
     }
-    Game.start();
     setState(STATE.PLAYING);
     UI.showPlaying();
     const distKm = Game.getDistKm();
@@ -299,6 +318,41 @@
     if (hasKmParam) {
       UI.updateCityChip(CONFIG.getKotaState(distKm));
     }
+
+    Audio3D.pauseGame();
+    setState(STATE.HOWTO);
+    UI.showHowto(resumeAfterHowto);
+  }
+
+  function resumeAfterHowto() {
+    if (currentState !== STATE.HOWTO) return;
+    Audio3D.resumeGame();
+    setState(STATE.PLAYING);
+    Game.start();
+  }
+
+  function doContinue() {
+    if (currentState !== STATE.ARRIVAL) return;
+    UI.hideArrival();
+    Game.continueJourney();
+    setState(STATE.PLAYING);
+  }
+
+  function doArrivalMenu() {
+    if (currentState !== STATE.ARRIVAL) return;
+
+    const currentKm = Game.getDistKm();
+    try {
+      localStorage.setItem('mudik_saved_km', String(currentKm));
+    } catch (e) { }
+
+    Audio3D.stopGame();
+    Game.resetGame();
+    setState(STATE.MENU);
+    UI.showMenu();
+    UI.setStartBest(Game.getBestKm());
+    UI.updateHUD(0, currentKm, Game.getBestKm());
+    Audio3D.startMenuMusic();
   }
 
   function doPause() {
@@ -359,13 +413,13 @@
     const rawDt = Math.min((now - lastTime) / 1000, CONFIG.DELTA_MAX);
     lastTime = now;
 
-    if (currentState === STATE.PLAYING || currentState === STATE.GAME_OVER) {
+    if (currentState === STATE.PLAYING || currentState === STATE.ARRIVAL || currentState === STATE.GAME_OVER) {
       Game.step(rawDt);
     } else if (currentState === STATE.MENU) {
       Game.stepMenu(rawDt);
     }
 
-    if (currentState === STATE.PLAYING) {
+    if (currentState === STATE.PLAYING || currentState === STATE.ARRIVAL) {
       const kmh = Game.getSpeed() * CONFIG.KMH_FACTOR;
       UI.updateHUD(kmh, Game.getDistKm(), Game.getBestKm());
     }

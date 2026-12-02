@@ -6,69 +6,77 @@
   let decorPool = [];
   let activeDeco = [];
   let clouds = [];
-  let currentCityKey = 'jakarta';
+  let colorKey = 'jakarta';
+  let propKey = 'jakarta';
   let landmarkSide = 1;
-  let lastLandmarkZ = -50;
+  let decoDist = 0;
+  let landmarkDist = 0;
   let skydomeMesh = null;
   let sunMesh = null;
+  let gate = null;
+  let gateTexture = null;
+  let gateBanner = null;
 
   let matRoad, matMarking, matGrass, matShoulder;
 
   const CITIES = {
     jakarta: {
-      nama: 'Jakarta', kmStart: 0, kmEnd: 5,
+      nama: 'Jakarta',
       skyTop: '#66B2FF', skyBtm: '#CCE5FF',
       grass: '#8ED04E', shoulder: '#6E7484', fog: '#C2DCF8',
       landmark: 'monas',
       props: ['ondel', 'bajaj', 'reklame_jkt', 'gedung_kota', 'lampu_kota', 'guardrail'],
     },
     cikampek: {
-      nama: 'Cikampek', kmStart: 5, kmEnd: 10,
+      nama: 'Cikampek',
       skyTop: '#78C2F5', skyBtm: '#D4EBF8',
       grass: '#7EC644', shoulder: '#6A707E', fog: '#D0E6D8',
       landmark: 'pabrik_cikampek',
       props: ['truk_parkir', 'sawah_luas', 'lumbung_padi', 'tiang_listrik', 'guardrail', 'pohon_rindang'],
     },
     cirebon: {
-      nama: 'Cirebon', kmStart: 10, kmEnd: 15,
+      nama: 'Cirebon',
       skyTop: '#70CAEC', skyBtm: '#CEEEF8',
       grass: '#88CE5E', shoulder: '#687280', fog: '#D4E8F0',
       landmark: 'gapura_keraton',
       props: ['patung_udang', 'mega_mendung', 'becak', 'tugu_pesisir', 'kelapa', 'guardrail'],
     },
     brebes: {
-      nama: 'Brebes', kmStart: 15, kmEnd: 20,
+      nama: 'Brebes',
       skyTop: '#84C4E8', skyBtm: '#E4F0D8',
       grass: '#96D448', shoulder: '#6D7480', fog: '#E0E8D0',
       landmark: 'tugu_telur_asin',
       props: ['petak_bawang', 'karung_bawang', 'warung_telur', 'drum_jalan', 'pohon_rindang', 'guardrail'],
     },
     semarang: {
-      nama: 'Semarang', kmStart: 20, kmEnd: 25,
+      nama: 'Semarang',
       skyTop: '#FFA464', skyBtm: '#FFD29A',
       grass: '#60A862', shoulder: '#6E6E78', fog: '#F6DEC2',
       landmark: 'lawang_sewu',
       props: ['kios_lumpia', 'lampu_kolonial', 'tugu_muda', 'lampion_sam', 'bukit_jauh', 'kelapa'],
     },
     surabaya: {
-      nama: 'Surabaya', kmStart: 25, kmEnd: 9999,
+      nama: 'Surabaya',
       skyTop: '#FF7E4E', skyBtm: '#FFBE72',
       grass: '#72B648', shoulder: '#6A6C78', fog: '#FCE0C2',
       landmark: 'patung_suroboyo',
       props: ['bambu_runcing', 'gapura_kampung', 'rumah_joglo', 'pohon_beringin', 'lampion_ketupat', 'guardrail'],
     },
+    kampung: {
+      nama: 'Kampung Halaman',
+      skyTop: '#FF9A6B', skyBtm: '#FFD0A0',
+      grass: '#6FBE46', shoulder: '#7A7068', fog: '#FFD8B4',
+      landmark: 'rumah_joglo',
+      props: ['rumah_kampung', 'kelapa', 'bendera', 'sawah_luas', 'pohon_rindang', 'warung_telur', 'rumah_kampung', 'bambu_runcing'],
+    },
   };
 
-  const CITY_KEYS = ['jakarta', 'cikampek', 'cirebon', 'brebes', 'semarang', 'surabaya'];
+  const CITY_KEYS = ['jakarta', 'cikampek', 'cirebon', 'brebes', 'semarang', 'surabaya', 'kampung'];
 
-  function getCityByKm(km) {
-    if (km < 5) return CITIES.jakarta;
-    if (km < 10) return CITIES.cikampek;
-    if (km < 15) return CITIES.cirebon;
-    if (km < 20) return CITIES.brebes;
-    if (km < 25) return CITIES.semarang;
-    return CITIES.surabaya;
-  }
+  const DECO_SPACING = 8;
+  const LANDMARK_SPACING = 160;
+  const DECO_POOL_SIZE = 170;
+  const GATE_RECYCLE_Z = 14;
 
   function hitungPosisiLateralAman(side, height, radius, layer) {
     const h = height || 1.0;
@@ -625,6 +633,217 @@
     return g;
   }
 
+  function buatRumahKampung() {
+    const g = new THREE.Group();
+    const wallMat = makeMat('#F2E2C0', 0.85);
+    const roofMat = makeMat('#C4483C', 0.75);
+    const woodMat = makeMat('#7A4E2A', 0.9);
+    const glassMat = makeMat('#8EC8E8', 0.3);
+
+    const body = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.8, 2.6), wallMat);
+    body.position.y = 0.9;
+    g.add(body);
+
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.7, 1.5, 4), roofMat);
+    roof.rotation.y = Math.PI / 4;
+    roof.scale.set(1.15, 1.0, 0.95);
+    roof.position.y = 2.55;
+    g.add(roof);
+
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.2, 0.08), woodMat);
+    door.position.set(0, 0.6, 1.32);
+    g.add(door);
+
+    [-1, 1].forEach(side => {
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.08), glassMat);
+      win.position.set(side * 1.0, 1.05, 1.32);
+      g.add(win);
+    });
+
+    g.userData.h = 3.4; g.userData.r = 2.6;
+    return g;
+  }
+
+  function buatRumahJoglo() {
+    const g = new THREE.Group();
+    const floorMat = makeMat('#9AA0A8', 0.85);
+    const woodMat = makeMat('#7A4E2A', 0.85);
+    const roofMat = makeMat('#B8503C', 0.7);
+    const goldMat = makeMat('#FFD34D', 0.3, 0.4);
+
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.4, 5.4), floorMat);
+    floor.position.y = 0.2;
+    g.add(floor);
+
+    [-1, 1].forEach(x => {
+      [-1, 1].forEach(z => {
+        const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 2.6, 8), woodMat);
+        pillar.position.set(x * 2.5, 1.7, z * 2.0);
+        g.add(pillar);
+      });
+    });
+
+    const lowRoof = new THREE.Mesh(new THREE.ConeGeometry(4.9, 1.7, 4), roofMat);
+    lowRoof.rotation.y = Math.PI / 4;
+    lowRoof.scale.set(1.0, 1.0, 0.85);
+    lowRoof.position.y = 3.5;
+    g.add(lowRoof);
+
+    const highRoof = new THREE.Mesh(new THREE.ConeGeometry(2.5, 1.9, 4), roofMat);
+    highRoof.rotation.y = Math.PI / 4;
+    highRoof.scale.set(1.0, 1.0, 0.85);
+    highRoof.position.y = 4.9;
+    g.add(highRoof);
+
+    const finial = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), goldMat);
+    finial.position.y = 6.0;
+    g.add(finial);
+
+    g.userData.h = 6.3; g.userData.r = 4.4;
+    return g;
+  }
+
+  function buatBendera() {
+    const g = new THREE.Group();
+    const poleMat = makeMat('#C8CDD4', 0.4, 0.5);
+    const redMat = makeMat('#E8283C', 0.7);
+    const whiteMat = makeMat('#FFFFFF', 0.7);
+
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 5.2, 8), poleMat);
+    pole.position.y = 2.6;
+    g.add(pole);
+
+    const red = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.42, 0.04), redMat);
+    red.position.set(0.75, 4.85, 0);
+    g.add(red);
+
+    const white = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.42, 0.04), whiteMat);
+    white.position.set(0.75, 4.43, 0);
+    g.add(white);
+
+    g.userData.h = 5.3; g.userData.r = 1.0;
+    return g;
+  }
+
+  function buatPilarGapura(x) {
+    const g = new THREE.Group();
+    const stoneMat = makeMat('#F4EAD0', 0.8);
+    const accentMat = makeMat('#C4483C', 0.75);
+    const darkMat = makeMat('#7A2820', 0.85);
+    const goldMat = makeMat('#FFD34D', 0.3, 0.4);
+    const poleMat = makeMat('#C8CDD4', 0.4, 0.5);
+    const redMat = makeMat('#E8283C', 0.7);
+    const whiteMat = makeMat('#FFFFFF', 0.7);
+    const dir = x < 0 ? -1 : 1;
+
+    const parts = [
+      [new THREE.BoxGeometry(2.0, 0.7, 2.0), accentMat, 0.35],
+      [new THREE.BoxGeometry(1.3, 5.2, 1.3), stoneMat, 3.3],
+      [new THREE.BoxGeometry(1.5, 0.3, 1.5), accentMat, 2.2],
+      [new THREE.BoxGeometry(1.5, 0.3, 1.5), accentMat, 4.4],
+      [new THREE.BoxGeometry(1.8, 0.4, 1.8), accentMat, 6.1],
+    ];
+    parts.forEach(([geo, mat, y]) => {
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y, 0);
+      g.add(mesh);
+    });
+
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.4, 1.3, 4), darkMat);
+    roof.rotation.y = Math.PI / 4;
+    roof.position.set(x, 6.95, 0);
+    g.add(roof);
+
+    const finial = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), goldMat);
+    finial.position.set(x, 7.75, 0);
+    g.add(finial);
+
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 2.4, 8), poleMat);
+    pole.position.set(x, 8.9, 0);
+    g.add(pole);
+
+    const red = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.34, 0.04), redMat);
+    red.position.set(x + dir * 0.65, 9.85, 0);
+    g.add(red);
+
+    const white = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.34, 0.04), whiteMat);
+    white.position.set(x + dir * 0.65, 9.51, 0);
+    g.add(white);
+
+    return g;
+  }
+
+  function buatGapuraSelamatDatang() {
+    const g = new THREE.Group();
+    const accentMat = makeMat('#C4483C', 0.75);
+    const darkMat = makeMat('#7A2820', 0.85);
+    const goldMat = makeMat('#FFD34D', 0.3, 0.4);
+    const pillarX = 5.7;
+
+    g.add(buatPilarGapura(-pillarX));
+    g.add(buatPilarGapura(pillarX));
+
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(pillarX * 2 - 1.2, 0.7, 1.0), accentMat);
+    lintel.position.set(0, 5.35, 0);
+    g.add(lintel);
+
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(9.8, 1.9, 0.3), darkMat);
+    frame.position.set(0, 6.75, 0);
+    g.add(frame);
+
+    gateTexture = new THREE.CanvasTexture(document.createElement('canvas'));
+    gateTexture.encoding = THREE.sRGBEncoding;
+    gateTexture.anisotropy = 4;
+    gateBanner = new THREE.Mesh(
+      new THREE.PlaneGeometry(9.4, 1.6),
+      new THREE.MeshBasicMaterial({ map: gateTexture })
+    );
+    gateBanner.position.set(0, 6.75, 0.17);
+    g.add(gateBanner);
+
+    for (let i = -4; i <= 4; i++) {
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.55, 6), goldMat);
+      spike.position.set(i * 1.1, 7.98, 0);
+      g.add(spike);
+    }
+
+    const crown = new THREE.Mesh(new THREE.ConeGeometry(1.7, 1.3, 4), darkMat);
+    crown.rotation.y = Math.PI / 4;
+    crown.position.set(0, 8.6, 0);
+    g.add(crown);
+
+    const crownTip = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), goldMat);
+    crownTip.position.set(0, 9.4, 0);
+    g.add(crownTip);
+
+    g.visible = false;
+    return g;
+  }
+
+  function drawGateBanner() {
+    const canvas = gateTexture.image;
+    canvas.width = 1024;
+    canvas.height = 176;
+    const c = canvas.getContext('2d');
+    c.fillStyle = '#2E9E6B';
+    c.fillRect(0, 0, canvas.width, canvas.height);
+    c.strokeStyle = '#FFF4DA';
+    c.lineWidth = 8;
+    c.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+    c.strokeStyle = '#FF9A3C';
+    c.lineWidth = 3;
+    c.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillStyle = '#FFF4DA';
+    c.font = '700 84px Fredoka, Nunito, sans-serif';
+    c.fillText(CONFIG.ARRIVAL.GATE_TITLE, canvas.width / 2, 74);
+    c.fillStyle = '#FFD34D';
+    c.font = '700 42px Fredoka, Nunito, sans-serif';
+    c.fillText(CONFIG.ARRIVAL.GATE_SUBTITLE, canvas.width / 2, 130);
+    gateTexture.needsUpdate = true;
+  }
+
   function buatDekorasiObject(type) {
     let obj;
     switch (type) {
@@ -646,6 +865,9 @@
       case 'pohon_rindang':
       case 'pohon_beringin': obj = buatPohonRindang(); break;
       case 'kelapa': obj = buatKelapa(); break;
+      case 'rumah_kampung': obj = buatRumahKampung(); break;
+      case 'rumah_joglo': obj = buatRumahJoglo(); break;
+      case 'bendera': obj = buatBendera(); break;
       case 'sawah_luas': obj = buatSawahBertingkat(); break;
       case 'petak_bawang': obj = buatPetakBawang(); break;
       case 'patung_udang': obj = buatPatungUdang(); break;
@@ -666,15 +888,15 @@
   }
 
   const ALL_DECO_TYPES = [
-    'monas', 'pabrik_cikampek', 'gapura_keraton', 'tugu_telur_asin', 'lawang_sewu', 'patung_suroboyo',
+    'monas', 'pabrik_cikampek', 'gapura_keraton', 'tugu_telur_asin', 'lawang_sewu', 'patung_suroboyo', 'rumah_joglo',
     'lampu_kota', 'guardrail', 'drum_jalan',
     'bajaj', 'becak', 'ondel', 'pohon_rindang', 'kelapa', 'sawah_luas', 'petak_bawang', 'patung_udang', 'bambu_runcing',
-    'warung_telur', 'reklame_jkt', 'bukit_jauh'
+    'warung_telur', 'reklame_jkt', 'bukit_jauh', 'rumah_kampung', 'bendera'
   ];
 
   function initDecoPool(sc) {
     scene = sc;
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; i < DECO_POOL_SIZE; i++) {
       const type = ALL_DECO_TYPES[i % ALL_DECO_TYPES.length];
       const obj = buatDekorasiObject(type);
       scene.add(obj);
@@ -694,23 +916,20 @@
     return null;
   }
 
-  function spawnDekorasi(zPos, cityData) {
-    if (Math.abs(zPos - lastLandmarkZ) >= 160) {
-      lastLandmarkZ = zPos;
-      const lmkType = cityData.landmark;
-      const lmk = getDecoFromPool(lmkType);
-      if (lmk) {
-        landmarkSide = -landmarkSide;
-        const h = lmk.userData.h || 10.0;
-        const r = lmk.userData.r || 4.0;
-        const posX = hitungPosisiLateralAman(landmarkSide, h, r, 'middle');
-        lmk.position.set(posX, 0, zPos);
-        lmk.rotation.y = landmarkSide > 0 ? -0.3 : 0.3;
-        lmk.visible = true;
-        activeDeco.push(lmk);
-      }
-    }
+  function spawnLandmark(zPos, cityData) {
+    const lmk = getDecoFromPool(cityData.landmark);
+    if (!lmk) return;
+    landmarkSide = -landmarkSide;
+    const h = lmk.userData.h || 10.0;
+    const r = lmk.userData.r || 4.0;
+    const posX = hitungPosisiLateralAman(landmarkSide, h, r, 'middle');
+    lmk.position.set(posX, 0, zPos);
+    lmk.rotation.y = landmarkSide > 0 ? -0.3 : 0.3;
+    lmk.visible = true;
+    activeDeco.push(lmk);
+  }
 
+  function spawnDekorasi(zPos, cityData) {
     [-1, 1].forEach(side => {
       const shoulderType = Math.random() < 0.6 ? 'guardrail' : (Math.random() < 0.5 ? 'lampu_kota' : 'drum_jalan');
       const obj = getDecoFromPool(shoulderType);
@@ -796,9 +1015,18 @@
 
     initDecoPool(sc);
 
-    for (let z = -15; z > -CONFIG.ROAD_LENGTH; z -= 14) {
-      spawnDekorasi(z, CITIES.jakarta);
+    gate = buatGapuraSelamatDatang();
+    sc.add(gate);
+
+    populateScenery('jakarta');
+  }
+
+  function populateScenery(key) {
+    const city = CITIES[key] || CITIES.jakarta;
+    for (let z = -15; z > -CONFIG.ROAD_LENGTH; z -= DECO_SPACING) {
+      spawnDekorasi(z, city);
     }
+    spawnLandmark(-120, city);
   }
 
   function _buatSegmenJalan(segLen) {
@@ -862,49 +1090,60 @@
 
     recycleDekorasi(8.0);
 
-    const frontZ = -CONFIG.SPAWN_DISTANCE;
-    if (Math.random() < 0.18 * Math.max(1, deltaSpeed / 0.87)) {
-      const city = CITIES[currentCityKey] || CITIES.jakarta;
-      spawnDekorasi(frontZ - Math.random() * 15, city);
-    }
-
     activeDeco.forEach(obj => {
       obj.position.z += deltaSpeed;
     });
 
+    if (gate.visible) {
+      gate.position.z += deltaSpeed;
+      if (gate.position.z > GATE_RECYCLE_Z) gate.visible = false;
+    }
+
+    const frontZ = -CONFIG.SPAWN_DISTANCE;
+    const city = CITIES[propKey] || CITIES.jakarta;
+
+    decoDist += deltaSpeed;
+    while (decoDist >= DECO_SPACING) {
+      decoDist -= DECO_SPACING;
+      spawnDekorasi(frontZ + decoDist - Math.random() * 6, city);
+    }
+
+    landmarkDist += deltaSpeed;
+    if (landmarkDist >= LANDMARK_SPACING) {
+      landmarkDist -= LANDMARK_SPACING;
+      spawnLandmark(frontZ + landmarkDist, city);
+    }
+
     updateSky(dt, deltaSpeed);
   }
 
-  function setTheme(km, sc) {
-    const city = getCityByKm(km);
-    const key = Object.keys(CITIES).find(k => CITIES[k].nama === city.nama) || 'jakarta';
-    if (key === currentCityKey) return;
-    currentCityKey = key;
-
-    if (sc.fog) {
-      sc.fog.color.set(city.fog);
-    }
-    if (skydomeMesh) {
-      skydomeMesh.material.color.set(city.skyTop);
-    }
-    if (matGrass) {
-      matGrass.color.set(new THREE.Color(city.grass).convertSRGBToLinear());
-    }
-    if (matShoulder) {
-      matShoulder.color.set(new THREE.Color(city.shoulder).convertSRGBToLinear());
-    }
+  function spawnGate(zPos) {
+    drawGateBanner();
+    gate.position.set(0, 0, zPos);
+    gate.visible = true;
+    propKey = 'kampung';
+    landmarkDist = LANDMARK_SPACING * 0.5;
   }
 
-  function setThemeByIndex(idx) {
-    const key = CITY_KEYS[idx] || 'jakarta';
-    if (key === currentCityKey) return;
-    currentCityKey = key;
+  function applyColors(key) {
     const city = CITIES[key];
-    if (!city) return;
+    colorKey = key;
     if (scene && scene.fog) scene.fog.color.set(city.fog);
     if (skydomeMesh) skydomeMesh.material.color.set(city.skyTop);
     if (matGrass) matGrass.color.set(new THREE.Color(city.grass).convertSRGBToLinear());
     if (matShoulder) matShoulder.color.set(new THREE.Color(city.shoulder).convertSRGBToLinear());
+  }
+
+  function setThemeByIndex(idx, refill) {
+    const key = CITY_KEYS[idx] || CITY_KEYS[0];
+    propKey = key;
+    if (refill) {
+      activeDeco.forEach(obj => { obj.visible = false; });
+      activeDeco.length = 0;
+      populateScenery(key);
+    }
+    if (key === colorKey) return;
+    applyColors(key);
   }
 
   function resetRoad() {
@@ -914,24 +1153,22 @@
     });
     activeDeco.forEach(obj => { obj.visible = false; });
     activeDeco.length = 0;
-    currentCityKey = 'jakarta';
-    lastLandmarkZ = -50;
+    gate.visible = false;
+    propKey = 'jakarta';
     landmarkSide = 1;
-    if (scene && scene.fog) {
-      scene.fog.color.set(CITIES.jakarta.fog);
-    }
-    if (skydomeMesh) {
-      skydomeMesh.material.color.set(CITIES.jakarta.skyTop);
-    }
+    decoDist = 0;
+    landmarkDist = 0;
+    applyColors('jakarta');
+    populateScenery('jakarta');
   }
 
   window.World = {
     init: initRoad,
     update: updateRoad,
-    setTheme: setTheme,
+    spawnGate: spawnGate,
     setThemeByIndex: setThemeByIndex,
     reset: resetRoad,
-    getCurrentCity: () => CITIES[currentCityKey] || CITIES.jakarta,
+    getCurrentCity: () => CITIES[colorKey] || CITIES.jakarta,
     hitungPosisiLateralAman: hitungPosisiLateralAman,
   };
 
