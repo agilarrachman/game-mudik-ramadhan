@@ -919,6 +919,7 @@ function showDetail(e,owned){
   $('detailModal').classList.add('open');
 }
 $('btnCatalog').addEventListener('click',function(){ac();renderCatalog();$('catModal').classList.add('open');});
+$('btnGuide').addEventListener('click',function(){ac();$('guideModal').classList.add('open');});
 /* ============ ROOMS UI ============ */
 function renderRooms(){
   var list=$('roomsList');list.innerHTML='<p style="font-weight:900;margin-top:0">Barang curian yang berhasil kamu amankan: '+S.escapes+' • Level pemain: '+playerLevel()+'</p>';
