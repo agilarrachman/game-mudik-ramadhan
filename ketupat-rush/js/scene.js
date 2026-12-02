@@ -27,9 +27,9 @@ const TRASH_TABLE_Y = 1.01;
 const TRASH_LANDSCAPE_POS = new THREE.Vector3(1.95, TRASH_TABLE_Y, 1.46);
 const TRASH_PORTRAIT_Z = 2.62;
 const TRASH_EDGE_MARGIN = 0.18;
+const LANDSCAPE_VIEW_SHIFT = 0.09;
 const FLOOR_PLANE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
-// Initial fallback coordinates (overridden dynamically by _relayoutUnlockedContainers)
 const CONTAINER_LAYOUT = {
   ketupat: { x: -1.42, z: -0.74 },
   lontong: { x: -0.52, z: -0.74 },
@@ -46,6 +46,31 @@ const CONTAINER_LAYOUT = {
   sambal: { x: 0.72, z: 0.70 },
   emping: { x: 1.44, z: 0.70 },
 };
+
+function buildZigzagRows(n) {
+  if (n <= 4) return [n];
+  const minRows = Math.ceil(n / 5);
+  for (let rows = minRows; rows <= minRows + 1; rows++) {
+    for (let big = 5; big >= 3; big--) {
+      for (const startBig of [true, false]) {
+        const sizes = [];
+        for (let r = 0; r < rows; r++) {
+          const isBig = (r % 2 === 0) === startBig;
+          sizes.push(isBig ? big : big - 1);
+        }
+        if (sizes.reduce((a, b) => a + b, 0) === n) return sizes;
+      }
+    }
+  }
+  const sizes = [];
+  let left = n;
+  for (let r = minRows; r > 0; r--) {
+    const take = Math.ceil(left / r);
+    sizes.push(take);
+    left -= take;
+  }
+  return sizes;
+}
 
 const PLATE_HOMES = {
   a: new THREE.Vector3(-0.62, 1.01, 1.44),
@@ -110,8 +135,8 @@ export class Scene3D {
     const H = this.canvas.clientHeight || window.innerHeight;
 
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' });
-    // Cap initial DPR at 1.5x; _adaptQuality scales down on FPS drops
-    this._pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+
+    this._pixelRatio = Math.min(window.devicePixelRatio || 1, 3);
     this._maxPixelRatio = this._pixelRatio;
     this.renderer.setPixelRatio(this._pixelRatio);
     this.renderer.setSize(W, H);
@@ -160,11 +185,10 @@ export class Scene3D {
     return this.thumbnails;
   }
 
-  // Pre-render all gameplay-only objects once so shaders compile before gameplay starts
   async _warmUp() {
     const prevTier = this.currentTier ?? 0;
     const prevB = !!this.plates.b?.visible;
-    // Temporarily show all tiers so their materials compile
+
     this.setUnlockedTier(3, true);
 
     const temp = [];
@@ -199,16 +223,18 @@ export class Scene3D {
     const isPortrait = H > W;
     this.camera.aspect = W / H;
     if (isPortrait) {
-      // Portrait 100dvh: fill vertical space with customers, counter, and large plates above action bar
+
       this.camera.fov = 52;
       this.camera.position.set(0, 5.35, 5.95);
       this.camera.lookAt(0, 1.0, -0.42);
+      this.camera.clearViewOffset();
       this.customerBaseY = 0.52;
     } else {
-      // Close 3/4 view so dishes are >= 110px wide on 1920x1080
+
       this.camera.fov = 40;
       this.camera.position.set(0, 4.15, 4.55);
       this.camera.lookAt(0, 1.0, 0.08);
+      this.camera.setViewOffset(W, H, 0, -Math.round(H * LANDSCAPE_VIEW_SHIFT), W, H);
       this.customerBaseY = 0.36;
     }
     this.camera.updateProjectionMatrix();
@@ -223,11 +249,10 @@ export class Scene3D {
     const hemi = new THREE.HemisphereLight(0xFFF4DC, 0x6B4226, 0.90);
     this.scene.add(hemi);
 
-    // Soft golden-hour key light from top-left
     const key = new THREE.DirectionalLight(0xFFE0A8, 1.50);
     key.position.set(-4.0, 7.2, 4.4);
     key.castShadow = true;
-    key.shadow.mapSize.set(512, 512);
+    key.shadow.mapSize.set(1024, 1024);
     key.shadow.camera.near = 2;
     key.shadow.camera.far = 15;
     key.shadow.camera.left = -3.2;
@@ -237,7 +262,6 @@ export class Scene3D {
     key.shadow.bias = -0.0005;
     this.scene.add(key);
 
-    // Warm bounce fill from right-back
     const rim = new THREE.DirectionalLight(0xFFD599, 0.58);
     rim.position.set(3.8, 4.2, -4.5);
     this.scene.add(rim);
@@ -271,7 +295,6 @@ export class Scene3D {
     });
     this.scene.add(new THREE.Mesh(skyGeo, skyMat));
 
-    // Distant village roof & banana/coconut silhouettes outside the warung (1 merged draw call)
     const bgParts = [];
     const addBg = (geo, x, y, z, rz = 0) => {
       const g = geo.index ? geo.toNonIndexed() : geo.clone();
@@ -283,7 +306,7 @@ export class Scene3D {
     addBg(new THREE.ConeGeometry(1.9, 1.1, 4), -4.2, 2.6, -5.8, Math.PI / 4);
     addBg(new THREE.BoxGeometry(2.4, 1.6, 0.3), 4.4, 1.1, -6.2);
     addBg(new THREE.ConeGeometry(1.7, 1.0, 4), 4.4, 2.35, -6.2, Math.PI / 4);
-    // Stylized banana/palm foliage silhouettes
+
     [-2.5, -1.6, 1.8, 2.9, 5.6].forEach((px, i) => {
       addBg(new THREE.CylinderGeometry(0.08, 0.12, 2.6 + (i % 2) * 0.6, 6), px, 1.3, -5.2 - (i % 2) * 0.6);
       addBg(new THREE.SphereGeometry(0.65, 7, 5), px, 2.7 + (i % 2) * 0.4, -5.2 - (i % 2) * 0.6);
@@ -317,6 +340,7 @@ export class Scene3D {
     }
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(repeatX, repeatY);
     return tex;
@@ -328,7 +352,7 @@ export class Scene3D {
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#8C5B3A';
     ctx.fillRect(0, 0, 512, 512);
-    // Subtle low-contrast horizontal wood planks & fine grain so food stays the hero
+
     for (let p = 0; p < 8; p++) {
       const y0 = p * 64;
       ctx.fillStyle = p % 2 === 0 ? 'rgba(255,224,185,0.035)' : 'rgba(55,30,15,0.04)';
@@ -347,6 +371,7 @@ export class Scene3D {
     }
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(2, 1.5);
     return tex;
@@ -358,14 +383,14 @@ export class Scene3D {
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#4A2B18';
     ctx.fillRect(0, 0, 512, 256);
-    // Gold/cream border stripes
+
     ctx.fillStyle = '#D49B38';
     ctx.fillRect(0, 8, 512, 6);
     ctx.fillRect(0, 242, 512, 6);
     ctx.fillStyle = '#F3E2C0';
     ctx.fillRect(0, 18, 512, 2);
     ctx.fillRect(0, 236, 512, 2);
-    // Subtle Kawung batik motif
+
     const step = 48;
     for (let y = 32; y < 224; y += step) {
       for (let x = 16; x < 512; x += step) {
@@ -385,6 +410,7 @@ export class Scene3D {
     }
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(2, 1);
     return tex;
@@ -412,16 +438,16 @@ export class Scene3D {
     ctx.fillText('Ketupat & Hidangan Nusantara', 256, 94);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
     return tex;
   }
 
   _buildStall() {
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(30, 30),
-      new THREE.MeshStandardMaterial({ color: 0x3B2314, roughness: 0.95 })
+      new THREE.MeshBasicMaterial({ color: 0x3A2418, toneMapped: false })
     );
     floor.rotation.x = -Math.PI / 2;
-    floor.receiveShadow = true;
     this.scene.add(floor);
 
     const woodMat = new THREE.MeshStandardMaterial({
@@ -452,7 +478,7 @@ export class Scene3D {
 
     const counterBase = new THREE.Mesh(
       new THREE.BoxGeometry(5.25, 0.85, 3.25),
-      new THREE.MeshStandardMaterial({ color: 0x265E2B, roughness: 0.78 })
+      new THREE.MeshStandardMaterial({ color: 0x4A2E1C, roughness: 0.88 })
     );
     counterBase.position.set(0, 0.425, 0.60);
     counterBase.receiveShadow = true;
@@ -495,11 +521,11 @@ export class Scene3D {
         frameParts.push(bar);
       }
     });
-    // Horizontal dado rail, wall shelf & front eave beam
+
     addBox(frameParts, 8.8, 0.09, 0.22, 0, 1.62, -2.48);
-    addBox(frameParts, 2.1, 0.06, 0.34, 0, 2.05, -2.32); // Rak dinding
-    addBox(frameParts, 6.8, 0.14, 0.16, 0, 3.22, -1.25); // Balok atap depan
-    // Roof rafters (kaso)
+    addBox(frameParts, 2.1, 0.06, 0.34, 0, 2.05, -2.32);
+    addBox(frameParts, 6.8, 0.14, 0.16, 0, 3.22, -1.25);
+
     for (let x = -3.0; x <= 3.0; x += 0.75) {
       addBox(frameParts, 0.08, 0.09, 1.85, x, 3.55, -1.85, 0.36);
     }
@@ -677,7 +703,7 @@ export class Scene3D {
     INGREDIENTS.forEach((ing, idx) => {
       const pos = CONTAINER_LAYOUT[ing.id];
       if (!pos) return;
-      // shadow:false on vessels → save ~14×7 shadow draw calls per frame; contact shadow disc used instead
+
       const group = createFood3D(ing.id, { variant: 'vessel', width: 0.66, seed: idx + 1, shadow: false });
       group.position.set(pos.x, 1.01, pos.z);
       this.scene.add(group);
@@ -759,8 +785,8 @@ export class Scene3D {
     const bottomRadius = 0.185;
     const bodyMaterial = new THREE.MeshStandardMaterial({
       map: this._makeSasakTexture(256, 256, 3, 3),
-      color: 0xC69A6B,
-      roughness: 0.85,
+      color: 0x8F6B45,
+      roughness: 0.92,
       side: THREE.DoubleSide,
       emissive: new THREE.Color(0xF9A825),
       emissiveIntensity: 0,
@@ -848,13 +874,14 @@ export class Scene3D {
     const BOWL = 0.66;
 
     let cols;
+    let rowSizes = null;
     let xStep;
     let zStep;
     let zCenter;
     let scale;
 
     if (isPortrait) {
-      // Max 3 rows to avoid crowding
+
       if (n <= 3) cols = 3;
       else if (n <= 8) cols = 4;
       else if (n <= 9) cols = 3;
@@ -862,24 +889,28 @@ export class Scene3D {
       else cols = 5;
       const rows = Math.max(1, Math.ceil(n / cols));
 
-      // Visible table width in portrait ~ 6.5 * aspect
       const visibleW = 6.5 * Math.min(aspect, 0.62) * 0.92;
       zStep = rows <= 2 ? 0.70 : 0.62;
       const wantScale = cols <= 3 ? 1.15 : cols === 4 ? 1.0 : 0.88;
       const itemW = BOWL * wantScale;
       xStep = cols > 1 ? Math.min(1.0, (visibleW - itemW) / (cols - 1)) : 1.0;
-      // Clamp scale so items fit inside each cell without overlap
+
       scale = Math.max(0.6, Math.min(wantScale, (xStep * 0.98) / BOWL, (zStep * 1.0) / BOWL));
       zCenter = rows === 1 ? 0.05 : -0.08;
     } else {
-      cols = n <= 4 ? Math.max(1, n) : 5;
-      const rows = Math.max(1, Math.ceil(n / cols));
+      rowSizes = buildZigzagRows(n);
+      cols = Math.max(...rowSizes);
+      const rows = rowSizes.length;
       xStep = cols <= 4 ? 1.05 : 0.86;
       zStep = rows <= 2 ? 0.64 : rows === 3 ? 0.56 : 0.44;
       zCenter = rows === 1 ? 0.18 : 0.04;
       scale = n <= 6 ? 1.18 : 1.0;
     }
-    const rows = Math.max(1, Math.ceil(n / cols));
+    if (!rowSizes) {
+      rowSizes = [];
+      for (let left = n; left > 0; left -= cols) rowSizes.push(Math.min(cols, left));
+    }
+    const rows = rowSizes.length;
     this.baseContainerScale = scale;
     this.containerCell = { xStep, zStep, cols, rows };
 
@@ -888,12 +919,15 @@ export class Scene3D {
       entry.group.visible = false;
     }
 
+    const slots = [];
+    rowSizes.forEach((size, r) => {
+      for (let c = 0; c < size; c++) slots.push({ r, c, itemsInRow: size });
+    });
+
     unlocked.forEach((ing, idx) => {
       const entry = this.containers.get(ing.id);
       if (!entry) return;
-      const r = Math.floor(idx / cols);
-      const c = idx % cols;
-      const itemsInRow = (r === rows - 1) ? (n - r * cols) : cols;
+      const { r, c, itemsInRow } = slots[idx];
       const x = (c - (itemsInRow - 1) / 2) * xStep;
       const z = zCenter + (r - (rows - 1) / 2) * zStep;
 
@@ -906,7 +940,7 @@ export class Scene3D {
       const hit = this.containerHitboxes.find(h => h.userData.ingredientId === ing.id);
       if (hit) {
         hit.position.set(x, 1.26, z);
-        // Clamp hitbox to cell bounds so neighbors don't overlap
+
         const bw = hit.geometry.parameters.width;
         const bd = hit.geometry.parameters.depth;
         hit.scale.set(Math.min(1, (xStep * 0.98) / bw), 1, Math.min(1, (zStep * 0.98) / bd));
@@ -997,7 +1031,7 @@ export class Scene3D {
   }
 
   addCustomerMesh(customerId, archetypeId, slotIdx) {
-    const slotsX = [-1.8, -0.9, 0, 0.9, 1.8];
+    const slotsX = [-1.35, -0.45, 0.45, 1.35];
     const x = slotsX[slotIdx % slotsX.length];
     const group = createCustomer3D(archetypeId, Math.floor(Math.random() * 10));
     group.position.set(x - 1.4, this.customerBaseY, -1.45);
@@ -1060,7 +1094,11 @@ export class Scene3D {
   getCustomerScreenPos(customerId) {
     const c = this.customers3D.get(customerId);
     if (!c) return null;
-    return this._projectToScreen(new THREE.Vector3(c.group.position.x, c.group.position.y + 1.48, c.group.position.z));
+    return this._projectToScreen(new THREE.Vector3(c.group.position.x, c.group.position.y + 1.38, c.group.position.z));
+  }
+
+  getTableTopScreenY() {
+    return this._projectToScreen(new THREE.Vector3(0, 1.01, -1.15)).y;
   }
 
   getPlateScreenPos(plateKey) {
@@ -1068,7 +1106,6 @@ export class Scene3D {
     return home ? this._projectToScreen(home) : null;
   }
 
-  // Align 3D customers directly underneath their Order Rail card centers
   alignCustomersToScreenX(centerXMap) {
     if (!this.camera || !centerXMap) return;
     const W = this.canvas.clientWidth || window.innerWidth;
@@ -1105,7 +1142,7 @@ export class Scene3D {
     const px = clientX - rect.left;
     const py = clientY - rect.top;
     let bestId = null;
-    // Cap touch radius so dense layouts don't pick neighbors
+
     const cellPx = this._containerCellPx?.() || maxRadiusPx;
     let bestDist = Math.min(maxRadiusPx, Math.max(30, cellPx * 0.62));
     for (const [id, entry] of this.containers.entries()) {
@@ -1188,7 +1225,6 @@ export class Scene3D {
     return bestId;
   }
 
-  // Above plate home: pick nearest customer lane horizontally for touch tolerance
   pickCustomerForServe(clientX, clientY, plateKey) {
     const rect = this.canvas.getBoundingClientRect();
     const px = clientX - rect.left;
@@ -1353,7 +1389,7 @@ export class Scene3D {
   }
 
   _adaptQuality(frameMs) {
-    // Ignore tab-switch or pause spikes
+
     if (frameMs > 250) return;
     this._frameAvg += (frameMs - this._frameAvg) * 0.05;
     if (this._frameAvg > 24) { this._slowFrames++; this._fastFrames = 0; }
@@ -1361,7 +1397,7 @@ export class Scene3D {
     else { this._slowFrames = 0; this._fastFrames = 0; }
 
     let next = null;
-    if (this._slowFrames > 45 && this._pixelRatio > 0.8) next = Math.max(0.8, this._pixelRatio - 0.25);
+    if (this._slowFrames > 45 && this._pixelRatio > 1) next = Math.max(1, this._pixelRatio - 0.25);
     else if (this._fastFrames > 600 && this._pixelRatio < this._maxPixelRatio) next = Math.min(this._maxPixelRatio, this._pixelRatio + 0.25);
     if (next !== null) {
       this._pixelRatio = next;
@@ -1377,7 +1413,7 @@ export class Scene3D {
     const nowMs = performance.now();
     const frameMs = this._lastFrameT ? nowMs - this._lastFrameT : 16.7;
     this._lastFrameT = nowMs;
-    // Real dt prevents animations from slowing down when FPS drops
+
     const dt = Math.min(0.05, Math.max(0.001, frameMs / 1000));
     this.time += dt;
     this._adaptQuality(frameMs);
@@ -1443,7 +1479,7 @@ export class Scene3D {
 
     for (const c of this.customers3D.values()) {
       c.group.position.x += (c.targetX - c.group.position.x) * 0.14;
-      // Keep hitbox synced with customer position
+
       if (c.hit) {
         c.hit.position.x = c.group.position.x;
         c.hit.position.y = this.customerBaseY + 0.83;
@@ -1466,7 +1502,7 @@ export class Scene3D {
     this.clearDragGhost();
     if (this.envRT) this.envRT.dispose();
     if (this.pmremGenerator) this.pmremGenerator.dispose();
-    // Keep food texture/geometry cache for menu & next game
+
     this.renderer?.dispose();
   }
 }
@@ -1496,7 +1532,7 @@ export class MenuScene {
     const aspect = this.camera?.aspect || (window.innerWidth / Math.max(1, window.innerHeight));
     const isNarrow = aspect < 0.85;
     const isCompactH = (this.canvas?.clientHeight || window.innerHeight) < 620;
-    // Spread 6 dishes in a balanced lower arc so they never overlap the title or buttons
+
     const spreadX = isNarrow ? 1.32 : Math.min(3.15, 2.1 * aspect);
     const baseY = isNarrow ? -1.45 : isCompactH ? -1.25 : -1.32;
     const stepX = (spreadX * 2) / 5;
@@ -1554,7 +1590,7 @@ export class MenuScene {
   }
 
   _adaptQuality(frameMs) {
-    // Ignore tab-switch or pause spikes
+
     if (frameMs > 250) return;
     this._frameAvg += (frameMs - this._frameAvg) * 0.05;
     if (this._frameAvg > 24) { this._slowFrames++; this._fastFrames = 0; }
@@ -1562,7 +1598,7 @@ export class MenuScene {
     else { this._slowFrames = 0; this._fastFrames = 0; }
 
     let next = null;
-    if (this._slowFrames > 45 && this._pixelRatio > 0.8) next = Math.max(0.8, this._pixelRatio - 0.25);
+    if (this._slowFrames > 45 && this._pixelRatio > 1) next = Math.max(1, this._pixelRatio - 0.25);
     else if (this._fastFrames > 600 && this._pixelRatio < this._maxPixelRatio) next = Math.min(this._maxPixelRatio, this._pixelRatio + 0.25);
     if (next !== null) {
       this._pixelRatio = next;
@@ -1578,7 +1614,7 @@ export class MenuScene {
     const W = this.canvas.clientWidth || window.innerWidth;
     const H = this.canvas.clientHeight || window.innerHeight;
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-    this._maxPixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+    this._maxPixelRatio = Math.min(window.devicePixelRatio || 1, 3);
     this._pixelRatio = this._maxPixelRatio;
     this.renderer.setPixelRatio(this._pixelRatio);
     this.renderer.setSize(W, H);
@@ -1597,7 +1633,6 @@ export class MenuScene {
     window.addEventListener('resize', this._onResize);
     this._animate();
 
-    // Slice heavy init across frames so menu CSS animations stay smooth
     await nextSlice();
     if (this._destroyed) return;
     this.pmremGenerator = new THREE.PMREMGenerator(this.renderer);
@@ -1663,7 +1698,6 @@ export class MenuScene {
       await nextSlice();
     }
 
-    // Build order-card thumbnails in background after pop-in animations finish
     await delay(900);
     if (this._destroyed) return;
     preloadFoods(this.renderer, false, { background: true });

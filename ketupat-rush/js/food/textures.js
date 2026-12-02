@@ -6,6 +6,7 @@ const _texCache = new Map();
 
 function finishTex(t, isColor) {
   t.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  t.anisotropy = 8;
   t.needsUpdate = true;
   return t;
 }
@@ -23,7 +24,7 @@ async function cachedTexAsync(key, creator, isColor = true) {
   if (_texCache.has(key)) return _texCache.get(key);
   let t = creator();
   if (isGenerator(t)) t = await runSliced(t);
-  // Sync path may have populated the cache while yielding
+
   if (_texCache.has(key)) { t.dispose?.(); return _texCache.get(key); }
   _texCache.set(key, finishTex(t, isColor));
   return t;

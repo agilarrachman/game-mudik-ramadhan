@@ -113,7 +113,7 @@ body {
 }
 
 #screen-loading {
-  /* Above game & overlays while game renders underneath to warm shaders */
+
   z-index: 300;
   background: linear-gradient(160deg, var(--green-dark) 0%, var(--green) 55%, #4E342E 100%);
 }
@@ -397,7 +397,6 @@ body {
   will-change: transform;
 }
 
-/* Static gradient instead of drop-shadow filter recalculated on each sway frame */
 .lantern-wrap::before {
   content: '';
   position: absolute;
@@ -676,7 +675,6 @@ body {
     0 10px 24px rgba(255, 213, 79, 0.34);
 }
 
-/* GPU-only transform+opacity pulse; animating box-shadow caused full-screen WebGL repaints */
 .btn-play-hero::after {
   content: '';
   position: absolute;
@@ -950,7 +948,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Only the money chip may shrink with ellipsis on very long values */
 .hud-money {
   flex: 0 1 auto;
   min-width: 0;
@@ -1170,6 +1167,7 @@ body {
 }
 
 .order-bubble {
+  container-type: inline-size;
   position: relative;
   flex: 1 1 0;
   min-width: 0;
@@ -1266,12 +1264,14 @@ body {
 .bf-name {
   width: 100%;
   min-height: 2.2em;
-  font-size: 0.5rem;
+  font-size: clamp(5.5px, calc(9.4cqw - 1.6px), 8px);
   font-weight: 800;
   line-height: 1.1;
   text-align: center;
   color: var(--brown-dark);
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
 }
 
 .bubble-food.checked {
@@ -1661,7 +1661,6 @@ body {
     display: none;
   }
 
-  /* Dark scrim behind bottom buttons for contrast below the table */
   #screen-game::before {
     content: '';
     position: absolute;
@@ -1732,11 +1731,129 @@ body {
   }
 
   .order-bubble {
-    max-width: 156px;
+    max-width: 252px;
+    padding: 8px 9px;
     transform-origin: bottom center;
   }
 
+  .order-bubble[data-items="1"] {
+    max-width: 132px;
+  }
+
+  .order-bubble[data-items="2"] {
+    max-width: 196px;
+  }
+
+  .order-bubble[data-items="4"] {
+    max-width: 200px;
+  }
+
+  .customer-bubbles-layer.anchored .order-bubble {
+    scale: var(--bubble-scale, 1);
+  }
+
+  .bubble-items {
+    gap: 5px;
+  }
+
   .bubble-food {
-    flex-basis: calc(33.333% - 2px);
+    flex-basis: calc(33.333% - 4px);
+    padding: 4px;
+    border-radius: 9px;
+    gap: 2px;
+  }
+
+  .order-bubble[data-items="2"] .bubble-food,
+  .order-bubble[data-items="4"] .bubble-food {
+    flex-basis: calc(50% - 3px);
+  }
+
+  .order-bubble[data-items="1"] .bubble-food {
+    flex-basis: 100%;
+  }
+
+  .bubble-food img {
+    max-width: 44px;
+  }
+
+  .bf-name {
+    font-size: clamp(9px, calc(6.3cqw - 2.7px), 12.5px);
+  }
+
+  .order-bubble[data-items="1"] .bf-name,
+  .order-bubble[data-items="2"] .bf-name,
+  .order-bubble[data-items="4"] .bf-name {
+    font-size: clamp(9px, calc(9.4cqw - 2.5px), 12.5px);
+  }
+}
+
+@media (min-width: 1000px) and (min-height: 541px) {
+  .customer-bubbles-layer {
+    --slot: min(260px, calc((100vw - 16px) / 4));
+    gap: 0;
+  }
+
+  .order-bubble {
+    --bw: min(250px, calc(var(--slot) - 10px));
+    flex: 0 0 auto;
+    width: var(--bw);
+    margin-inline: calc((var(--slot) - var(--bw)) / 2);
+    padding: 7px 8px;
+  }
+
+  .order-bubble[data-items] {
+    max-width: none;
+  }
+
+  .order-bubble[data-items="1"] {
+    --bw: min(120px, calc(var(--slot) - 10px));
+  }
+
+  .order-bubble[data-items="2"] {
+    --bw: min(190px, calc(var(--slot) - 10px));
+  }
+
+  .bubble-items {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+
+  .order-bubble[data-items] .bubble-food {
+    flex: 1 1 0;
+    padding: 3px;
+  }
+
+  .bubble-food img {
+    max-width: 40px;
+  }
+
+  .order-bubble[data-items="1"] .bf-name {
+    font-size: clamp(10px, 8cqw, 12.5px);
+  }
+
+  .order-bubble[data-items="2"] .bf-name {
+    font-size: clamp(10px, 6.4cqw, 12.5px);
+  }
+
+  .order-bubble[data-items="3"] .bubble-items,
+  .order-bubble[data-items="4"] .bubble-items {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .order-bubble[data-items="3"] .bubble-food,
+  .order-bubble[data-items="4"] .bubble-food {
+    flex: 0 0 calc(50% - 2.5px);
+  }
+
+  .order-bubble[data-items="3"] .bubble-food img,
+  .order-bubble[data-items="4"] .bubble-food img {
+    max-width: 32px;
+  }
+
+  .order-bubble[data-items="3"] .bf-name,
+  .order-bubble[data-items="4"] .bf-name {
+    min-height: 0;
+    font-size: 12.5px;
   }
 }

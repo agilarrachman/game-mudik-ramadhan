@@ -2,7 +2,10 @@ import { INGREDIENTS, INGREDIENT_MAP, LOAD_TIPS } from './data.js';
 import { getFallbackThumb } from './foods3d.js';
 
 const DESKTOP_QUERY = window.matchMedia('(min-width: 601px) and (min-height: 541px)');
-const BUBBLE_HEAD_GAP = 12;
+const BUBBLE_HEAD_GAP = 14;
+const BUBBLE_MIN_TOP = 72;
+const BUBBLE_MIN_SCALE = 0.75;
+const BUBBLE_TABLE_GAP = 8;
 
 function formatTime(ms) {
   const totalSec = Math.floor(ms / 1000);
@@ -141,7 +144,6 @@ export class UI {
     }
   }
 
-  // Plates are selected by tapping 3D plates directly; no separate tab UI
   setPlateBUnlocked() { }
   highlightActivePlate() { }
 
@@ -241,6 +243,7 @@ export class UI {
     const bubble = document.createElement('div');
     bubble.className = 'order-bubble';
     bubble.dataset.customerId = customer.id;
+    bubble.dataset.items = customer.order.length;
 
     const itemsHtml = customer.order.map(id => {
       const ing = INGREDIENT_MAP[id];
@@ -266,7 +269,7 @@ export class UI {
 
   updateBubblePositions(scene3D) {
     if (!scene3D || !this.customerBubbles.size) return;
-    // Throttle getBoundingClientRect to card changes and entry animation to avoid per-frame reflow
+
     this._railFrame++;
     if (!this._railDirty && this._railFrame % 8 !== 0) return;
     this._railDirty = false;
@@ -296,7 +299,22 @@ export class UI {
       if (pos) headY = Math.min(headY, pos.y);
     }
     if (!Number.isFinite(headY)) return;
-    layer.style.height = `${Math.max(0, headY - layer.getBoundingClientRect().top - BUBBLE_HEAD_GAP)}px`;
+    const canvasTop = scene3D.canvas.getBoundingClientRect().top;
+    headY += canvasTop;
+    const tableY = scene3D.getTableTopScreenY() + canvasTop;
+
+    let tallest = 0;
+    for (const bubble of this.customerBubbles.values()) tallest = Math.max(tallest, bubble.offsetHeight);
+
+    const lowest = tableY - BUBBLE_TABLE_GAP;
+    const natural = headY - BUBBLE_HEAD_GAP;
+    const bottom = Math.min(lowest, Math.max(natural, BUBBLE_MIN_TOP + tallest * BUBBLE_MIN_SCALE));
+    layer.style.height = `${Math.max(0, bottom - layer.getBoundingClientRect().top)}px`;
+    for (const bubble of this.customerBubbles.values()) {
+      const height = bubble.offsetHeight;
+      const scale = height > 0 ? Math.max(BUBBLE_MIN_SCALE, Math.min(1, (bottom - BUBBLE_MIN_TOP) / height)) : 1;
+      bubble.style.setProperty('--bubble-scale', scale.toFixed(3));
+    }
   }
 
   customerAtPoint(clientX, clientY) {

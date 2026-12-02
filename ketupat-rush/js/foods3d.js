@@ -26,6 +26,7 @@ function getTex(key, creator) {
   if (!_texCache.has(key)) {
     const t = creator();
     t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
     _texCache.set(key, t);
   }
   return _texCache.get(key);
@@ -90,7 +91,6 @@ export function createFood3D(id, opts = {}) {
 
 export { composePlate };
 
-// Clone materials on first mutation so the shared cache stays untouched
 export function setFoodDimmed(group, dimmed) {
   if (!group) return;
   group.traverse((obj) => {
@@ -156,7 +156,6 @@ export function getFallbackThumb(id) {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
-// When background=true (menu), render slowly in idle slices; otherwise finish ASAP for gameplay
 export function preloadFoods(renderer, force = false, { background = false } = {}) {
   if (_thumbsReady && !force) return Promise.resolve(_dishThumbnails);
   if (!background) _urgent = true;

@@ -7,9 +7,16 @@ import { LOAD_TIPS, INGREDIENT_MAP } from './data.js';
 import { setTurbo, paintFrame, delay } from './food/sched.js';
 
 const urlParams = new URLSearchParams(window.location.search);
+function parseForcedTier(value) {
+  if (value === 'all') return 3;
+  const tier = Number(value);
+  return value !== null && value !== '' && Number.isInteger(tier) && tier >= 0 && tier <= 3 ? tier : null;
+}
+
 const DEBUG_OPTS = {
-  customers5: urlParams.get('debug') === 'customers5',
-  tierAll: urlParams.get('tier') === 'all',
+  customers4: urlParams.get('debug') === 'customers4',
+  orders1234: urlParams.get('debug') === 'orders1234',
+  forcedTier: parseForcedTier(urlParams.get('tier')) ?? (urlParams.get('debug') === 'orders1234' ? 3 : null),
 };
 
 const SAVE_KEY = 'ketupat_rush_endless_v1';
@@ -29,7 +36,7 @@ let scene3D = null;
 let guide = null;
 let menuScene = null;
 let gameLoopId = null;
-// Tracks latest start attempt to cancel stale async loads
+
 let startToken = 0;
 
 let dragState = null;
@@ -141,7 +148,6 @@ function bindCanvasPointerEvents(canvas) {
     }
     if (!dragState.moved) return;
 
-    // Lift 56px above finger on touch so dragged item isn't occluded
     const effY = dragState.isTouch ? e.clientY - 56 : e.clientY;
     const effNDC = toNDC(e.clientX, effY, canvas);
 
@@ -279,7 +285,7 @@ function goToMenu() {
   if (menuCanvas && !menuScene) {
     const scene = new MenuScene(menuCanvas);
     menuScene = scene;
-    // Defer heavy WebGL init until after the first menu frame paints
+
     requestAnimationFrame(() => setTimeout(() => {
       if (menuScene === scene) scene.init();
     }, 150));
@@ -293,7 +299,6 @@ async function startGame() {
   if (menuScene) { menuScene.destroy(); menuScene = null; }
   const token = ++startToken;
 
-  // Render game screen behind loading overlay so canvas has real dimensions
   ui.showScreen('game');
   ui.clearGameUI();
   ui.showLoading();
@@ -324,14 +329,13 @@ async function startGame() {
 
   unbindPointer = bindCanvasPointerEvents(canvas);
 
-  const guidedOrders = ui.hintsEnabled && !DEBUG_OPTS.customers5 ? GUIDED_ORDER_COUNT : 0;
+  const guidedOrders = ui.hintsEnabled && !DEBUG_OPTS.customers4 && !DEBUG_OPTS.orders1234 ? GUIDED_ORDER_COUNT : 0;
   gameState = new GameState(audio, onGameEvent, { ...DEBUG_OPTS, guidedOrders });
   guide = new GestureGuide(gameState, scene3D, canvas);
   scene3D.setUnlockedTier(gameState.diff.unlockTier, gameState.diff.plateBUnlocked);
   scene3D.setActivePlate('a');
   ui.initMenuCatalog(gameState.diff.unlockTier);
 
-  // Ensure progress bar hits 100% and first frame paints before hiding loading
   ui.setLoadingProgress(1);
   await delay(220);
   await paintFrame();
