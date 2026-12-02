@@ -25,6 +25,8 @@ const CONFIG = {
   SPEED_MAX: 150,
   ACCEL: 0.45,
   ACCEL_LATE: 0.55,
+  ACCEL_ENDLESS: 0.5,
+  FOV_ENDLESS_EXTRA: 10,
   OBSTACLE_SPEED: 8,
   KMH_FACTOR: 3.2,
 
@@ -52,6 +54,24 @@ const CONFIG = {
     { km: 38, nama: 'Surabaya', desc: 'Kota Pahlawan' },
     { km: 55, nama: 'Kampung Halaman', desc: 'Selamat datang, perjalanan mudik selesai' },
   ],
+
+  ARRIVAL: {
+    GATE_LEAD: 210,
+    GATE_TITLE: 'SELAMAT DATANG',
+    GATE_SUBTITLE: 'di Kampung Halaman',
+    HUD_TEXT: 'Silakan berkeliling kampung halaman',
+    SLOW_DISTANCE: 200,
+    SLOW_FACTOR: 0.22,
+    HOLD_DELAY: 2.2,
+    RESUME_TIME: 1.6,
+    CONFETTI_BURST: 80,
+    CONFETTI_RATE: 45,
+    CONFETTI_MAX: 220,
+    FIREWORK_TIMES: [0, 0.35, 0.8, 1.3],
+    FIREWORK_INTERVAL: 1.1,
+    FIREWORK_SPARKS: 28,
+    FIREWORK_COLORS: ['#FF9A3C', '#FFD34D', '#F0525C', '#5BB8F5', '#5ED3A8', '#FFFFFF'],
+  },
 
   LANE_ANIM_MS: 150,
   LANE_ROLL_MAX: 0.22,

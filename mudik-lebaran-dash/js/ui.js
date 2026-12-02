@@ -25,6 +25,9 @@
     startRoute: $('start-route-text'),
     panelPause: $('panel-pause'),
     panelGO: $('panel-gameover'),
+    panelArrival: $('panel-arrival'),
+    btnContinue: $('btn-continue'),
+    btnArrivalMenu: $('btn-arrival-menu'),
     btnStart: $('btn-start'),
     btnResume: $('btn-resume'),
     btnRestartPause: $('btn-restart-pause'),
@@ -49,8 +52,21 @@
     hide(el.panelHowto);
     hide(el.panelPause);
     hide(el.panelGO);
+    hide(el.panelArrival);
     hide(el.hud);
     hide(el.btnPause);
+  }
+
+  function showArrival() {
+    show(el.panelArrival);
+  }
+
+  function hideArrival() {
+    hide(el.panelArrival);
+  }
+
+  function isArrivalOpen() {
+    return !!el.panelArrival && !el.panelArrival.classList.contains('hidden');
   }
 
   function showPause() {
@@ -58,6 +74,7 @@
     hide(el.panelHowto);
     show(el.panelPause);
     hide(el.panelGO);
+    hide(el.panelArrival);
   }
 
   function showGameOver(distKm, bestKm, isNewRecord) {
@@ -89,6 +106,7 @@
     hide(el.panelHowto);
     hide(el.panelPause);
     hide(el.panelGO);
+    hide(el.panelArrival);
     show(el.hud);
     show(el.btnPause);
   }
@@ -144,7 +162,7 @@
     }
     if (el.hudCityNext) {
       if (kotaState.isLast) {
-        el.hudCityNext.textContent = 'Sudah sampai di kampung halaman';
+        el.hudCityNext.textContent = CONFIG.ARRIVAL.HUD_TEXT;
       } else {
         el.hudCityNext.textContent = kotaState.sisaKm.toFixed(1) + ' km lagi ke ' + kotaState.namaBerikutnya;
       }
@@ -188,7 +206,6 @@
         popup.classList.add('city-popup-hidden');
         popup.classList.remove('city-popup-exit');
         _processPopupQueue();
-
       }, 400);
     }, 2500);
   }
@@ -212,10 +229,12 @@
   }
 
   function init(callbacks) {
+    el.btnContinue.addEventListener('click', () => callbacks.onContinue && callbacks.onContinue());
     el.btnStart.addEventListener('click', () => callbacks.onStart && callbacks.onStart());
     el.btnResume.addEventListener('click', () => callbacks.onResume && callbacks.onResume());
     el.btnRestart.addEventListener('click', () => callbacks.onRestart && callbacks.onRestart());
     el.btnRestartPause.addEventListener('click', () => callbacks.onRestart && callbacks.onRestart());
+    el.btnArrivalMenu.addEventListener('click', () => callbacks.onArrivalMenu && callbacks.onArrivalMenu());
     el.btnMenuPause.addEventListener('click', () => callbacks.onMenu && callbacks.onMenu());
     el.btnPause.addEventListener('click', () => callbacks.onPause && callbacks.onPause());
 
@@ -243,6 +262,9 @@
     showPause,
     showGameOver,
     showPlaying,
+    showArrival,
+    hideArrival,
+    isArrivalOpen,
     updateHUD,
     updateCityChip,
     showCityPopup,

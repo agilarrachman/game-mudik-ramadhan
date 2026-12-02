@@ -22,6 +22,20 @@
 
   let lastCheckpointKm = -1;
   let lastCityIndex = -1;
+  let gateSpawned = false;
+
+  let arrivalPhase = 'none';
+  let holdTimer = 0;
+  let fireworkIndex = 0;
+  let nextFireworkAt = 0;
+  let resumeProgress = 0;
+  let confettiCarry = 0;
+  let baseSpeed = CONFIG.SPEED_START;
+
+  const confettiGeometry = new THREE.PlaneGeometry(0.2, 0.3);
+  const sparkGeometry = new THREE.SphereGeometry(0.2, 6, 4);
+  const confettiPieces = [];
+  const sparks = [];
 
   const obstaclePool = [];
   const activeObstacles = [];
@@ -54,11 +68,58 @@
     return Math.max(0, Math.min(1, (spd - CONFIG.SPEED_START) / (CONFIG.SPEED_KNEE - CONFIG.SPEED_START)));
   }
 
+  function kneeDuration() {
+    return (CONFIG.SPEED_KNEE - CONFIG.SPEED_START) / CONFIG.ACCEL;
+  }
+
+  function lateDuration() {
+    return (CONFIG.SPEED_MAX - CONFIG.SPEED_KNEE) / CONFIG.ACCEL_LATE;
+  }
+
   function speedAt(t) {
-    const early = CONFIG.SPEED_START + CONFIG.ACCEL * t;
-    if (early <= CONFIG.SPEED_KNEE) return early;
-    const kneeTime = (CONFIG.SPEED_KNEE - CONFIG.SPEED_START) / CONFIG.ACCEL;
-    return Math.min(CONFIG.SPEED_MAX, CONFIG.SPEED_KNEE + CONFIG.ACCEL_LATE * (t - kneeTime));
+    const kneeTime = kneeDuration();
+    if (t <= kneeTime) return CONFIG.SPEED_START + CONFIG.ACCEL * t;
+    const lateTime = t - kneeTime;
+    const maxTime = lateDuration();
+    if (lateTime <= maxTime) return CONFIG.SPEED_KNEE + CONFIG.ACCEL_LATE * lateTime;
+    return CONFIG.SPEED_MAX + CONFIG.ACCEL_ENDLESS * (lateTime - maxTime);
+  }
+
+  function overdriveT(spd) {
+    const over = Math.max(0, (spd - CONFIG.SPEED_MAX) / CONFIG.SPEED_MAX);
+    return over / (1 + over);
+  }
+
+  function smoothstep(t) {
+    return t * t * (3 - 2 * t);
+  }
+
+  function finalKm() {
+    return CONFIG.CHECKPOINTS[CONFIG.CHECKPOINTS.length - 1].km;
+  }
+
+  function arrivalSpeedFactor(dt) {
+    const arrival = CONFIG.ARRIVAL;
+    if (arrivalPhase === 'approach') {
+      const remaining = (finalKm() - distKm) * CONFIG.UNIT_PER_KM;
+      const t = Math.min(1, Math.max(0, remaining / arrival.SLOW_DISTANCE));
+      return arrival.SLOW_FACTOR + (1 - arrival.SLOW_FACTOR) * smoothstep(t);
+    }
+    if (arrivalPhase === 'hold' || arrivalPhase === 'await') return arrival.SLOW_FACTOR;
+    if (arrivalPhase === 'resume') {
+      resumeProgress = Math.min(1, resumeProgress + dt / arrival.RESUME_TIME);
+      if (resumeProgress >= 1) arrivalPhase = 'done';
+      const eased = 1 - Math.pow(1 - resumeProgress, 2);
+      return arrival.SLOW_FACTOR + (1 - arrival.SLOW_FACTOR) * eased;
+    }
+    return 1;
+  }
+
+  function fovAt(spd) {
+    const baseT = Math.min(1, (spd - CONFIG.SPEED_START) / (CONFIG.SPEED_MAX - CONFIG.SPEED_START));
+    return CONFIG.FOV_BASE
+      + baseT * (CONFIG.FOV_MAX - CONFIG.FOV_BASE)
+      + overdriveT(spd) * CONFIG.FOV_ENDLESS_EXTRA;
   }
 
   function getLaneX(lane) {
@@ -245,6 +306,194 @@
     isPlaying = false;
   }
 
+  function randomCelebrationColor() {
+    const palette = CONFIG.ARRIVAL.FIREWORK_COLORS;
+    return new THREE.Color(palette[Math.floor(Math.random() * palette.length)]).convertSRGBToLinear();
+  }
+
+  function acquireParticle(pool, limit, create) {
+    for (let i = 0; i < pool.length; i++) {
+      if (!pool[i].active) return pool[i];
+    }
+    if (pool.length >= limit) return null;
+    const particle = create();
+    particle.active = false;
+    particle.mesh.visible = false;
+    scene.add(particle.mesh);
+    pool.push(particle);
+    return particle;
+  }
+
+  function createConfettiPiece() {
+    const material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+    return { mesh: new THREE.Mesh(confettiGeometry, material) };
+  }
+
+  function createSpark() {
+    const material = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
+    return { mesh: new THREE.Mesh(sparkGeometry, material) };
+  }
+
+  function emitConfetti(x, y, z, vx, vy, vz) {
+    const piece = acquireParticle(confettiPieces, CONFIG.ARRIVAL.CONFETTI_MAX, createConfettiPiece);
+    if (!piece) return;
+    piece.active = true;
+    piece.life = 0;
+    piece.maxLife = 3 + Math.random() * 1.5;
+    piece.vx = vx;
+    piece.vy = vy;
+    piece.vz = vz;
+    piece.fall = 2 + Math.random() * 1.5;
+    piece.phase = Math.random() * Math.PI * 2;
+    piece.spinX = (Math.random() - 0.5) * 12;
+    piece.spinY = (Math.random() - 0.5) * 12;
+    piece.mesh.material.color.copy(randomCelebrationColor());
+    piece.mesh.position.set(x, y, z);
+    piece.mesh.scale.set(1, 1, 1);
+    piece.mesh.visible = true;
+  }
+
+  function burstConfetti(count) {
+    for (let i = 0; i < count; i++) {
+      const side = i % 2 === 0 ? 1 : -1;
+      emitConfetti(
+        side * (3 + Math.random() * 2),
+        3 + Math.random(),
+        -4 - Math.random() * 8,
+        side * (1 + Math.random() * 3),
+        7 + Math.random() * 5,
+        -Math.random() * 3
+      );
+    }
+  }
+
+  function rainConfetti(count) {
+    for (let i = 0; i < count; i++) {
+      emitConfetti(
+        (Math.random() - 0.5) * 18,
+        9 + Math.random() * 6,
+        2 - Math.random() * 45,
+        (Math.random() - 0.5) * 1.5,
+        -(1 + Math.random() * 1.5),
+        0
+      );
+    }
+  }
+
+  function launchFirework() {
+    const cx = (Math.random() - 0.5) * 22;
+    const cy = 11 + Math.random() * 7;
+    const cz = -42 - Math.random() * 16;
+    const color = randomCelebrationColor();
+    for (let i = 0; i < CONFIG.ARRIVAL.FIREWORK_SPARKS; i++) {
+      const spark = acquireParticle(sparks, 160, createSpark);
+      if (!spark) break;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      const power = 7 + Math.random() * 3;
+      spark.active = true;
+      spark.life = 0;
+      spark.maxLife = 1.0 + Math.random() * 0.4;
+      spark.vx = Math.sin(phi) * Math.cos(theta) * power;
+      spark.vy = Math.cos(phi) * power;
+      spark.vz = Math.sin(phi) * Math.sin(theta) * power;
+      spark.mesh.material.color.copy(color);
+      spark.mesh.material.opacity = 1;
+      spark.mesh.position.set(cx, cy, cz);
+      spark.mesh.scale.set(1, 1, 1);
+      spark.mesh.visible = true;
+    }
+    Audio3D.playSFX('firework');
+  }
+
+  function updateCelebrationEffects(dt) {
+    confettiPieces.forEach(piece => {
+      if (!piece.active) return;
+      piece.life += dt;
+      const remaining = piece.maxLife - piece.life;
+      if (remaining <= 0 || piece.mesh.position.y < 0.1) {
+        piece.active = false;
+        piece.mesh.visible = false;
+        return;
+      }
+      piece.vy = Math.max(-piece.fall, piece.vy - 9 * dt);
+      piece.vx *= 1 - Math.min(1, 1.2 * dt);
+      const sway = Math.sin(piece.life * 4 + piece.phase) * 0.8;
+      piece.mesh.position.x += (piece.vx + sway) * dt;
+      piece.mesh.position.y += piece.vy * dt;
+      piece.mesh.position.z += piece.vz * dt + speed * dt * 0.3;
+      piece.mesh.rotation.x += piece.spinX * dt;
+      piece.mesh.rotation.y += piece.spinY * dt;
+      const fade = Math.min(1, remaining / 0.5);
+      piece.mesh.scale.set(fade, fade, fade);
+    });
+
+    sparks.forEach(spark => {
+      if (!spark.active) return;
+      spark.life += dt;
+      const t = spark.life / spark.maxLife;
+      if (t >= 1) {
+        spark.active = false;
+        spark.mesh.visible = false;
+        return;
+      }
+      spark.vy -= 3 * dt;
+      spark.mesh.position.x += spark.vx * dt;
+      spark.mesh.position.y += spark.vy * dt;
+      spark.mesh.position.z += spark.vz * dt + speed * dt * 0.2;
+      spark.mesh.material.opacity = 1 - t;
+      const s = 1 - t * 0.5;
+      spark.mesh.scale.set(s, s, s);
+    });
+  }
+
+  function startCelebration() {
+    arrivalPhase = 'hold';
+    holdTimer = 0;
+    fireworkIndex = 0;
+    nextFireworkAt = CONFIG.ARRIVAL.FIREWORK_TIMES[0];
+    confettiCarry = 0;
+    burstConfetti(CONFIG.ARRIVAL.CONFETTI_BURST);
+    Audio3D.playSFX('arrive');
+  }
+
+  function updateCelebration(dt) {
+    if (arrivalPhase !== 'hold' && arrivalPhase !== 'await') return;
+    const arrival = CONFIG.ARRIVAL;
+    holdTimer += dt;
+
+    if (holdTimer >= nextFireworkAt) {
+      launchFirework();
+      fireworkIndex++;
+      nextFireworkAt = fireworkIndex < arrival.FIREWORK_TIMES.length
+        ? arrival.FIREWORK_TIMES[fireworkIndex]
+        : holdTimer + arrival.FIREWORK_INTERVAL;
+    }
+
+    confettiCarry += arrival.CONFETTI_RATE * dt;
+    const count = Math.floor(confettiCarry);
+    confettiCarry -= count;
+    rainConfetti(count);
+
+    if (arrivalPhase === 'hold' && holdTimer >= arrival.HOLD_DELAY) {
+      arrivalPhase = 'await';
+      if (window._onArrival) window._onArrival();
+    }
+  }
+
+  function continueJourney() {
+    if (arrivalPhase !== 'await') return;
+    arrivalPhase = 'resume';
+    resumeProgress = 0;
+    lastSpawnZ = -CONFIG.SPAWN_DISTANCE;
+    nextRow = null;
+  }
+
+  function clearCelebration() {
+    confettiPieces.forEach(p => { p.active = false; p.mesh.visible = false; });
+    sparks.forEach(p => { p.active = false; p.mesh.visible = false; });
+  }
+
   function spawnDust() {
     if (!scene) return;
     for (let i = 0; i < 2; i++) {
@@ -375,6 +624,15 @@
 
     lastCheckpointKm = -1;
     lastCityIndex = -1;
+    gateSpawned = false;
+    arrivalPhase = 'none';
+    holdTimer = 0;
+    fireworkIndex = 0;
+    nextFireworkAt = 0;
+    resumeProgress = 0;
+    confettiCarry = 0;
+    baseSpeed = CONFIG.SPEED_START;
+    clearCelebration();
     UI.resetPopupQueue();
     hornCooldown = 0;
 
@@ -429,6 +687,16 @@
     return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
   }
 
+  function updateArrivalGate(kotaState) {
+    if (gateSpawned || kotaState.isLast) return;
+    const lastKm = CONFIG.CHECKPOINTS[CONFIG.CHECKPOINTS.length - 1].km;
+    const remaining = (lastKm - distKm) * CONFIG.UNIT_PER_KM;
+    if (remaining > CONFIG.ARRIVAL.GATE_LEAD) return;
+    gateSpawned = true;
+    if (arrivalPhase === 'none') arrivalPhase = 'approach';
+    World.spawnGate(-remaining);
+  }
+
   function step(rawDt) {
     if (!scene) return;
 
@@ -437,8 +705,9 @@
     if (!isPlaying && !crashed) return;
 
     if (isPlaying) {
-      elapsed += dt;
-      speed = speedAt(elapsed);
+      if (arrivalPhase !== 'hold' && arrivalPhase !== 'await') elapsed += dt;
+      baseSpeed = speedAt(elapsed);
+      speed = baseSpeed * arrivalSpeedFactor(dt);
 
       distance += (speed * dt);
       distKm = distance / CONFIG.UNIT_PER_KM;
@@ -479,15 +748,18 @@
         if (obs.wheels) obs.wheels.forEach(w => { w.rotation.x -= wheelRot * 0.5; });
       });
 
-      lastSpawnZ += speed * dt;
+      const spawningAllowed = arrivalPhase === 'none' || arrivalPhase === 'resume' || arrivalPhase === 'done';
+      if (spawningAllowed) {
+        lastSpawnZ += speed * dt;
 
-      if (!nextRow) nextRow = chooseEmptyLane(lastSpawnLane, speed);
-      const minGap = computeMinGap(speed, lastSpawnLane, nextRow.empty);
-      if (lastSpawnZ > -CONFIG.SPAWN_DISTANCE + minGap) {
-        const nextZ = -CONFIG.SPAWN_DISTANCE;
-        spawnRow(nextZ, scene, nextRow);
-        nextRow = null;
-        lastSpawnZ = nextZ;
+        if (!nextRow) nextRow = chooseEmptyLane(lastSpawnLane, baseSpeed);
+        const minGap = computeMinGap(baseSpeed, lastSpawnLane, nextRow.empty);
+        if (lastSpawnZ > -CONFIG.SPAWN_DISTANCE + minGap) {
+          const nextZ = -CONFIG.SPAWN_DISTANCE;
+          spawnRow(nextZ, scene, nextRow);
+          nextRow = null;
+          lastSpawnZ = nextZ;
+        }
       }
 
       for (let i = activeObstacles.length - 1; i >= 0; i--) {
@@ -518,16 +790,23 @@
 
       const kotaState = CONFIG.getKotaState(distKm);
       UI.updateCityChip(kotaState);
+      updateArrivalGate(kotaState);
       if (kotaState.index !== lastCityIndex) {
         lastCityIndex = kotaState.index;
-        const cp = CONFIG.CHECKPOINTS[kotaState.index];
         World.setThemeByIndex(kotaState.index);
-        UI.showCityPopup(cp.nama, cp.desc);
-        Audio3D.playSFX('checkpoint');
+        if (kotaState.isLast) {
+          if (arrivalPhase === 'approach') startCelebration();
+        } else {
+          const cp = CONFIG.CHECKPOINTS[kotaState.index];
+          UI.showCityPopup(cp.nama, cp.desc);
+          Audio3D.playSFX('checkpoint');
+        }
       }
 
       if (elapsed % 0.08 < dt) spawnDust();
       updateDust(dt);
+      updateCelebration(dt);
+      updateCelebrationEffects(dt);
 
       updateSpeedLines(speed, dt);
 
@@ -543,8 +822,7 @@
         shakeOffset.set(0, 0, 0);
       }
 
-      const fovT = Math.min(1, (speed - CONFIG.SPEED_START) / (CONFIG.SPEED_MAX - CONFIG.SPEED_START));
-      camera.fov = CONFIG.FOV_BASE + fovT * (CONFIG.FOV_MAX - CONFIG.FOV_BASE);
+      camera.fov = fovAt(speed);
       camera.updateProjectionMatrix();
     }
 
@@ -663,19 +941,21 @@
   function getSpeed() { return speed; }
   function isCrashed() { return crashed; }
 
+  function timeToCover(startSpeed, accel, dist) {
+    return (-startSpeed + Math.sqrt(startSpeed * startSpeed + 2 * accel * dist)) / accel;
+  }
+
   function timeForDistance(dist) {
-    const kneeTime = (CONFIG.SPEED_KNEE - CONFIG.SPEED_START) / CONFIG.ACCEL;
+    const kneeTime = kneeDuration();
     const kneeDist = (CONFIG.SPEED_START + CONFIG.SPEED_KNEE) / 2 * kneeTime;
-    if (dist <= kneeDist) {
-      const a = CONFIG.ACCEL / 2;
-      return (-CONFIG.SPEED_START + Math.sqrt(CONFIG.SPEED_START * CONFIG.SPEED_START + 4 * a * dist)) / (2 * a);
-    }
-    const rest = dist - kneeDist;
-    const maxTime = (CONFIG.SPEED_MAX - CONFIG.SPEED_KNEE) / CONFIG.ACCEL_LATE;
-    const maxDist = (CONFIG.SPEED_KNEE + CONFIG.SPEED_MAX) / 2 * maxTime;
-    if (rest >= maxDist) return kneeTime + maxTime + (rest - maxDist) / CONFIG.SPEED_MAX;
-    const a = CONFIG.ACCEL_LATE / 2;
-    return kneeTime + (-CONFIG.SPEED_KNEE + Math.sqrt(CONFIG.SPEED_KNEE * CONFIG.SPEED_KNEE + 4 * a * rest)) / (2 * a);
+    if (dist <= kneeDist) return timeToCover(CONFIG.SPEED_START, CONFIG.ACCEL, dist);
+
+    const lateTime = lateDuration();
+    const lateDist = (CONFIG.SPEED_KNEE + CONFIG.SPEED_MAX) / 2 * lateTime;
+    const afterKnee = dist - kneeDist;
+    if (afterKnee <= lateDist) return kneeTime + timeToCover(CONFIG.SPEED_KNEE, CONFIG.ACCEL_LATE, afterKnee);
+
+    return kneeTime + lateTime + timeToCover(CONFIG.SPEED_MAX, CONFIG.ACCEL_ENDLESS, afterKnee - lateDist);
   }
 
   function setStartKm(km) {
@@ -684,10 +964,11 @@
     distance = km * CONFIG.UNIT_PER_KM;
     distKm = km;
     elapsed = timeForDistance(distance);
-    speed = speedAt(elapsed);
+    baseSpeed = speedAt(elapsed);
+    speed = baseSpeed;
     const kotaState = CONFIG.getKotaState(km);
     lastCityIndex = kotaState.index;
-    World.setThemeByIndex(kotaState.index);
+    World.setThemeByIndex(kotaState.index, true);
     UI.updateCityChip(kotaState);
   }
 
@@ -700,11 +981,13 @@
     step,
     stepMenu,
     requestLaneShift,
+    continueJourney,
     simulateSpawn,
     getDistKm,
     getBestKm,
     getSpeed,
     isCrashed,
+    isAwaitingContinue: () => arrivalPhase === 'await',
     getLaneX,
     setStartKm,
   };

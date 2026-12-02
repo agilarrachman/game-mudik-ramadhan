@@ -165,13 +165,15 @@
     if (!ctx || !engineOsc1) return;
     const span = (CONFIG.SPEED_MAX - CONFIG.SPEED_START) || 1;
     const t = Math.max(0, Math.min(1, (speed - CONFIG.SPEED_START) / span));
-    engineSpeedT = t;
-    const f = F_MIN + t * (F_MAX - F_MIN);
+    const over = Math.max(0, (speed - CONFIG.SPEED_MAX) / CONFIG.SPEED_MAX);
+    const extra = over / (1 + over);
+    engineSpeedT = t + extra;
+    const f = F_MIN + t * (F_MAX - F_MIN) + extra * (F_MAX - F_MIN) * 0.6;
     const now = ctx.currentTime;
     engineOsc1.frequency.setTargetAtTime(f, now, 0.1);
     engineOsc2.frequency.setTargetAtTime(f * 2, now, 0.1);
-    engineFilter.frequency.setTargetAtTime(700 + t * 1400, now, 0.1);
-    engineLfo.frequency.setTargetAtTime(12 + t * 22, now, 0.1);
+    engineFilter.frequency.setTargetAtTime(700 + t * 1400 + extra * 900, now, 0.1);
+    engineLfo.frequency.setTargetAtTime(12 + t * 22 + extra * 14, now, 0.1);
   }
 
   const BPM = 132;
@@ -280,6 +282,20 @@
           tone(f, t + i * 0.11, 0.30, 'triangle', 0.35, out);
           tone(f * 2, t + i * 0.11, 0.20, 'sine', 0.10, out);
         });
+        break;
+      }
+      case 'arrive': {
+        [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50, 1318.51].forEach((f, i) => {
+          tone(f, t + i * 0.12, 0.34, 'triangle', 0.38, out);
+          tone(f * 2, t + i * 0.12, 0.22, 'sine', 0.09, out);
+        });
+        noise(t + 0.7, 0.5, 0.18, 'highpass', 5000, null, out, 0.7);
+        break;
+      }
+      case 'firework': {
+        tone(900, t, 0.14, 'sine', 0.3, out, { slideTo: 220 });
+        noise(t + 0.08, 0.45, 0.28, 'highpass', 4000, null, out, 0.7);
+        noise(t + 0.08, 0.3, 0.35, 'lowpass', 1800, 300, out, 0.7);
         break;
       }
       case 'record': {
