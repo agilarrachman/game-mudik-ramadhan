@@ -5,6 +5,99 @@ terjaga, kabur dari **Penjaga Jahat** (monster golem batu bersayap), sampai ke
 Safe Zone, lalu buka hadiah. Versi ini hasil split file dari export artifact
 terbaru — lihat riwayat perubahan di bawah untuk apa yang berubah di tiap ronde.
 
+## Perubahan 2026-12-02 (v28: mekanik sprint Shift dihapus sepenuhnya)
+
+- **Mekanik sprint Shift dihapus total dari `js/game.js`.**
+  Variabel state `sprinting` hilang (`js/game.js` baris 187 sekarang
+  `var keys={},joyVec={x:0,y:0};`), pengali `1,45×`
+  `var run=(sprinting||keys['shift'])?1.45:1;` hilang, dan kecepatan
+  jalan pemain sekarang hanya
+  `var speed=8.6*speedMult()*(S.carrying?.88:1);`
+  (`js/game.js` baris 1156) — kecepatan naik **hanya** lewat
+  **BELI SPEED** (`speedMult()`, harga ×2 per level), persis seperti
+  yang dijanjikan bar hint sejak v27.
+- **Animasi ayunan dan irama langkah dikunci ke tempo jalan normal:**
+  `Math.sin(t*10.5)*.6` (baris 1165) dan `stepTimer=.34`
+  (baris 1168) — tidak ada lagi tempo lari 14 / `.26` saat Shift
+  ditekan.
+- **0 kata "sprint"/"shift" di seluruh build** (kode maupun teks
+  pemain). Hit "run" yang tersisa hanya fase AI bot rival
+  (`ai.phase==='run'` / `'back'`) — bot tetap bisa berlari, pemain
+  tidak.
+- **Dipertahankan:** semua v27 + v26 + v25 + v24 — bar hint tanpa
+  "Shift: lari", panduan tier katalog di balik tombol INFO RUANGAN
+  (`#guideModal`, kolom chip tetap 96px / 88px di HP), label sumber
+  ruangan di tiap kartu katalog + baris "Ditemukan di" di detail
+  item, penyebaran merata (ROOMS.items ruangan 1–3
+  `['ketupat','nastar','lantern','giftbox','baju']`), dock 1:1 sekali
+  tap langsung pop-out (0 kode expand), judul pop-out dinamis +
+  tombol ✕, CHARACTER pop-out (PAKAI/DIPAKAI), progres tersimpan
+  `stl_save_v1` + RESET PROGRES di layar awal dan di Markas, speed
+  ×2, alert BELI SPEED sering, "barang curian" (0 kata "ekstra"),
+  looping v20, AMBIL di sebelah kanan avatar, auto-buka 700 ms,
+  tutorial 6 langkah, Hijab Pink v15 (ciput), katalog 20 file,
+  4 skin penjaga, Secret tersembunyi sampai 15 katalog.
+
+**File yang berubah di ronde ini (v28):**
+
+| File | Sebelum | Sesudah | Yang berubah |
+|---|---|---|---|
+| `index.html` | 14.522 byte | 14.522 byte | Tidak berubah |
+| `css/style.css` | 41.809 byte | 41.809 byte | Tidak berubah |
+| `js/game.js` | 104.727 byte | 104.637 byte | `sprinting` + pengali Shift 1,45× dihapus (baris 187, 1156, 1165, 1168); kecepatan pemain kini `8.6*speedMult()*(S.carrying?.88:1)` |
+| `js/three.min.js` | 865.452 byte | 865.452 byte | Tidak berubah (hash MD5 sama) |
+| `assets/` + `assets/catalog/` | tidak berubah | tidak berubah | 15 gambar HD + 20 katalog transparan 480×480 tetap utuh (semua 29 data-URI di export cocok md5 dengan file folder) |
+| `README.md` | 83.808 byte | 86.370 byte | Bagian v28 ini |
+
+## Perubahan 2026-12-02 (v27: tulisan "Shift: Lari" dihapus dari bar petunjuk kontrol)
+
+- **Bar petunjuk kontrol bawah layar (`#hint`, `index.html` baris 52)
+  tidak lagi menulis "Shift: lari".** Tulisannya mengecoh pemain —
+  seolah kecepatan lari bisa dipercepat dengan menahan Shift — padahal
+  kecepatan lari hanya naik lewat **BELI SPEED**. Bar hint sekarang
+  hanya berbunyi: "⌨️ WASD / panah: jalan • E / Spasi: ambil • 🖱️
+  Seret mouse: putar kamera • 📱 Sentuh & seret layar ke segala arah:
+  bergerak (joystick tak terlihat di seluruh layar)".
+- **Tidak ada teks "Shift" lain yang menjanjikan lari cepat di teks
+  pemain** — dicek di seluruh export: 0 kemunculan "Shift" di
+  `index.html`, tutorial, maupun kartu fitur layar awal. Satu-satunya
+  kemunculan kata "shift" di seluruh build adalah baris kode internal
+  di `js/game.js`: `var run=(sprinting||keys['shift'])?1.45:1;` —
+  bukan teks yang tampil ke pemain.
+- **Catatan penting (bukan bagian dari ronde ini, perlu keputusan
+  pengguna):** tombol Shift di keyboard desktop **masih berfungsi**
+  sebagai sprint 1,45× di kode (`keys['shift']`, variabel
+  `sprinting` di `js/game.js`) — itu peninggalan sejak v6, ketika
+  tombol LARI dihapus tapi sprint via Shift sengaja dipertahankan.
+  Ronde ini hanya menghapus *tulisannya* dari bar hint, sesuai
+  permintaan; mekanik Shift-nya sendiri tidak diubah. Kalau memang
+  kecepatan lari harus **hanya** dari BELI SPEED, baris
+  `keys['shift']` itu juga perlu dihapus di ronde berikutnya.
+- **Dipertahankan:** semua v26 + v25 + v24 — panduan tier katalog di
+  balik tombol INFO RUANGAN (`#guideModal`, kolom chip tetap 96px /
+  88px di HP), label sumber ruangan di tiap kartu katalog + baris
+  "Ditemukan di" di detail item, penyebaran merata (ROOMS.items
+  ruangan 1–3 `['ketupat','nastar','lantern','giftbox','baju']`),
+  dock 1:1 sekali tap langsung pop-out (0 kode expand), judul
+  pop-out dinamis + tombol ✕, CHARACTER pop-out (PAKAI/DIPAKAI),
+  progres tersimpan `stl_save_v1` + RESET PROGRES di layar awal dan
+  di Markas, speed ×2, alert BELI SPEED sering, "barang curian"
+  (0 kata "ekstra"), looping v20, AMBIL di sebelah kanan avatar,
+  auto-buka 700 ms, tutorial 6 langkah, Hijab Pink v15 (ciput),
+  katalog 20 file, 4 skin penjaga, Secret tersembunyi sampai
+  15 katalog.
+
+**File yang berubah di ronde ini (v27):**
+
+| File | Sebelum | Sesudah | Yang berubah |
+|---|---|---|---|
+| `index.html` | 14.538 byte | 14.522 byte | Baris `#hint` (baris 52): "Shift: lari • " dihapus; tidak ada perubahan lain |
+| `css/style.css` | 41.809 byte | 41.809 byte | Tidak berubah |
+| `js/game.js` | 104.727 byte | 104.727 byte | Tidak berubah (0 "Shift" di teks pemain; `keys['shift']` internal tetap ada — lihat catatan di atas) |
+| `js/three.min.js` | 865.452 byte | 865.452 byte | Tidak berubah (hash MD5 sama) |
+| `assets/` + `assets/catalog/` | tidak berubah | tidak berubah | 15 gambar HD + 20 katalog transparan 480×480 tetap utuh (semua 29 data-URI di export cocok md5 dengan file folder) |
+| `README.md` | 80.697 byte | 83.808 byte | Bagian v27 ini |
+
 ## Perubahan 2026-12-02 (v26: panduan tier katalog pindah ke tombol INFO RUANGAN + padding chip Legendary dirapikan)
 
 - **Panduan 4 baris tidak lagi selalu tampil di atas katalog.** Di HP
