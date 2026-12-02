@@ -1166,6 +1166,14 @@ body {
   z-index: 15;
 }
 
+.customer-bubbles-layer.anchored {
+  align-items: flex-end;
+}
+
+.customer-bubbles-layer.anchored .order-bubble {
+  scale: var(--bubble-scale, 1);
+}
+
 .order-bubble {
   container-type: inline-size;
   position: relative;
@@ -1180,7 +1188,7 @@ body {
   pointer-events: auto;
   cursor: pointer;
   transition: border-color 0.15s, transform 0.12s;
-  transform-origin: top center;
+  transform-origin: bottom center;
 }
 
 .order-bubble::after {
@@ -1731,10 +1739,6 @@ body {
 }
 
 @media (min-width: 601px) and (min-height: 541px) {
-  .customer-bubbles-layer.anchored {
-    align-items: flex-end;
-  }
-
   .order-bubble {
     max-width: 252px;
     padding: 8px 9px;
@@ -1751,10 +1755,6 @@ body {
 
   .order-bubble[data-items="4"] {
     max-width: 200px;
-  }
-
-  .customer-bubbles-layer.anchored .order-bubble {
-    scale: var(--bubble-scale, 1);
   }
 
   .bubble-items {

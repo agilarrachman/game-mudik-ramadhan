@@ -1,7 +1,6 @@
 import { INGREDIENTS, INGREDIENT_MAP, LOAD_TIPS } from './data.js';
 import { getFallbackThumb } from './foods3d.js';
 
-const DESKTOP_QUERY = window.matchMedia('(min-width: 601px) and (min-height: 541px)');
 const BUBBLE_HEAD_GAP = 14;
 const BUBBLE_MIN_TOP = 72;
 const BUBBLE_MIN_SCALE = 0.75;
@@ -326,12 +325,7 @@ export class UI {
   _anchorBubblesAboveHeads(scene3D) {
     const layer = document.getElementById('customer-bubbles-layer');
     if (!layer) return;
-    const anchored = DESKTOP_QUERY.matches;
-    layer.classList.toggle('anchored', anchored);
-    if (!anchored) {
-      layer.style.height = '';
-      return;
-    }
+    layer.classList.add('anchored');
     let headY = Infinity;
     for (const id of this.customerBubbles.keys()) {
       const pos = scene3D.getCustomerScreenPos(id);
