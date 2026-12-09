@@ -1,0 +1,524 @@
+import { GAME_CONFIG } from '../config/gameConfig.js';
+import { BOARD_PATH_CONFIG } from '../config/pathConfig.js';
+import { SpriteCache } from './SpriteCache.js';
+import { GameLoop } from './GameLoop.js';
+import { SceneManager, SCENES } from './SceneManager.js';
+import { InputManager } from './InputManager.js';
+
+import { Path } from '../environment/Path.js';
+import { Gate } from '../environment/Gate.js';
+import { Background } from '../environment/Background.js';
+
+import { BallChain } from '../gameplay/BallChain.js';
+import { BallSpawner } from '../gameplay/BallSpawner.js';
+import { BallMatcher } from '../gameplay/BallMatcher.js';
+import { Cannon } from '../gameplay/Cannon.js';
+import { ProjectilePool } from '../gameplay/Projectile.js';
+import { SpecialBallExecutor } from '../gameplay/SpecialBall.js';
+
+import { StorageManager } from '../systems/StorageManager.js';
+import { DifficultyManager } from '../systems/DifficultyManager.js';
+import { ScoreManager } from '../systems/ScoreManager.js';
+import { PowerUpManager } from '../systems/PowerUpManager.js';
+import { EndlessManager } from '../systems/EndlessManager.js';
+import { EffectsManager } from '../systems/EffectsManager.js';
+import { AudioManager } from '../systems/AudioManager.js';
+
+import { MainMenu } from '../ui/MainMenu.js';
+import { GameplayHUD } from '../ui/GameplayHUD.js';
+import { PauseMenu } from '../ui/PauseMenu.js';
+import { GameOverScreen } from '../ui/GameOverScreen.js';
+import { SettingsMenu } from '../ui/SettingsMenu.js';
+import { HowToPlay } from '../ui/HowToPlay.js';
+import { CatalogScreen } from '../ui/CatalogScreen.js';
+
+export class Game {
+  constructor() {
+    this.bgCanvas = document.getElementById('bg-canvas');
+    this.gameCanvas = document.getElementById('game-canvas');
+    this.ctx = this.gameCanvas.getContext('2d');
+    this.uiLayer = document.getElementById('ui-layer');
+
+    this.storage = new StorageManager();
+    this.audio = new AudioManager(this.storage);
+    this.spriteCache = new SpriteCache();
+    this.sceneManager = new SceneManager();
+    this.input = new InputManager(this.gameCanvas);
+
+    this.boardWidth = GAME_CONFIG.boardWidth;
+    this.boardHeight = GAME_CONFIG.boardHeight;
+
+    this.path = new Path();
+    this.gate = new Gate(this.path, this.spriteCache);
+    this.background = new Background(this.bgCanvas, this.path);
+
+    this.matcher = new BallMatcher(this.path);
+    this.chain = new BallChain(this.path, this.matcher);
+    this.spawner = new BallSpawner();
+    const debugMode =
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('debug') === 'powerups';
+    this.spawner.setDebugPowerups(debugMode);
+
+    this.cannon = new Cannon(this.spriteCache);
+    this.cannon.setPosition(BOARD_PATH_CONFIG.cannon.x, BOARD_PATH_CONFIG.cannon.y);
+    this.projectiles = new ProjectilePool();
+
+    this.difficulty = new DifficultyManager();
+    this.score = new ScoreManager(this.storage);
+    this.powerUps = new PowerUpManager();
+    this.endless = new EndlessManager(this.path, this.difficulty, this.spawner, this.chain);
+    this.effects = new EffectsManager(this.spriteCache);
+
+    this.cannon.aimGuideEnabled = this.storage.getAimGuide();
+    this.vibrationEnabled = this.storage.getVibration();
+    this.catalogReturnScene = SCENES.MENU;
+
+    this.dpr = 1;
+    this.scale = 1;
+    this.offsetX = 0;
+    this.offsetY = 0;
+
+    this.loop = new GameLoop(
+      (dt) => this.update(dt),
+      () => this.render()
+    );
+
+    this._initUI();
+    this._bindCallbacks();
+  }
+
+  _openCatalog(fromScene) {
+    this.catalogReturnScene = fromScene;
+    this.sceneManager.setScene(SCENES.CATALOG);
+  }
+
+  _performSwap() {
+    if (this.sceneManager.current !== SCENES.PLAYING) return;
+    if (this.endless.isGameOverAnimating) return;
+    this.cannon.swap();
+    this.hud.triggerSwapFeedback();
+    this.audio.playClick();
+  }
+
+  _initUI() {
+    this.mainMenu = new MainMenu(this.uiLayer, {
+      onPlay: () => {
+        this.audio.unlock();
+        this.audio.playClick();
+        this.startNewGame();
+      },
+      onHowToPlay: () => {
+        this.audio.unlock();
+        this.audio.playClick();
+        this.sceneManager.setScene(SCENES.HOW_TO_PLAY);
+      },
+      onCatalog: () => {
+        this.audio.unlock();
+        this.audio.playClick();
+        this._openCatalog(SCENES.MENU);
+      },
+      onSettings: () => {
+        this.audio.unlock();
+        this.audio.playClick();
+        this.sceneManager.setScene(SCENES.SETTINGS);
+      },
+    });
+
+    this.hud = new GameplayHUD(this.uiLayer, {
+      onPause: () => {
+        this.audio.playClick();
+        if (this.sceneManager.current === SCENES.PLAYING && !this.endless.isGameOverAnimating) {
+          this.sceneManager.setScene(SCENES.PAUSED);
+        }
+      },
+      onSwap: () => this._performSwap(),
+      onCatalog: () => {
+        if (this.sceneManager.current !== SCENES.PLAYING || this.endless.isGameOverAnimating) return;
+        this.audio.playClick();
+        this._openCatalog(SCENES.PAUSED);
+      },
+    });
+
+    this.pauseMenu = new PauseMenu(this.uiLayer, {
+      onResume: () => {
+        this.audio.playClick();
+        this.loop.resetTimestamp();
+        this.sceneManager.setScene(SCENES.PLAYING);
+      },
+      onCatalog: () => {
+        this.audio.playClick();
+        this._openCatalog(SCENES.PAUSED);
+      },
+      onRetry: () => {
+        this.audio.playClick();
+        this.startNewGame();
+      },
+      onHome: () => {
+        this.audio.playClick();
+        this.returnToMenu();
+      },
+      onMusicChange: (v) => this.audio.setMusicVolume(v),
+      onSfxChange: (v) => this.audio.setSfxVolume(v),
+    });
+
+    this.gameOverScreen = new GameOverScreen(this.uiLayer, {
+      onRetry: () => {
+        this.audio.playClick();
+        this.startNewGame();
+      },
+      onHome: () => {
+        this.audio.playClick();
+        this.returnToMenu();
+      },
+    });
+
+    this.settingsMenu = new SettingsMenu(this.uiLayer, {
+      onBack: () => {
+        this.audio.playClick();
+        this.sceneManager.setScene(SCENES.MENU);
+      },
+      onMusicChange: (v) => this.audio.setMusicVolume(v),
+      onSfxChange: (v) => this.audio.setSfxVolume(v),
+      onAimGuideChange: (enabled) => {
+        this.cannon.aimGuideEnabled = enabled;
+        this.storage.setAimGuide(enabled);
+      },
+      onVibrationChange: (enabled) => {
+        this.vibrationEnabled = enabled;
+        this.storage.setVibration(enabled);
+      },
+    });
+
+    this.howToPlay = new HowToPlay(this.uiLayer, {
+      onBack: () => {
+        this.audio.playClick();
+        this.sceneManager.setScene(SCENES.MENU);
+      },
+      onCatalog: () => {
+        this.audio.playClick();
+        this._openCatalog(SCENES.HOW_TO_PLAY);
+      },
+    });
+
+    this.catalogScreen = new CatalogScreen(this.uiLayer, {
+      onBack: () => {
+        this.audio.playClick();
+        this.sceneManager.setScene(this.catalogReturnScene);
+      },
+    });
+
+    this.sceneManager.onChange((scene) => this._syncUI(scene));
+  }
+
+  _bindCallbacks() {
+    this.input.onFirstInteraction = () => {
+      this.audio.unlock();
+      this.audio.startMusic();
+    };
+
+    this.input.onShoot = () => {
+      if (this.sceneManager.current !== SCENES.PLAYING) return;
+      if (this.endless.isGameOverAnimating) return;
+      const isDouble = this.powerUps.hasDoubleShot();
+      if (this.cannon.shoot(this.projectiles, this.chain, this.effects, isDouble)) {
+        if (isDouble) this.powerUps.consumeDoubleShot();
+        this.audio.playShoot();
+      }
+    };
+
+    this.input.onSwap = () => this._performSwap();
+
+    this.input.onPauseToggle = () => {
+      if (this.sceneManager.current === SCENES.PLAYING && !this.endless.isGameOverAnimating) {
+        this.sceneManager.setScene(SCENES.PAUSED);
+      } else if (this.sceneManager.current === SCENES.PAUSED) {
+        this.loop.resetTimestamp();
+        this.sceneManager.setScene(SCENES.PLAYING);
+      }
+    };
+
+    this.spawner.onSpecialSpawned = (specialType) => {
+      const isNew = this.storage.markSpecialSeen(specialType);
+      if (isNew) {
+        this.hud.showToast('Bola baru! Lihat di Katalog Bola');
+      }
+    };
+
+    this.chain.onMatch = (matchedBalls, isChainReaction) => {
+      const pts = this.score.scoreMatch(matchedBalls, isChainReaction);
+      if (pts <= 0) return;
+
+      const mid = matchedBalls[Math.floor(matchedBalls.length / 2)];
+      const intensity = this.score.comboCount + (isChainReaction ? 2 : 0);
+
+      for (let i = 0; i < matchedBalls.length; i++) {
+        const b = matchedBalls[i];
+        this.effects.spawnParticles(b.x, b.y, this.effects.getBallColor(b.type), 5);
+      }
+      this.effects.spawnMatchBurst(mid.x, mid.y, intensity);
+      this.effects.spawnPopup(mid.x, mid.y - 12, `+${pts}`, '#FFF1D6');
+
+      if (this.score.comboCount >= 2) {
+        this.effects.spawnPopup(
+          this.cannon.x,
+          this.cannon.y - 68,
+          `Combo ${this.score.comboCount}x!`,
+          '#F6C453',
+          1.15
+        );
+      }
+
+      if (isChainReaction) {
+        this.audio.playChainReaction(this.score.chainReactionLevel);
+      } else {
+        this.audio.playMatch(this.score.comboCount);
+      }
+
+      for (let i = 0; i < matchedBalls.length; i++) {
+        const b = matchedBalls[i];
+        if (b.specialType && !b.covered) {
+          SpecialBallExecutor.activate(
+            b,
+            this.chain,
+            this.powerUps,
+            this.score,
+            this.effects,
+            this.audio
+          );
+        }
+      }
+
+      if (this.vibrationEnabled && navigator.vibrate) {
+        navigator.vibrate(20);
+      }
+    };
+
+    this.chain.onPathCleared = () => {
+      const bonus = this.score.scoreClearPath();
+      this.effects.spawnPopup(
+        this.cannon.x,
+        this.cannon.y - 84,
+        `Jalur Bersih +${bonus}!`,
+        '#F6C453',
+        1.2
+      );
+      this.spawner.spawnInitialChain(
+        this.chain,
+        Math.min(8, this.difficulty.initialBalls),
+        this.difficulty.activeColorCount
+      );
+    };
+  }
+
+  _syncUI(scene) {
+    this.mainMenu.hide();
+    this.hud.hide();
+    this.pauseMenu.hide();
+    this.gameOverScreen.hide();
+    this.settingsMenu.hide();
+    this.howToPlay.hide();
+    this.catalogScreen.hide();
+
+    switch (scene) {
+      case SCENES.MENU:
+        this.mainMenu.show(this.storage.getBestScore());
+        break;
+      case SCENES.PLAYING:
+        this.hud.show();
+        break;
+      case SCENES.PAUSED:
+        this.hud.show();
+        this.pauseMenu.show(this.audio.musicVolume, this.audio.sfxVolume);
+        break;
+      case SCENES.GAME_OVER:
+        this.gameOverScreen.show({
+          score: this.score.score,
+          bestScore: this.score.bestScore,
+          isNewRecord: this.score.isNewRecord,
+          elapsedTime: this.difficulty.elapsedTime,
+          ballsDestroyed: this.score.ballsDestroyed,
+          highestCombo: this.score.highestCombo,
+        });
+        break;
+      case SCENES.SETTINGS:
+        this.settingsMenu.show({
+          musicVol: this.audio.musicVolume,
+          sfxVol: this.audio.sfxVolume,
+          aimGuide: this.cannon.aimGuideEnabled,
+          vibration: this.vibrationEnabled,
+        });
+        break;
+      case SCENES.HOW_TO_PLAY:
+        this.howToPlay.show();
+        break;
+      case SCENES.CATALOG:
+        this.catalogScreen.show();
+        break;
+      default:
+        break;
+    }
+  }
+
+  async init() {
+    this.dpr = Math.min(window.devicePixelRatio || 1, GAME_CONFIG.maxDpr);
+    await this.spriteCache.loadAll(this.dpr);
+    await this.handleResize();
+
+    window.addEventListener('resize', () => this.handleResize());
+    window.addEventListener('orientationchange', () => this.handleResize());
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && this.sceneManager.current === SCENES.PLAYING) {
+        this.sceneManager.setScene(SCENES.PAUSED);
+      } else if (!document.hidden) {
+        this.loop.resetTimestamp();
+      }
+    });
+
+    this._syncUI(this.sceneManager.current);
+    this.loop.start();
+  }
+
+  startNewGame() {
+    this.score.reset();
+    this.powerUps.reset();
+    this.projectiles.reset();
+    this.effects.reset();
+    this.endless.startNewRun();
+    this.cannon.reset(this.chain);
+    this.loop.resetTimestamp();
+    this.sceneManager.setScene(SCENES.PLAYING);
+    this.audio.startMusic();
+  }
+
+  returnToMenu() {
+    this.projectiles.reset();
+    this.effects.reset();
+    this.chain.reset();
+    this.powerUps.reset();
+    this.sceneManager.setScene(SCENES.MENU);
+  }
+
+  async handleResize() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const newDpr = Math.min(window.devicePixelRatio || 1, GAME_CONFIG.maxDpr);
+
+    if (Math.abs(newDpr - this.dpr) > 0.01) {
+      this.dpr = newDpr;
+      await this.spriteCache.loadAll(this.dpr);
+    } else {
+      this.dpr = newDpr;
+    }
+
+    this.bgCanvas.width = Math.floor(w * this.dpr);
+    this.bgCanvas.height = Math.floor(h * this.dpr);
+    this.gameCanvas.width = Math.floor(w * this.dpr);
+    this.gameCanvas.height = Math.floor(h * this.dpr);
+
+    const isPortrait = h >= w;
+    const topReserve = isPortrait ? GAME_CONFIG.hud.mobileTopReserve : 0;
+    const bottomReserve = isPortrait ? GAME_CONFIG.hud.mobileBottomReserve : 0;
+    const availW = w;
+    const availH = Math.max(200, h - topReserve - bottomReserve);
+
+    this.scale = Math.min(availW / this.boardWidth, availH / this.boardHeight);
+    this.offsetX = (w - this.boardWidth * this.scale) * 0.5;
+    this.offsetY = topReserve + (availH - this.boardHeight * this.scale) * 0.5;
+
+    this.input.setTransform(
+      this.scale,
+      this.offsetX,
+      this.offsetY,
+      this.boardWidth,
+      this.boardHeight
+    );
+    this.background.renderStatic(this.dpr, this.scale, this.offsetX, this.offsetY);
+  }
+
+  update(dt) {
+    if (this.sceneManager.current !== SCENES.PLAYING) return;
+
+    if (!this.endless.isGameOverAnimating) {
+      this.cannon.update(dt, this.input.pointerX, this.input.pointerY);
+      this.cannon.doubleActive = this.powerUps.hasDoubleShot();
+      this.score.update(dt);
+
+      const { isRewinding, rewindDelta } = this.powerUps.update(dt, this.chain);
+      const effectiveSpeed = this.difficulty.ballSpeed * this.powerUps.getSpeedMultiplier();
+
+      this.endless.update(dt, effectiveSpeed, isRewinding, rewindDelta, null);
+
+      this.projectiles.update(
+        dt,
+        this.chain,
+        this.boardWidth,
+        this.boardHeight,
+        (proj) => {
+          this.audio.playCollision();
+          const prevDestroyed = this.score.ballsDestroyed;
+          const insertedIdx = this.chain.insertFromProjectile(proj);
+          if (insertedIdx !== -1 && !proj.isTwin && this.score.ballsDestroyed === prevDestroyed) {
+            this.score.resetComboOnMiss();
+          }
+        },
+        (tx, ty) => this.effects.spawnTrailStar(tx, ty)
+      );
+
+      this.cannon.ensureValidAmmo(this.chain);
+    } else {
+      this.endless.update(dt, 0, false, 0, () => {
+        this.score.commitBestScore();
+        this.audio.playGameOver();
+        this.sceneManager.setScene(SCENES.GAME_OVER);
+      });
+    }
+
+    this.gate.update(dt, this.chain.getFrontDistance());
+    this.effects.update(dt);
+
+    this.hud.update(
+      this.score.score,
+      this.score.bestScore,
+      this.difficulty.elapsedTime,
+      this.powerUps.getActiveHudEffects()
+    );
+  }
+
+  render() {
+    const ctx = this.ctx;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.gameCanvas.width, this.gameCanvas.height);
+
+    ctx.setTransform(
+      this.dpr * this.scale,
+      0,
+      0,
+      this.dpr * this.scale,
+      this.dpr * this.offsetX,
+      this.dpr * this.offsetY
+    );
+
+    const scene = this.sceneManager.current;
+    const isGameplayVisible =
+      scene === SCENES.PLAYING ||
+      scene === SCENES.PAUSED ||
+      scene === SCENES.GAME_OVER ||
+      (scene === SCENES.CATALOG && this.catalogReturnScene === SCENES.PAUSED);
+
+    this.path.drawStartTunnel(ctx);
+
+    if (isGameplayVisible) {
+      this.chain.draw(ctx, this.spriteCache);
+    }
+
+    this.path.drawTunnels(ctx, this.spriteCache);
+    this.gate.draw(ctx);
+
+    if (isGameplayVisible) {
+      this.cannon.draw(ctx, this.boardWidth, this.boardHeight);
+      this.projectiles.draw(ctx, this.spriteCache);
+      this.effects.draw(ctx);
+    }
+  }
+}
