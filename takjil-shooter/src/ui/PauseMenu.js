@@ -18,7 +18,7 @@ export class PauseMenu {
         <div class="btn-stack">
           <button id="btn-resume" class="arcade-btn btn-primary">Lanjutkan</button>
           <button id="btn-pause-catalog" class="arcade-btn">Katalog Bola</button>
-          <button id="btn-pause-retry" class="arcade-btn">Ulangi</button>
+          <button id="btn-pause-retry" class="arcade-btn">Mulai Ulang</button>
           <button id="btn-pause-home" class="arcade-btn btn-secondary">Ke Menu Utama</button>
         </div>
       </div>

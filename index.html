@@ -670,7 +670,125 @@
         </div>
       </div>
 
-      <!-- Card 4: Kue Tumpuk! (Active) -->
+      <!-- Card 4: Takjil Shooter (Active) -->
+      <div class="game-card">
+        <div class="card-banner" style="background: linear-gradient(135deg, #1D2942, #22334C);">
+          <div class="banner-badge" style="color: #FFD166;">🎮 2D Canvas / Vanilla JS</div>
+          <span class="status-badge" style="background: #2E9E6B;">Aktif &amp; Siap Main</span>
+
+          <div class="banner-graphic" style="background: radial-gradient(circle at center, #1f4736 0%, #091711 100%);">
+            <!-- Ilustrasi Takjil Shooter: Meriam Lentera, Bola Takjil & Bulan Sabit -->
+            <svg width="190" height="120" viewBox="0 0 200 120" fill="none">
+              <!-- Bulan Sabit & Bintang Malam -->
+              <path d="M164 14 A15 15 0 1 0 178 38 A12 12 0 1 1 164 14Z" fill="#FFE082" opacity="0.9" />
+              <polygon points="140,18 142,22 146,23 143,26 144,30 140,27 136,30 137,26 134,23 138,22" fill="#FFF4DA"
+                opacity="0.9" />
+              <circle cx="34" cy="24" r="2" fill="#FFF4DA" opacity="0.7" />
+              <circle cx="52" cy="16" r="1.5" fill="#FFE082" opacity="0.8" />
+
+              <!-- Jalur Rantai Lengkung -->
+              <path d="M22 46 Q96 18 174 52" stroke="#8A6A4A" stroke-width="14" stroke-linecap="round" opacity="0.45"
+                fill="none" />
+              <path d="M22 46 Q96 18 174 52" stroke="#C9A27A" stroke-width="9" stroke-linecap="round" opacity="0.55"
+                fill="none" />
+
+              <!-- Bola Takjil di Jalur -->
+              <!-- Bola Kurma -->
+              <g transform="translate(46, 38)">
+                <circle cx="0" cy="0" r="11" fill="#7C3F23" stroke="#3B2A2A" stroke-width="2.2" />
+                <ellipse cx="-3" cy="-3" rx="3.5" ry="2" fill="#A9623D" opacity="0.8" />
+              </g>
+              <!-- Bola Ketupat -->
+              <g transform="translate(72, 34)">
+                <circle cx="0" cy="0" r="11" fill="#5CB85C" stroke="#3B2A2A" stroke-width="2.2" />
+                <path d="M0 -7 L7 0 L0 7 L-7 0Z" fill="#A7E08B" stroke="#2E6B34" stroke-width="1.4" />
+                <path d="M-3 -3 L3 3 M3 -3 L-3 3" stroke="#D9F2B4" stroke-width="1.2" />
+              </g>
+              <!-- Bola Kolak / Emas Spesial -->
+              <g transform="translate(99, 34)">
+                <circle cx="0" cy="0" r="12.5" fill="none" stroke="#F6C453" stroke-width="2" stroke-dasharray="3 2" />
+                <circle cx="0" cy="0" r="10.5" fill="#F2994A" stroke="#3B2A2A" stroke-width="2.2" />
+                <circle cx="-3" cy="-3" rx="2.5" r="2.5" fill="#FFE0B2" />
+              </g>
+              <!-- Bola Ketupat 2 -->
+              <g transform="translate(126, 38)">
+                <circle cx="0" cy="0" r="11" fill="#5CB85C" stroke="#3B2A2A" stroke-width="2.2" />
+                <path d="M0 -7 L7 0 L0 7 L-7 0Z" fill="#A7E08B" stroke="#2E6B34" stroke-width="1.4" />
+              </g>
+              <!-- Bola Sirup Merah -->
+              <g transform="translate(152, 46)">
+                <circle cx="0" cy="0" r="11" fill="#E05263" stroke="#3B2A2A" stroke-width="2.2" />
+                <circle cx="-3" cy="-3" r="3" fill="#FF9AA6" opacity="0.75" />
+              </g>
+
+              <!-- Garis Bidik & Bola Ditembakkan -->
+              <line x1="100" y1="76" x2="99" y2="50" stroke="#F6C453" stroke-width="2" stroke-dasharray="3 3"
+                opacity="0.85" />
+              <circle cx="99.5" cy="60" r="6.5" fill="#F2994A" stroke="#3B2A2A" stroke-width="2" />
+
+              <!-- Meriam Lentera -->
+              <g transform="translate(100, 92)">
+                <!-- Dudukan Meriam -->
+                <circle cx="0" cy="4" r="18" fill="#2F8F6B" stroke="#3B2A2A" stroke-width="2.5" />
+                <circle cx="0" cy="4" r="11" fill="#F6C453" stroke="#3B2A2A" stroke-width="2" />
+                <!-- Laras Lentera -->
+                <path d="M-9 -2 L-7 -20 L7 -20 L9 -2 Z" fill="#D8503F" stroke="#3B2A2A" stroke-width="2.5"
+                  stroke-linejoin="round" />
+                <rect x="-10" y="-23" width="20" height="5" rx="2" fill="#F6C453" stroke="#3B2A2A" stroke-width="2" />
+                <!-- Cahaya Lentera -->
+                <ellipse cx="0" cy="-11" rx="4" ry="5" fill="#FFF1D6" opacity="0.85" />
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="game-meta">
+            <span class="tag">Endless Puzzle</span>
+            <span class="tag">Marble Shooter</span>
+            <span class="tag">Power-up</span>
+          </div>
+
+          <h3 class="game-title">Takjil Shooter</h3>
+          <p class="game-desc">
+            Tembakkan bola takjil dari meriam lentera dan cocokkan minimal 3 bola sejenis sebelum rantai mencapai
+            gerbang desa. Bertahanlah selama mungkin, picu reaksi berantai, dan kejar rekor tertinggi!
+          </p>
+
+          <div class="card-actions">
+            <a href="takjil-shooter/index.html" class="btn-play"
+              style="background: linear-gradient(135deg, #2E9E6B, #1B5E46);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              Mainkan Takjil Shooter!
+            </a>
+
+            <div class="quick-start">
+              <div class="quick-start-title" style="color: #FFD166;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polygon
+                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+                Fitur Unggulan:
+              </div>
+              <div class="city-pills">
+                <span class="city-pill">Mode Endless</span>
+                <span class="city-pill">Reaksi Berantai</span>
+                <span class="city-pill">Bola &amp; Power-up Spesial</span>
+                <span class="city-pill">Mobile &amp; Desktop</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-footer-info">
+            <span>Kontrol: Klik / Ketuk / Spasi</span>
+            <span>Versi 1.0.0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 5: Kue Tumpuk! (Active) -->
       <div class="game-card">
         <div class="card-banner" style="background: linear-gradient(135deg, #3d2b1f, #1b2e24);">
           <div class="banner-badge" style="color: #FFD166;">🍪 Physics Puzzle / Matter.js</div>
@@ -769,7 +887,7 @@
         </div>
       </div>
 
-      <!-- Card 5: Steal the Lebaran (Active) -->
+      <!-- Card 6: Steal the Lebaran (Active) -->
       <div class="game-card">
         <div class="card-banner" style="background: linear-gradient(135deg, #3d2b1f, #1b2e24);">
           <div class="banner-badge" style="color: #FFD166;">🎮 3D Adventure / Three.js</div>
@@ -887,7 +1005,7 @@
         </div>
       </div>
 
-      <!-- Card 6: Koper Mudik (Active) -->
+      <!-- Card 7: Koper Mudik (Active) -->
       <div class="game-card">
         <div class="card-banner" style="background: linear-gradient(135deg, #3d2b1f, #1b2e24);">
           <div class="banner-badge" style="color: #FFD166;">🧳 Merge Puzzle / HTML5</div>

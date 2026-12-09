@@ -73,6 +73,7 @@ export class Game {
     this.cannon.aimGuideEnabled = this.storage.getAimGuide();
     this.vibrationEnabled = this.storage.getVibration();
     this.catalogReturnScene = SCENES.MENU;
+    this.backdropMode = null;
 
     this.dpr = 1;
     this.scale = 1;
@@ -93,6 +94,27 @@ export class Game {
     this.sceneManager.setScene(SCENES.CATALOG);
   }
 
+  _resolveBackdropMode(scene) {
+    const isMenuCatalog = scene === SCENES.CATALOG && this.catalogReturnScene === SCENES.MENU;
+    const isMenuFlow =
+      scene === SCENES.MENU ||
+      scene === SCENES.SETTINGS ||
+      scene === SCENES.HOW_TO_PLAY ||
+      isMenuCatalog;
+    return isMenuFlow ? 'menu' : 'board';
+  }
+
+  _renderBackdrop(force = false) {
+    const mode = this._resolveBackdropMode(this.sceneManager.current);
+    if (!force && mode === this.backdropMode) return;
+    this.backdropMode = mode;
+    if (mode === 'menu') {
+      this.background.renderMenu(this.dpr);
+    } else {
+      this.background.renderStatic(this.dpr, this.scale, this.offsetX, this.offsetY);
+    }
+  }
+
   _performSwap() {
     if (this.sceneManager.current !== SCENES.PLAYING) return;
     if (this.endless.isGameOverAnimating) return;
@@ -101,17 +123,19 @@ export class Game {
     this.audio.playClick();
   }
 
+  _requestNewGame() {
+    this.audio.unlock();
+    this.audio.playClick();
+    this.howToPlay.show('start');
+  }
+
   _initUI() {
     this.mainMenu = new MainMenu(this.uiLayer, {
-      onPlay: () => {
-        this.audio.unlock();
-        this.audio.playClick();
-        this.startNewGame();
-      },
+      onPlay: () => this._requestNewGame(),
       onHowToPlay: () => {
         this.audio.unlock();
         this.audio.playClick();
-        this.sceneManager.setScene(SCENES.HOW_TO_PLAY);
+        this.howToPlay.show('info');
       },
       onCatalog: () => {
         this.audio.unlock();
@@ -150,10 +174,7 @@ export class Game {
         this.audio.playClick();
         this._openCatalog(SCENES.PAUSED);
       },
-      onRetry: () => {
-        this.audio.playClick();
-        this.startNewGame();
-      },
+      onRetry: () => this._requestNewGame(),
       onHome: () => {
         this.audio.playClick();
         this.returnToMenu();
@@ -163,10 +184,7 @@ export class Game {
     });
 
     this.gameOverScreen = new GameOverScreen(this.uiLayer, {
-      onRetry: () => {
-        this.audio.playClick();
-        this.startNewGame();
-      },
+      onRetry: () => this._requestNewGame(),
       onHome: () => {
         this.audio.playClick();
         this.returnToMenu();
@@ -191,13 +209,18 @@ export class Game {
     });
 
     this.howToPlay = new HowToPlay(this.uiLayer, {
-      onBack: () => {
+      onCloseInfo: () => {
         this.audio.playClick();
-        this.sceneManager.setScene(SCENES.MENU);
+      },
+      onConfirmStart: () => {
+        this.audio.unlock();
+        this.audio.playClick();
+        this.loop.resetTimestamp();
+        this.startNewGame();
       },
       onCatalog: () => {
         this.audio.playClick();
-        this._openCatalog(SCENES.HOW_TO_PLAY);
+        this._openCatalog(SCENES.MENU);
       },
     });
 
@@ -218,6 +241,7 @@ export class Game {
     };
 
     this.input.onShoot = () => {
+      if (this.howToPlay.isOpen()) return;
       if (this.sceneManager.current !== SCENES.PLAYING) return;
       if (this.endless.isGameOverAnimating) return;
       const isDouble = this.powerUps.hasDoubleShot();
@@ -227,9 +251,13 @@ export class Game {
       }
     };
 
-    this.input.onSwap = () => this._performSwap();
+    this.input.onSwap = () => {
+      if (this.howToPlay.isOpen()) return;
+      this._performSwap();
+    };
 
     this.input.onPauseToggle = () => {
+      if (this.howToPlay.isOpen()) return;
       if (this.sceneManager.current === SCENES.PLAYING && !this.endless.isGameOverAnimating) {
         this.sceneManager.setScene(SCENES.PAUSED);
       } else if (this.sceneManager.current === SCENES.PAUSED) {
@@ -312,6 +340,7 @@ export class Game {
   }
 
   _syncUI(scene) {
+    this._renderBackdrop();
     this.mainMenu.hide();
     this.hud.hide();
     this.pauseMenu.hide();
@@ -350,7 +379,8 @@ export class Game {
         });
         break;
       case SCENES.HOW_TO_PLAY:
-        this.howToPlay.show();
+        this.mainMenu.show(this.storage.getBestScore());
+        this.howToPlay.show('info');
         break;
       case SCENES.CATALOG:
         this.catalogScreen.show();
@@ -433,7 +463,7 @@ export class Game {
       this.boardWidth,
       this.boardHeight
     );
-    this.background.renderStatic(this.dpr, this.scale, this.offsetX, this.offsetY);
+    this._renderBackdrop(true);
   }
 
   update(dt) {
@@ -489,6 +519,8 @@ export class Game {
     const ctx = this.ctx;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.gameCanvas.width, this.gameCanvas.height);
+
+    if (this.backdropMode === 'menu') return;
 
     ctx.setTransform(
       this.dpr * this.scale,
