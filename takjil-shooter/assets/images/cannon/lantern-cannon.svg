@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140">
+  <!-- Bedug / Dome Pedestal Base -->
+  <circle cx="64" cy="70" r="46" fill="#7A4A2B" stroke="#3B2A2A" stroke-width="4"/>
+  <circle cx="64" cy="70" r="38" fill="#C9A27A" stroke="#3B2A2A" stroke-width="3"/>
+  <!-- Rear Finial & Crescent Mount -->
+  <path d="M16 58 L28 50 L28 90 L16 82 Z" fill="#D8503F" stroke="#3B2A2A" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Muzzle Barrel (clear Fanous mouth pointing +X) -->
+  <path d="M90 48 L124 42 L130 70 L124 98 L90 92 Z" fill="#F6C453" stroke="#3B2A2A" stroke-width="3.5" stroke-linejoin="round"/>
+  <rect x="114" y="40" width="14" height="60" rx="5" fill="#D8503F" stroke="#3B2A2A" stroke-width="3.5"/>
+  <!-- Main Fanous Octagonal Lantern Body -->
+  <polygon points="38,36 86,36 102,52 102,88 86,104 38,104 24,88 24,52" fill="#2F8F6B" stroke="#3B2A2A" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Solid Warm Inner Window -->
+  <polygon points="44,44 80,44 92,56 92,84 80,96 44,96 34,84 34,56" fill="#F6C453" stroke="#3B2A2A" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 8-point Geometric Rub-el-Hizb Star Pattern -->
+  <rect x="47" y="53" width="32" height="34" fill="none" stroke="#3B2A2A" stroke-width="2.5"/>
+  <rect x="47" y="53" width="32" height="34" transform="rotate(45 63 70)" fill="none" stroke="#3B2A2A" stroke-width="2.5"/>
+  <!-- Top Crescent Dome -->
+  <circle cx="63" cy="70" r="15" fill="#FFF1D6" stroke="#3B2A2A" stroke-width="3"/>
+  <path d="M67 60 A10 10 0 1 0 69 78 A7.5 7.5 0 1 1 67 60 Z" fill="#D8503F" stroke="#3B2A2A" stroke-width="1.8"/>
+</svg>

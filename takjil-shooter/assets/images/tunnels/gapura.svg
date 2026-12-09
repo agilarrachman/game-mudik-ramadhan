@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 104">
+  <!-- Top-down Village Gapura Roof & Stone Pillars -->
+  <!-- Side stone pillars framing the path entrance/exit -->
+  <rect x="10" y="6" width="24" height="18" rx="4" fill="#FFF1D6" stroke="#3B2A2A" stroke-width="3.5"/>
+  <rect x="146" y="6" width="24" height="18" rx="4" fill="#FFF1D6" stroke="#3B2A2A" stroke-width="3.5"/>
+  <rect x="10" y="80" width="24" height="18" rx="4" fill="#FFF1D6" stroke="#3B2A2A" stroke-width="3.5"/>
+  <rect x="146" y="80" width="24" height="18" rx="4" fill="#FFF1D6" stroke="#3B2A2A" stroke-width="3.5"/>
+  <!-- Top-down pitched tiled roof over the path -->
+  <rect x="14" y="14" width="152" height="76" rx="10" fill="#D8503F" stroke="#3B2A2A" stroke-width="4"/>
+  <polygon points="20,18 160,18 144,52 36,52" fill="#E36555" stroke="#3B2A2A" stroke-width="2.5"/>
+  <polygon points="20,86 160,86 144,52 36,52" fill="#B53C2D" stroke="#3B2A2A" stroke-width="2.5"/>
+  <!-- Central ridge & green dome cap -->
+  <rect x="34" y="45" width="112" height="14" rx="5" fill="#F6C453" stroke="#3B2A2A" stroke-width="3"/>
+  <circle cx="90" cy="52" r="16" fill="#2F8F6B" stroke="#3B2A2A" stroke-width="3"/>
+  <circle cx="90" cy="52" r="7" fill="#F6C453" stroke="#3B2A2A" stroke-width="2"/>
+</svg>
