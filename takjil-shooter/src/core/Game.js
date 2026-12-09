@@ -240,10 +240,11 @@ export class Game {
       this.audio.startMusic();
     };
 
-    this.input.onShoot = () => {
+    this.input.onShoot = (x, y) => {
       if (this.howToPlay.isOpen()) return;
       if (this.sceneManager.current !== SCENES.PLAYING) return;
       if (this.endless.isGameOverAnimating) return;
+      this.cannon.aimAt(x, y);
       const isDouble = this.powerUps.hasDoubleShot();
       if (this.cannon.shoot(this.projectiles, this.chain, this.effects, isDouble)) {
         if (isDouble) this.powerUps.consumeDoubleShot();

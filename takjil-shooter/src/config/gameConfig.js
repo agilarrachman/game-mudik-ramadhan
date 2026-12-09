@@ -39,7 +39,7 @@ export const GAME_CONFIG = {
     tasselSwayDamping: 8,
     tasselMaxSway: 0.45,
     idleFlickerSpeed: 4.5,
-    swapZoneRadius: 72,
+    swapZoneRadius: 56,
     swapAnimDuration: 0.16,
     tapMaxMovePx: 14,
   },

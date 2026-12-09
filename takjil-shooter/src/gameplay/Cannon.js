@@ -65,6 +65,14 @@ export class Cannon {
     }
   }
 
+  aimAt(x, y) {
+    const dx = x - this.x;
+    const dy = y - this.y;
+    if (dx * dx + dy * dy <= 4) return;
+    this.targetAngle = Math.atan2(dy, dx);
+    this.angle = this.targetAngle;
+  }
+
   swap() {
     const tmp = this.activeAmmo;
     this.activeAmmo = this.nextAmmo;
