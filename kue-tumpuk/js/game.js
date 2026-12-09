@@ -17,6 +17,18 @@
         {name:"Toples Kue Lebaran", r:82, w:141, h:135, ch:16}, /* jar art is a rounded rect, not a full circle: body matches the art */
         {name:"Hampers Lebaran",    r:99, w:174, h:166, ch:14}  /* basket art is wide & shorter than the old circle body: body matches the art */
       ];
+      /* Phones only: cookies looked tiny next to the board, so on
+         narrow screens every cookie (physics body + artwork, which
+         both read these same numbers) is scaled up ~18%. Desktop
+         sizes are untouched. */
+      if(window.matchMedia && window.matchMedia("(max-width:760px)").matches){
+        LEVELS.forEach(function(L){
+          L.r=Math.round(L.r*1.18);
+          if(L.w) L.w=Math.round(L.w*1.18);
+          if(L.h) L.h=Math.round(L.h*1.18);
+          if(L.ch) L.ch=Math.round(L.ch*1.18);
+        });
+      }
       var MERGE_POINTS=[10,20,40,80,150,250,500]; /* merging two of level i (0-based) */
       var DROP_POOL=[0,0,0,1,1,1,2,2,3];         /* levels 1-4, weighted small */
 
@@ -50,7 +62,7 @@
       var frame=$("boardFrame");
       var boardShell=document.querySelector(".board-shell");
       var scoreVal=$("scoreVal"), bestVal=$("bestVal"), comboVal=$("comboVal"),
-          comboCard=$("comboCard"), scoreCard=$("scoreCard"), modePill=$("modePill");
+          comboCard=$("comboCard"), scoreCard=$("scoreCard");
       bestVal.textContent=best.toLocaleString("id-ID");
 
       /* HiDPI scaling */
@@ -580,8 +592,6 @@
       function setRelaxed(on){
         relaxed=on;
         $("relaxedToggle").checked=on;
-        modePill.textContent=on?"Mode Santai":"Mode Klasik";
-        modePill.classList.toggle("relaxed",on);
         if(on){ dangerTimer=0; dangerActive=false; }
       }
       $("startBtn").addEventListener("click",function(){ sfxClick(); resetGame(); startGame(); });
@@ -589,6 +599,19 @@
       $("resumeBtn").addEventListener("click",function(){ sfxClick(); setPaused(false); });
       $("restartFromPauseBtn").addEventListener("click",function(){ sfxClick(); resetGame(); setPaused(false); started=true; $("startOverlay").hidden=true; });
       $("pauseBtn").addEventListener("click",function(){ sfxClick(); setPaused(!paused); });
+
+      /* hamburger menu (phones): Suara / Jeda / Atur live inside it */
+      var menuGroup=$("menuGroup");
+      $("menuBtn").addEventListener("click",function(e){
+        e.stopPropagation(); sfxClick();
+        menuGroup.classList.toggle("open");
+      });
+      menuGroup.addEventListener("click",function(e){
+        if(e.target.closest("button")) menuGroup.classList.remove("open");
+      });
+      document.addEventListener("click",function(e){
+        if(!e.target.closest(".panel-left")) menuGroup.classList.remove("open");
+      });
 
       /* ============ SHAKE (cooldown 60 detik) ============ */
       function updateShakeUI(){
