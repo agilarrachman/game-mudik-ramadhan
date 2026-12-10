@@ -237,6 +237,16 @@ export class Game {
   }
 
   _bindCallbacks() {
+    const unlockOnGesture = () => {
+      this.audio.unlock();
+      if (this.audio.ctx?.state === 'running') {
+        window.removeEventListener('pointerdown', unlockOnGesture, true);
+        window.removeEventListener('keydown', unlockOnGesture, true);
+      }
+    };
+    window.addEventListener('pointerdown', unlockOnGesture, true);
+    window.addEventListener('keydown', unlockOnGesture, true);
+
     this.input.onFirstInteraction = () => {
       this.audio.unlock();
       this.audio.startMusic();
@@ -415,6 +425,8 @@ export class Game {
     });
 
     this._syncUI(this.sceneManager.current);
+    this.audio.startMusic();
+    this.audio.unlock();
     this.loop.start();
   }
 
