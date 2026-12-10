@@ -1,3 +1,4 @@
+import { GAME_CONFIG } from '../config/gameConfig.js';
 export class Gate {
   constructor(path, spriteCache) {
     this.path = path;
@@ -9,7 +10,7 @@ export class Gate {
   }
 
   refreshPosition() {
-    this.path.getPointAtDistance(this.path.getGateDistance(), this.pos);
+    this.path.getPointAtDistance(this.path.getGateVisualDistance(), this.pos);
   }
 
   update(dt, frontBallDistance) {
@@ -39,8 +40,8 @@ export class Gate {
     if (sprite) {
       ctx.drawImage(
         sprite.canvas,
-        this.pos.x - sprite.width * 0.5,
-        this.pos.y - sprite.height * 0.62,
+        this.pos.x - sprite.width * 0.35,
+        this.pos.y - sprite.height * 0.35 + GAME_CONFIG.path.gateSpriteDrop,
         sprite.width,
         sprite.height
       );

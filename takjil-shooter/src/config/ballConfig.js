@@ -27,8 +27,8 @@ export const STANDARD_BALL_TYPES = [
   {
     id: 'kolak',
     name: 'Kolak',
-    color: '#E9822B',
-    shade: '#C26116',
+    color: '#E8612A',
+    shade: '#BF4414',
     accent: '#FFF1D6',
   },
   {
@@ -39,11 +39,11 @@ export const STANDARD_BALL_TYPES = [
     accent: '#FFFFFF',
   },
   {
-    id: 'kastengel',
-    name: 'Kastengel',
-    color: '#F2D24B',
-    shade: '#CCA926',
-    accent: '#D8503F',
+    id: 'lapis',
+    name: 'Lapis Ubi',
+    color: '#8E5BC9',
+    shade: '#6A3EA0',
+    accent: '#C9A8F0',
   },
 ];
 
