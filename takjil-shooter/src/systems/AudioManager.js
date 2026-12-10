@@ -47,7 +47,6 @@ export class AudioManager {
   }
 
   unlock() {
-    if (this.unlocked) return;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
     if (!this.ctx) {

@@ -32,7 +32,7 @@ export class GameOverScreen {
         </div>
         <div class="btn-stack">
           <button id="btn-go-retry" class="arcade-btn btn-primary">Main Lagi</button>
-          <button id="btn-go-home" class="arcade-btn btn-secondary">Ke Menu Utama</button>
+          <button id="btn-go-home" class="arcade-btn btn-secondary">Ke Halaman Awal</button>
         </div>
       </div>
     `;
