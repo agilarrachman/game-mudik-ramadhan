@@ -136,6 +136,10 @@ export class Path {
     return this.totalLength - GAME_CONFIG.path.gateOffset;
   }
 
+  getGateVisualDistance() {
+    return this.getGateDistance() - GAME_CONFIG.path.gateVisualBack;
+  }
+
   getPointAtDistance(distance, out) {
     if (distance <= 0) {
       out.x = this.xs[0];
@@ -275,11 +279,19 @@ export class Path {
   }
 
   _tracePath(ctx) {
+    // Jalur digambar hanya sampai titik gerbang, sehingga gerbang tepat berada di ujung jalur
+    const endIdx = Math.max(
+      1,
+      Math.min(
+        this.sampleCount,
+        Math.round((this.getGateDistance() / this.totalLength) * this.sampleCount)
+      )
+    );
     ctx.beginPath();
     ctx.moveTo(this.xs[0], this.ys[0]);
-    for (let i = 4; i <= this.sampleCount; i += 4) {
+    for (let i = 4; i <= endIdx; i += 4) {
       ctx.lineTo(this.xs[i], this.ys[i]);
     }
-    ctx.lineTo(this.xs[this.sampleCount], this.ys[this.sampleCount]);
+    ctx.lineTo(this.xs[endIdx], this.ys[endIdx]);
   }
 }

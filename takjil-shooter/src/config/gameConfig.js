@@ -51,6 +51,8 @@ export const GAME_CONFIG = {
     borderWidth: 70,
     trenchWidth: 78,
     gateOffset: 56,
+    gateVisualBack: 0,
+    gateSpriteDrop: 30,
     tunnelOffset: 24,
   },
 

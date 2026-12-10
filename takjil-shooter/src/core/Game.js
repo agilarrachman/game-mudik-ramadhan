@@ -23,6 +23,7 @@ import { PowerUpManager } from '../systems/PowerUpManager.js';
 import { EndlessManager } from '../systems/EndlessManager.js';
 import { EffectsManager } from '../systems/EffectsManager.js';
 import { AudioManager } from '../systems/AudioManager.js';
+import { RouteIntro } from '../systems/RouteIntro.js';
 
 import { MainMenu } from '../ui/MainMenu.js';
 import { GameplayHUD } from '../ui/GameplayHUD.js';
@@ -69,6 +70,7 @@ export class Game {
     this.powerUps = new PowerUpManager();
     this.endless = new EndlessManager(this.path, this.difficulty, this.spawner, this.chain);
     this.effects = new EffectsManager(this.spriteCache);
+    this.routeIntro = new RouteIntro(this.uiLayer, this.path);
 
     this.cannon.aimGuideEnabled = this.storage.getAimGuide();
     this.vibrationEnabled = this.storage.getVibration();
@@ -117,7 +119,7 @@ export class Game {
 
   _performSwap() {
     if (this.sceneManager.current !== SCENES.PLAYING) return;
-    if (this.endless.isGameOverAnimating) return;
+    if (this.endless.isGameOverAnimating || this.routeIntro.active) return;
     this.cannon.swap();
     this.hud.triggerSwapFeedback();
     this.audio.playClick();
@@ -243,6 +245,10 @@ export class Game {
     this.input.onShoot = (x, y) => {
       if (this.howToPlay.isOpen()) return;
       if (this.sceneManager.current !== SCENES.PLAYING) return;
+      if (this.routeIntro.active) {
+        this.routeIntro.skip();
+        return;
+      }
       if (this.endless.isGameOverAnimating) return;
       this.cannon.aimAt(x, y);
       const isDouble = this.powerUps.hasDoubleShot();
@@ -342,6 +348,8 @@ export class Game {
 
   _syncUI(scene) {
     this._renderBackdrop();
+    this.audio.setMuffled(scene === SCENES.PAUSED || scene === SCENES.GAME_OVER);
+    if (scene === SCENES.MENU || scene === SCENES.GAME_OVER) this.audio.setIntensity(0.2);
     this.mainMenu.hide();
     this.hud.hide();
     this.pauseMenu.hide();
@@ -420,9 +428,21 @@ export class Game {
     this.loop.resetTimestamp();
     this.sceneManager.setScene(SCENES.PLAYING);
     this.audio.startMusic();
+    this.audio.setIntensity(0.25);
+    this._startRouteIntro();
+  }
+
+  _startRouteIntro() {
+    this.routeIntro.start(() => {
+      this.audio.playGo();
+      this.effects.spawnPopup(this.cannon.x, this.cannon.y - 84, 'Mulai!', '#F6C453', 1.2);
+      this.loop.resetTimestamp();
+    });
+    this.audio.playRouteReveal(this.routeIntro.travelDuration);
   }
 
   returnToMenu() {
+    this.routeIntro.cancel();
     this.projectiles.reset();
     this.effects.reset();
     this.chain.reset();
@@ -470,6 +490,15 @@ export class Game {
   update(dt) {
     if (this.sceneManager.current !== SCENES.PLAYING) return;
 
+    if (this.routeIntro.active) {
+      this.cannon.update(dt, this.input.pointerX, this.input.pointerY);
+      this.routeIntro.update(dt);
+      this.gate.update(dt, this.chain.getFrontDistance());
+      this.effects.update(dt);
+      this._updateHud();
+      return;
+    }
+
     if (!this.endless.isGameOverAnimating) {
       this.cannon.update(dt, this.input.pointerX, this.input.pointerY);
       this.cannon.doubleActive = this.powerUps.hasDoubleShot();
@@ -507,7 +536,16 @@ export class Game {
 
     this.gate.update(dt, this.chain.getFrontDistance());
     this.effects.update(dt);
+    this._updateAudioIntensity();
+    this._updateHud();
+  }
 
+  _updateAudioIntensity() {
+    const danger = Math.max(0, this.gate.dangerRatio - 0.4) * 1.2;
+    this.audio.setIntensity(0.25 + this.difficulty.difficulty * 0.4 + danger);
+  }
+
+  _updateHud() {
     this.hud.update(
       this.score.score,
       this.score.bestScore,
@@ -549,6 +587,7 @@ export class Game {
     this.gate.draw(ctx);
 
     if (isGameplayVisible) {
+      this.routeIntro.draw(ctx);
       this.cannon.draw(ctx, this.boardWidth, this.boardHeight);
       this.projectiles.draw(ctx, this.spriteCache);
       this.effects.draw(ctx);

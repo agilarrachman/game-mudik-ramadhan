@@ -57,7 +57,7 @@ export class MainMenu {
           <img src="assets/images/balls/ketupat.svg" alt="">
           <img src="assets/images/balls/nastar.svg" alt="">
           <img src="assets/images/balls/kolak.svg" alt="">
-          <img src="assets/images/balls/kastengel.svg" alt="">
+          <img src="assets/images/balls/lapis.svg" alt="">
         </div>
 
         <div class="menu-actions">

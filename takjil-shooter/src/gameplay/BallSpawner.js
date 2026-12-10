@@ -122,7 +122,8 @@ export class BallSpawner {
     this.reset();
     for (let i = 0; i < count; i++) {
       const type = this._pickStandardType(activeColorCount);
-      const distance = i * BALL_SPACING;
+      // Bola terdepan mulai tepat di belakang pintu masuk (jarak negatif), lalu masuk perlahan ke jalur
+      const distance = (i - count) * BALL_SPACING;
       const ball = new Ball(type, distance, null);
       chain.balls.push(ball);
     }
@@ -147,9 +148,9 @@ export class BallSpawner {
           this.nextSpecialDelay = this.debugPowerups
             ? POWERUP_CONFIG.debugSpawnInterval
             : this._randomRange(
-                POWERUP_CONFIG.spawnIntervalMin,
-                POWERUP_CONFIG.spawnIntervalMax
-              );
+              POWERUP_CONFIG.spawnIntervalMin,
+              POWERUP_CONFIG.spawnIntervalMax
+            );
         }
       }
 
