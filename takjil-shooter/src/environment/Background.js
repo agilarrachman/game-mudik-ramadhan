@@ -107,35 +107,8 @@ export class Background {
     ctx.restore();
   }
 
-  _drawMenuSkyline(ctx, width, height, unit) {
-    const groundHeight = Math.min(150, Math.max(72, height * 0.14));
-    const baseY = height - groundHeight;
-    const silhouette = '#0E1428';
-
-    ctx.fillStyle = '#18224A';
-    ctx.beginPath();
-    ctx.moveTo(0, height);
-    ctx.lineTo(0, baseY - 18 * unit);
-    for (let x = 0; x <= width; x += 20) {
-      ctx.lineTo(x, baseY - 18 * unit - Math.sin(x / (140 * unit)) * 10 * unit);
-    }
-    ctx.lineTo(width, height);
-    ctx.closePath();
-    ctx.fill();
-
-    const houses = [
-      { x: 0.1, w: 70, h: 46 },
-      { x: 0.21, w: 56, h: 38 },
-      { x: 0.34, w: 48, h: 34 },
-      { x: 0.92, w: 64, h: 42 },
-    ];
-    for (const house of houses) {
-      this._drawMenuHouse(ctx, width * house.x, baseY, house.w * unit, house.h * unit, unit, silhouette);
-    }
-    this._drawMenuMosque(ctx, width * 0.78, baseY, unit, silhouette);
-
-    ctx.fillStyle = silhouette;
-    ctx.fillRect(0, baseY, width, height - baseY);
+  _drawMenuSkyline() {
+    // 3-layer Ramadan village silhouette is rendered in MainMenu SVG layers
   }
 
   _drawMenuHouse(ctx, x, baseY, w, h, unit, color) {

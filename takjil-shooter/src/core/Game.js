@@ -409,9 +409,26 @@ export class Game {
     }
   }
 
+  async _loadFonts() {
+    if (!document.fonts || typeof document.fonts.load !== 'function') return;
+    try {
+      const loadFonts = Promise.allSettled([
+        document.fonts.load('400 24px "Lilita One"'),
+        document.fonts.load('700 16px "Baloo 2"'),
+      ]);
+      const timeout = new Promise((resolve) => setTimeout(resolve, 1500));
+      await Promise.race([loadFonts, timeout]);
+    } catch {
+      // Fallback to system fonts if Google Fonts fails to load
+    }
+  }
+
   async init() {
     this.dpr = Math.min(window.devicePixelRatio || 1, GAME_CONFIG.maxDpr);
-    await this.spriteCache.loadAll(this.dpr);
+    await Promise.all([
+      this.spriteCache.loadAll(this.dpr),
+      this._loadFonts(),
+    ]);
     await this.handleResize();
 
     window.addEventListener('resize', () => this.handleResize());

@@ -336,7 +336,7 @@ export class EffectsManager {
       if (!pop.active) continue;
       const t = pop.life / pop.maxLife;
       ctx.globalAlpha = t > 0.7 ? (1 - t) / 0.3 : 1;
-      ctx.font = `700 ${Math.round(22 * pop.scale)}px Fredoka, sans-serif`;
+      ctx.font = `400 ${Math.round(22 * pop.scale)}px "Lilita One", "Trebuchet MS", sans-serif`;
       ctx.lineWidth = 4;
       ctx.strokeStyle = '#3B2A2A';
       ctx.strokeText(pop.text, pop.x, pop.y);

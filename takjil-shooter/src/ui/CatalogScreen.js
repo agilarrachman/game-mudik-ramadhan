@@ -28,14 +28,22 @@ export class CatalogScreen {
 
     this.el.innerHTML = `
       <div class="arcade-panel menu-card wide-card catalog-panel">
-        <h2 class="panel-title">Katalog Bola Spesial</h2>
-        <div class="catalog-list">${cardsHtml}</div>
-        <button id="btn-catalog-back" class="arcade-btn btn-primary" style="min-width:180px;">Kembali</button>
+        <h2 class="panel-ribbon">Katalog Bola Spesial</h2>
+        <button type="button" id="btn-catalog-close" class="panel-close-btn" aria-label="Tutup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6L18 18M18 6L6 18" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="panel-paper panel-paper-scroll">
+          <div class="catalog-list">${cardsHtml}</div>
+          <button id="btn-catalog-back" class="arcade-btn btn-primary" style="min-width:190px;">Kembali</button>
+        </div>
       </div>
     `;
 
     container.appendChild(this.el);
     this.el.querySelector('#btn-catalog-back').addEventListener('click', onBack);
+    this.el.querySelector('#btn-catalog-close').addEventListener('click', onBack);
   }
 
   show() {
