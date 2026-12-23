@@ -1,0 +1,225 @@
+/* Bubble Shooter Ramadan — semua styling UI (HUD, menu landscape, popup, toko).
+   Diambil apa adanya dari versi live; edit warna/ukuran panel di sini. */
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;
+  background:linear-gradient(180deg,#dff0da 0%,#f7f3cf 42%,#fdf6d8 68%,#f3dfae 100%);
+  font-family:'Nunito',system-ui,sans-serif;color:#6b3f1d}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+button{font-family:inherit;cursor:pointer;border:none}
+button:active{transform:scale(.93)}
+
+/* ---------- HUD: cream doodle bar, brown outline ---------- */
+#hud{position:fixed;top:0;left:0;right:0;height:58px;z-index:5;display:flex;align-items:center;gap:10px;
+  padding:6px 12px;background:linear-gradient(180deg,#fffaf0,#fdf0cd);
+  box-shadow:0 3px 12px rgba(122,74,43,.28);border-bottom:3px solid rgba(169,116,63,.75)}
+.hud-box{display:flex;flex-direction:column;line-height:1;min-width:52px}
+.hud-label{font-size:9px;font-weight:900;letter-spacing:.14em;color:#6d8f35}
+.hud-val{font-family:'Fredoka';font-size:23px;font-weight:700;color:#6b3f1d;text-shadow:0 1.5px 0 #f0d9a0}
+#bestBox{align-items:flex-end;text-align:right}
+#bestBox .hud-val{font-size:17px;color:#8a5a12}
+#starsWrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:58px}
+#starBar{width:min(220px,100%);height:14px;border-radius:99px;background:rgba(122,74,43,.2);
+  box-shadow:inset 0 2px 4px rgba(122,74,43,.35),inset 0 0 0 1.5px rgba(169,116,63,.55);position:relative;overflow:visible}
+#starFill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#f2b33d,#ffd45c);transition:width .5s ease}
+.star{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:19px;color:#d8c49a;
+  text-shadow:0 1px 1px rgba(122,74,43,.6);transition:color .3s,transform .3s;line-height:1}
+.star.on{color:#f0a91e;transform:translate(-50%,-50%) scale(1.25)}
+#comboTxt{font-size:10px;font-weight:900;letter-spacing:.08em;color:#7a5a35;min-height:12px}
+#pauseBtn{width:44px;height:44px;flex:0 0 44px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#a8cf6e,#74a83a 78%);
+  box-shadow:0 3px 0 #557d28,inset 0 2px 3px rgba(255,255,255,.65),inset 0 0 0 2px rgba(107,63,29,.4);display:grid;place-items:center}
+#pauseBtn svg{width:18px;height:18px;fill:#fffbe9}
+#coinBtn{position:relative;display:flex;align-items:center;gap:5px;height:38px;padding:0 12px 0 7px;border-radius:99px;flex:0 0 auto;
+  background:linear-gradient(180deg,#fff3cf,#ffe29a);
+  box-shadow:inset 0 0 0 2px rgba(217,154,31,.85),0 3px 8px rgba(122,74,43,.3);transition:transform .12s}
+#coinBtn img{width:27px;height:27px;flex:0 0 27px;filter:drop-shadow(0 2px 2px rgba(122,74,43,.4))}
+#coinVal{font-family:'Fredoka';font-size:19px;font-weight:700;color:#6b3f1d;line-height:1}
+#coinBtn .plus{position:absolute;top:-6px;right:-5px;width:18px;height:18px;border-radius:50%;
+  background:linear-gradient(180deg,#9cc95c,#6d9c34);color:#fffbe9;font-family:'Fredoka';font-size:14px;font-weight:700;
+  display:grid;place-items:center;border:2px solid #fffaf0;box-shadow:0 2px 5px rgba(122,74,43,.45);line-height:1}
+#coinBtn.pulse{animation:coinPulse .38s ease}
+@keyframes coinPulse{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
+
+#rowWarn{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;
+  background:rgba(255,250,240,.92);border:2px solid rgba(169,116,63,.8);color:#6b3f1d;border-radius:99px;
+  box-shadow:0 2px 8px rgba(122,74,43,.3);
+  padding:3px 14px;font-size:11.5px;font-weight:900;letter-spacing:.04em;white-space:nowrap}
+#rowWarn.hot{background:rgba(201,48,43,.92);border-color:#ffb3ab;color:#fff;animation:pulse .5s infinite alternate}
+@keyframes pulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.07)}}
+
+/* ---------- Bottom controls ---------- */
+#powerBar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:36px;
+  padding:8px 10px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.power{position:relative;width:76px;height:76px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 32% 26%,#fffdf4,#fdf0cd 55%,#f3dfae);
+  box-shadow:inset 0 0 0 2.5px rgba(169,116,63,.75),inset 0 -5px 9px rgba(217,154,31,.35),0 5px 12px rgba(122,74,43,.35);
+  transition:transform .12s,filter .2s}
+/* icon sits well inside the circle with safe padding — nothing leaks
+   past the rim, peci included */
+.power>img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(122,74,43,.35))}
+.power .count{position:absolute;left:-4px;bottom:-4px;min-width:25px;height:25px;padding:0 4px;border-radius:99px;
+  background:linear-gradient(180deg,#ff7a5c,#e0482e);color:#fff;font-family:'Fredoka';font-size:15px;font-weight:700;
+  display:grid;place-items:center;box-shadow:0 2px 5px rgba(122,74,43,.5);border:2px solid #fffaf0}
+.power .plabel{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:11px;font-weight:900;
+  letter-spacing:.06em;color:#6b3f1d;text-shadow:0 1px 0 #fff6d8,0 0 7px rgba(255,246,216,.95);white-space:nowrap}
+.power.empty>img{filter:grayscale(.85) opacity(.55)}
+.power .count.price{background:linear-gradient(180deg,#ffe29a,#ffb52e);color:#7a4a00;border-color:#fff7e0;
+  font-size:12.5px;gap:2px;padding:0 6px 0 3px}
+.power .count.price img{width:15px;height:15px;filter:none}
+.power.armed{outline:3px solid #74a83a;outline-offset:2px;animation:armed .45s infinite alternate}
+@keyframes armed{from{transform:scale(1)}to{transform:scale(1.1)}}
+@media (max-width:420px){.power{width:70px;height:70px}.power>img{width:50px;height:50px}}
+
+#swapBtn{position:fixed;z-index:5;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#fffdf4,#f3dfae 80%);
+  box-shadow:inset 0 0 0 2.5px rgba(169,116,63,.8),0 5px 12px rgba(122,74,43,.35)}
+/* perfect circle: equal width/height, never stretched by the flex row */
+#nextBubble{width:42px;height:42px;aspect-ratio:1;flex:0 0 42px;border-radius:50%;background-position:center;box-shadow:inset 0 0 0 2px rgba(107,63,29,.45);filter:drop-shadow(0 3px 4px rgba(122,74,43,.4))}
+#swapBtn .swapIco{position:absolute;top:-9px;right:-9px;width:24px;height:24px;border-radius:50%;
+  background:linear-gradient(180deg,#ffe29a,#ffb52e);display:grid;place-items:center;box-shadow:0 2px 5px rgba(122,74,43,.45);border:2px solid #fffaf0}
+#swapBtn .swapIco svg{width:14px;height:14px;fill:#7a4a00}
+#swapBtn .nextLabel{position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);font-size:8.5px;font-weight:900;
+  letter-spacing:.1em;color:#6b3f1d;text-shadow:0 1px 0 #fff6d8,0 0 7px rgba(255,246,216,.95)}
+
+/* ---------- Overlays: cream panels, brown rounded border ---------- */
+.overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:18px;
+  background:radial-gradient(ellipse at 50% 32%,rgba(255,248,220,.5),rgba(122,74,43,.38) 82%);backdrop-filter:blur(2px)}
+.overlay[hidden]{display:none}
+.panel{width:min(360px,100%);max-height:calc(100dvh - 24px);overflow-y:auto;text-align:center;border-radius:28px;padding:22px 24px 22px;position:relative;
+  background:linear-gradient(180deg,#fffdf4,#fdf3d3);border:3px solid #a9743f;color:#6b3f1d;
+  box-shadow:0 18px 44px rgba(122,74,43,.45),inset 0 2px 0 #fff;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.panel h1{font-family:'Fredoka';font-size:34px;line-height:1.08;margin:4px 0 4px;color:#6b3f1d;
+  text-shadow:0 2.5px 0 #f0d9a0}
+.panel h1 .gold{color:#6d9c34}
+.panel p{margin:8px 0;color:#7a5a35;font-weight:800;font-size:14.5px;line-height:1.45}
+.boyArt{display:flex;justify-content:center;line-height:0}
+/* displayed below half the crop height so the boy stays sharp (HD) */
+.boyArt img{height:116px;width:auto;filter:drop-shadow(0 4px 5px rgba(122,74,43,.3))}
+.boyArt.small img{height:100px}
+.bigBtn{display:block;width:100%;margin:14px 0 0;padding:15px;border-radius:99px;font-family:'Fredoka';
+  font-size:21px;font-weight:700;letter-spacing:.05em;color:#fffbe9;
+  background:linear-gradient(180deg,#9cc95c,#74a83a);
+  box-shadow:0 6px 0 #557d28,0 10px 20px rgba(122,74,43,.35),inset 0 0 0 2px rgba(107,63,29,.35);
+  transition:transform .1s}
+.bigBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #557d28}
+.ghostBtn{display:block;width:100%;margin:11px 0 0;padding:12px;border-radius:99px;font-family:'Fredoka';
+  font-size:16px;font-weight:600;color:#6b3f1d;background:linear-gradient(180deg,#f9e08a,#eebd4e);
+  box-shadow:0 4px 0 #c99a35,inset 0 0 0 2px rgba(169,116,63,.6);transition:transform .1s}
+.ghostBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #c99a35}
+.scoreBig{font-family:'Fredoka';font-size:52px;font-weight:700;color:#e09a10;line-height:1;text-shadow:0 2.5px 0 #f0d9a0}
+.recordBadge{display:inline-block;margin-top:8px;padding:4px 16px;border-radius:99px;font-weight:900;font-size:13px;
+  background:linear-gradient(90deg,#8fbf4d,#6d9c34);color:#fffbe9;box-shadow:0 3px 10px rgba(122,74,43,.4);animation:pulse2 .5s infinite alternate}
+@keyframes pulse2{from{transform:scale(1)}to{transform:scale(1.08)}}
+/* ---------- Home: wide landscape panel, short text ---------- */
+#homeOverlay .panel{width:min(760px,94vw);padding:30px 38px 40px}
+.homeGrid{display:grid;grid-template-columns:.92fr 1.08fr;align-items:center;text-align:center}
+.homeLeft{min-width:0;padding-right:34px}
+.homeLeft .boyArt img{height:128px}
+.homeLeft h1{font-size:40px;margin:6px 0 2px}
+.homeLeft .bestLine{margin-top:8px}
+.bestLine img{width:21px;height:21px;vertical-align:-5px}
+.homeLeft .bigBtn{margin-top:14px;padding:16px;font-size:23px}
+.homeRight{min-width:0;text-align:left;border-left:2px dashed rgba(169,116,63,.45);padding-left:34px}
+.homeGoal{margin:0;padding:13px 16px;border-radius:18px;background:rgba(143,174,79,.18);
+  box-shadow:inset 0 0 0 2px rgba(116,168,58,.55);font-size:17px;line-height:1.4;color:#6b3f1d;text-align:center}
+.homeTips{display:flex;flex-direction:column;gap:13px;margin-top:18px}
+.homeTip{display:flex;align-items:center;gap:13px;font-size:15px;font-weight:900;color:#7a5a35;line-height:1.35}
+.homeTip img{width:48px;height:43px;object-fit:contain;flex:0 0 48px}
+#homeOverlay .deco.tl{top:-24px;left:-10px;width:50px}
+#homeOverlay .deco.tr{top:-26px;right:-10px;width:54px}
+#homeOverlay .deco.bl{bottom:-24px;left:-12px;width:56px}
+#homeOverlay .deco.br{bottom:-24px;right:-12px;width:58px}
+@media (min-width:641px) and (min-height:560px){
+  #homeOverlay .panel{min-height:420px;display:flex;align-items:center}
+  .homeGrid{flex:1}
+}
+/* short landscape screens (phone rotated): same two columns, tighter */
+@media (min-width:641px) and (max-height:559px){
+  #homeOverlay{padding:12px}
+  #homeOverlay .panel{padding:18px 30px 30px}
+  .homeLeft .boyArt img{height:90px}
+  .homeLeft h1{font-size:31px}
+  .homeLeft .bigBtn{margin-top:10px;padding:12px;font-size:20px}
+  .homeGoal{font-size:15px;padding:10px 13px}
+  .homeTips{gap:9px;margin-top:13px}
+  .homeTip{font-size:13.5px}
+  .homeTip img{width:40px;height:36px;flex-basis:40px}
+}
+/* mobile portrait: panel stays wide but short — scene visible around it */
+@media (max-width:640px){
+  #homeOverlay{padding:10px}
+  #homeOverlay .panel{padding:20px 18px 34px;border-radius:24px}
+  .homeGrid{display:flex;flex-direction:column}
+  .homeLeft,.homeRight{display:contents}
+  .homeHead{order:1;display:flex;align-items:center;justify-content:center;gap:14px}
+  .homeHead .boyArt img{height:80px}
+  .homeHead h1{font-size:30px;text-align:left;margin:0}
+  .homeGoal{order:2;margin-top:13px;padding:10px 12px;font-size:14.5px}
+  .homeLeft .bestLine{order:3;margin-top:10px;font-size:15px}
+  .homeLeft .bigBtn{order:4;margin-top:10px;padding:14px;font-size:21px}
+  .homeTips{order:5;flex-direction:row;align-items:flex-start;gap:10px;margin-top:15px}
+  .homeTip{flex:1;flex-direction:column;gap:5px;text-align:center;font-size:10.5px;line-height:1.3}
+  .homeTip img{width:36px;height:32px;flex:none}
+  #homeOverlay .deco.tl{top:-20px;left:-6px;width:40px}
+  #homeOverlay .deco.tr{top:-20px;right:-6px;width:44px}
+  #homeOverlay .deco.bl{bottom:-20px;left:-8px;width:48px}
+  #homeOverlay .deco.br{bottom:-20px;right:-8px;width:50px}
+}
+.toggleRow{display:flex;gap:10px;margin-top:11px}
+.toggleRow .ghostBtn{margin:0;flex:1}
+.bestLine{font-family:'Fredoka';color:#557d28;font-size:16px;margin-top:10px}
+/* ---------- Shop ---------- */
+#shopOverlay{z-index:12}
+#shopPanel{width:min(384px,100%);max-height:calc(100dvh - 28px);overflow-y:auto;padding:20px 18px 18px}
+#shopPanel h1{font-size:29px}
+#shopSaldo{display:inline-flex;align-items:center;gap:7px;margin-top:6px;padding:6px 16px 6px 9px;border-radius:99px;
+  background:#fff3cf;box-shadow:inset 0 0 0 2px rgba(217,154,31,.85);
+  font-family:'Fredoka';font-size:19px;font-weight:700;color:#6b3f1d}
+#shopSaldo img{width:26px;height:26px}
+#shopList{margin-top:14px;display:flex;flex-direction:column;gap:9px;text-align:left}
+.shopRow{display:flex;align-items:center;gap:13px;padding:15px 14px;border-radius:18px;
+  background:rgba(143,174,79,.15);box-shadow:inset 0 0 0 1.5px rgba(169,116,63,.45);transition:background .25s,box-shadow .25s}
+.shopRow.flash{background:rgba(143,191,77,.45);box-shadow:inset 0 0 0 2px #74a83a}
+.shopRow.hl{box-shadow:inset 0 0 0 2.5px #e09a10}
+.shopIco{width:64px;height:64px;flex:0 0 64px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 32% 26%,#fffdf4,#fdf0cd 58%,#f3dfae);
+  box-shadow:inset 0 0 0 2px rgba(169,116,63,.7),inset 0 -4px 8px rgba(217,154,31,.3)}
+.shopIco img{width:50px;height:50px;object-fit:contain}
+.shopInfo{flex:1;min-width:0}
+.shopName{font-family:'Fredoka';font-size:19px;font-weight:700;color:#6b3f1d;line-height:1.1}
+.shopName .stok{font-size:12px;color:#6d8f35;font-weight:600;margin-left:5px;white-space:nowrap}
+.shopDesc{font-size:13px;font-weight:800;color:#8a6a42;line-height:1.3;margin-top:2px}
+.shopDesc .kurang{color:#c0392b}
+.buyBtn{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:12px 16px;border-radius:99px;
+  font-family:'Fredoka';font-size:16px;font-weight:700;color:#6b3f1d;
+  background:linear-gradient(180deg,#ffe29a,#ffb52e);box-shadow:0 4px 0 #c98a1e,0 6px 12px rgba(122,74,43,.35),inset 0 0 0 1.5px rgba(169,116,63,.55);transition:transform .1s}
+.buyBtn img{width:19px;height:19px}
+.buyBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #c98a1e}
+.buyBtn:disabled{background:linear-gradient(180deg,#e3d3ae,#cbb98f);color:#8a7a55;box-shadow:0 4px 0 #a89468;cursor:not-allowed}
+.buyBtn:disabled:active{transform:none}
+.coinLine{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;
+  font-family:'Fredoka';font-size:17px;font-weight:600;color:#6b3f1d}
+.coinLine img{width:23px;height:23px}
+.winStars{font-size:30px;letter-spacing:8px;color:#f0a91e;text-shadow:0 2px 0 #d9b878}
+.winStars span{display:inline-block;animation:winBounce .55s infinite alternate}
+.winStars span:nth-child(2){animation-delay:.18s;font-size:38px}
+.winStars span:nth-child(3){animation-delay:.36s}
+@keyframes winBounce{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-9px) rotate(6deg)}}
+.nextBadge{display:inline-block;margin-top:8px;padding:6px 16px;border-radius:99px;font-weight:900;font-size:13px;line-height:1.45;
+  background:rgba(143,174,79,.2);color:#557d28;box-shadow:inset 0 0 0 2px rgba(116,168,58,.8)}
+/* asset decorations from the sheet, tucked at panel corners */
+.panel{overflow:visible}
+@media (max-height:720px){.panel{overflow-y:auto}}
+.deco{position:absolute;pointer-events:none;z-index:2;filter:drop-shadow(0 3px 4px rgba(122,74,43,.35))}
+.deco.tl{top:-20px;left:-14px;width:54px;transform:rotate(-10deg)}
+.deco.tr{top:-18px;right:-12px;width:58px;transform:rotate(9deg)}
+.deco.bl{bottom:-20px;left:-26px;width:62px}
+.deco.br{bottom:-20px;right:-26px;width:66px}
+#winOverlay .panel{padding-bottom:42px}
+.deco.tl.big{width:58px}.deco.tr.big{width:62px}
+.thanksPill{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:8px 20px;border-radius:99px;
+  background:linear-gradient(180deg,#fffdf4,#fdf0cd);border:2.5px solid #a9743f;color:#6b3f1d;
+  font-family:'Fredoka';font-size:16px;font-weight:600;box-shadow:0 4px 10px rgba(122,74,43,.3)}
+.thanksPill .st{color:#f0a91e;font-size:17px}

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="assets/icon.webp">
+<title>Bubble Shooter Ramadan — Menuju Menang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game" role="img" aria-label="Area permainan bubble shooter: geser untuk membidik, lepas untuk menembak"></canvas>
+
+<div id="hud">
+  <div class="hud-box"><span class="hud-label">SKOR</span><span class="hud-val" id="scoreVal">0</span></div>
+  <button id="coinBtn" aria-label="Buka toko Api dan Bom"><img src="assets/bubble-gold.png" alt=""><span id="coinVal">60</span><span class="plus">+</span></button>
+  <div id="starsWrap">
+    <div id="starBar"><div id="starFill"></div>
+      <span class="star" data-at="33" style="left:33%">★</span>
+      <span class="star" data-at="66" style="left:66%">★</span>
+      <span class="star" data-at="90" style="left:92%">★</span>
+    </div>
+    <div id="comboTxt"></div>
+  </div>
+  <div class="hud-box" id="bestBox"><span class="hud-label">TERBAIK</span><span class="hud-val" id="bestVal">0</span></div>
+  <button id="pauseBtn" aria-label="Jeda"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.6"/><rect x="14" y="4" width="5" height="16" rx="1.6"/></svg></button>
+</div>
+<div id="rowWarn" hidden></div>
+
+<button id="swapBtn" aria-label="Tukar bubble berikutnya">
+  <span id="nextBubble"></span>
+  <span class="swapIco"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4V9h9V7H7V4zm10 16 4-4-4-4v3H8v2h9v3z"/></svg></span>
+  <span class="nextLabel">BERIKUTNYA</span>
+</button>
+
+<div id="powerBar"></div>
+
+<!-- HOME -->
+<div class="overlay" id="homeOverlay">
+  <div class="panel">
+    <img class="deco tl big" src="assets/ketupat.png" alt="">
+    <img class="deco tr big" src="assets/book.png" alt="">
+    <img class="deco bl" src="assets/chicken.png" alt="">
+    <img class="deco br" src="assets/sheep.png" alt="">
+    <div class="homeGrid">
+      <section class="homeLeft">
+        <div class="homeHead">
+          <div class="boyArt"><img src="assets/boy-happy.png" alt="Anak laki-laki berpeci putih memegang kitab hijau"></div>
+          <h1>Bubble Shooter<br><span class="gold">Ramadan</span></h1>
+        </div>
+        <div class="bestLine" id="homeBest"></div>
+        <button class="bigBtn" id="playBtn">▶&nbsp; MAIN</button>
+      </section>
+      <section class="homeRight">
+        <p class="homeGoal" id="homeDesc">Habiskan <b>15 baris</b> sebelum garis bahaya • Bonus menang <b>+100 koin</b></p>
+        <div class="homeTips">
+          <div class="homeTip"><img src="assets/blob-mosque.png" alt=""><span>Geser untuk membidik, lepas untuk menembak</span></div>
+          <div class="homeTip"><img src="assets/blob-ketupat.png" alt=""><span>Ketuk bubble berikutnya untuk menukar</span></div>
+          <div class="homeTip"><img src="assets/blob-bedug.png" alt=""><span>Api &amp; Bom habis? Beli pakai koin</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSE -->
+<div class="overlay" id="pauseOverlay" hidden>
+  <div class="panel">
+    <img class="deco tl" src="assets/blob-ketupat.png" alt="">
+    <img class="deco tr" src="assets/blob-mosque.png" alt="">
+    <div class="boyArt small"><img src="assets/boy-wave.png" alt="Anak berpeci melambai"></div>
+    <h1>Istirahat <span class="gold">Dulu</span></h1>
+    <p id="pauseScore"></p>
+    <button class="bigBtn" id="resumeBtn">▶&nbsp; LANJUTKAN</button>
+    <button class="ghostBtn" id="restartBtn">↻&nbsp; Mulai Ulang</button>
+    <div class="toggleRow">
+      <button class="ghostBtn" id="soundBtn"></button>
+      <button class="ghostBtn" id="musicBtn"></button>
+    </div>
+    <button class="ghostBtn" id="pauseShopBtn">🪙&nbsp; Toko Api &amp; Bom</button>
+    <button class="ghostBtn" id="homeBtn">⌂&nbsp; Ke Menu Utama</button>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div class="overlay" id="overOverlay" hidden>
+  <div class="panel">
+    <img class="deco tl" src="assets/bedug.png" alt="">
+    <img class="deco tr" src="assets/mosque.png" alt="">
+    <div class="boyArt"><img src="assets/boy-neutral.png" alt="Anak berpeci memegang kitab"></div><h1 id="overTitle">Kalah!</h1>
+    <p style="margin-bottom:2px">Skor akhir kamu</p>
+    <div class="scoreBig" id="finalScore">0</div>
+    <div id="recordWrap"></div>
+    <p id="overBest"></p>
+    <div class="coinLine" id="overCoins"></div>
+    <button class="bigBtn" id="againBtn">↻&nbsp; MAIN LAGI</button>
+    <button class="ghostBtn" id="overShopBtn">🪙&nbsp; Beli Api &amp; Bom Pakai Koin</button>
+    <button class="ghostBtn" id="overHomeBtn">⌂&nbsp; Ke Menu Utama</button>
+  </div>
+</div>
+
+<!-- WIN -->
+<div class="overlay" id="winOverlay" hidden>
+  <div class="panel">
+    <img class="deco tl big" src="assets/ketupat.png" alt="">
+    <img class="deco tr big" src="assets/book.png" alt="">
+    <img class="deco bl" src="assets/chicken.png" alt="">
+    <img class="deco br" src="assets/sheep.png" alt="">
+    <div class="winStars"><span>★</span><span>★</span><span>★</span></div>
+    <div class="boyArt small"><img src="assets/boy-run.png" alt="Anak berpeci merayakan kemenangan"></div>
+    <h1 id="winTitle">MENANG!</h1>
+    <p id="winDesc" style="margin-bottom:2px">Semua bubble habis!</p>
+    <div class="scoreBig" id="winScore">0</div>
+    <div id="winRecordWrap"></div>
+    <p id="winBest"></p>
+    <div class="coinLine" id="winCoins"></div>
+    <div><span class="nextBadge" id="winNextInfo"></span></div>
+    <div><span class="thanksPill"><span class="st">★</span> Terima kasih sudah bermain! <span class="st">★</span></span></div>
+    <button class="bigBtn" id="winAgainBtn">↻&nbsp; MAIN LAGI</button>
+    <button class="ghostBtn" id="winShopBtn">🪙&nbsp; Beli Api &amp; Bom Pakai Koin</button>
+    <button class="ghostBtn" id="winHomeBtn">⌂&nbsp; Ke Menu Utama</button>
+  </div>
+</div>
+
+<!-- SHOP -->
+<div class="overlay" id="shopOverlay" hidden>
+  <div class="panel" id="shopPanel">
+    <img class="deco tl" src="assets/blob-ketupat.png" alt="">
+    <img class="deco tr" src="assets/blob-book.png" alt="">
+    <h1>Toko <span class="gold">Api &amp; Bom</span></h1>
+    <p style="margin:2px 0 0">Kumpulkan koin dari bubble yang meletus &amp; jatuh, lalu beli Api atau Bom yang habis di sini.</p>
+    <div><span id="shopSaldo"><img src="assets/bubble-gold.png" alt=""><span id="shopSaldoVal">60</span>&nbsp;koin</span></div>
+    <div id="shopList"></div>
+    <button class="bigBtn" id="shopCloseBtn">▶&nbsp; LANJUT MAIN</button>
+  </div>
+</div>
+
+<!-- Matter.js 0.19.0 (MIT), vendored locally at js/matter.min.js so the jiggle physics never
+     depends on a CDN. If this file ever fails to load, the game falls back
+     to a built-in spring simulation with the same feel (see JIG below). -->
+<script src="js/matter.min.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
