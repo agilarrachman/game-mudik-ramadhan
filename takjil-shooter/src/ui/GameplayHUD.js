@@ -28,9 +28,9 @@ export class GameplayHUD {
       <div class="hud-top-right">
         <div class="hud-effects" id="hud-effects"></div>
         <button id="btn-hud-pause" class="arcade-btn btn-secondary btn-icon" aria-label="Jeda">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <rect x="5" y="4" width="5" height="16" rx="1.5" fill="#3B2A2A"/>
-            <rect x="14" y="4" width="5" height="16" rx="1.5" fill="#3B2A2A"/>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="4.5" y="4" width="6" height="16" rx="2.2" fill="#FFE27A" stroke="#331F16" stroke-width="2.5" />
+            <rect x="13.5" y="4" width="6" height="16" rx="2.2" fill="#FFE27A" stroke="#331F16" stroke-width="2.5" />
           </svg>
         </button>
       </div>
@@ -38,14 +38,15 @@ export class GameplayHUD {
       <div class="hud-bottom-right">
         <button id="btn-hud-catalog" class="arcade-btn btn-secondary btn-icon" aria-label="Katalog Bola" title="Katalog Bola Spesial">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 6C10 4.8 7.5 4.5 4 5V19C7.5 18.5 10 18.8 12 20C14 18.8 16.5 18.5 20 19V5C16.5 4.5 14 4.8 12 6Z" stroke="#3B2A2A" stroke-width="2.4" stroke-linejoin="round"/>
-            <path d="M12 6V20" stroke="#3B2A2A" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M12 6.2C9.8 4.8 7 4.4 3.8 5V18.6C7 18 9.8 18.4 12 19.8C14.2 18.4 17 18 20.2 18.6V5C17 4.4 14.2 4.8 12 6.2Z" fill="#FFF3D9" stroke="#331F16" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M12 6.2C14.2 4.8 17 4.4 20.2 5V18.6C17 18 14.2 18.4 12 19.8V6.2Z" fill="#49CF92" stroke="#331F16" stroke-width="2.5" stroke-linejoin="round" />
+            <polygon points="16,9.5 18.5,12 16,14.5 13.5,12" fill="#FFE27A" stroke="#331F16" stroke-width="1.8" stroke-linejoin="round" />
           </svg>
         </button>
         <button id="btn-hud-swap" class="arcade-btn btn-icon" aria-label="Tukar Bola" title="Tukar Bola (Klik Kanan / Spasi)">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M4 8H18M18 8L14 4M18 8L14 12" stroke="#3B2A2A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M20 16H6M6 16L10 12M6 16L10 20" stroke="#3B2A2A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M5 7H15V4L21 9L15 14V11H5V7Z" fill="#FFF3D9" stroke="#331F16" stroke-width="2.3" stroke-linejoin="round" />
+            <path d="M19 17H9V20L3 15L9 10V13H19V17Z" fill="#49CF92" stroke="#331F16" stroke-width="2.3" stroke-linejoin="round" />
           </svg>
         </button>
       </div>

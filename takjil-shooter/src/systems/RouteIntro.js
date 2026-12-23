@@ -8,7 +8,7 @@ const FADE_OUT_DURATION = 0.4;
 const CHEVRON_SPACING = 96;
 const CHEVRON_FLOW_SPEED = 150;
 const TRAIL_STEP = 4;
-const TAG_FONT = '700 22px Fredoka, "Trebuchet MS", sans-serif';
+const TAG_FONT = '400 22px "Lilita One", "Trebuchet MS", sans-serif';
 
 const TITLE_FOLLOW = 'Bola keluar dari sini dan mengikuti jalur ini';
 const TITLE_WARN = 'Jangan biarkan bola sampai ke gerbang!';
