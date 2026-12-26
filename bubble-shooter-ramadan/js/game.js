@@ -72,8 +72,12 @@ function neighbors(r,c){
 }
 function ensureRow(r){while(grid.length<=r){var row=[];for(var c=0;c<colsOf(grid.length);c++)row.push(null);grid.push(row);}}
 function presentColors(){
+  /* Colours still surviving on the board. Colour 0 (merah) is a real
+     colour, so test against null explicitly — a truthiness check here
+     silently dropped red from the pool, which left red-only endgames
+     drawing dead colours that could never be matched. */
   var seen={},out=[];
-  for(var r=0;r<grid.length;r++)for(var c=0;c<grid[r].length;c++){var b=grid[r][c];if(b&&!seen[b]){seen[b]=1;out.push(b);}}
+  for(var r=0;r<grid.length;r++)for(var c=0;c<grid[r].length;c++){var b=grid[r][c];if(b!==null&&b!==undefined&&!seen[b]){seen[b]=1;out.push(b);}}
   return out.length?out:[0,1,2,3];
 }
 function randomBubbleColor(){
@@ -83,6 +87,13 @@ function randomBubbleColor(){
   return pool[Math.floor(Math.random()*pool.length)];
 }
 function sanitizeQueue(){
+  /* Re-roll any queued bubble whose colour just left the board (pop,
+     drop, Api or Bom wiping out a colour, a fresh wave after a clear,
+     or a swap), so current/next always match a surviving colour —
+     above all in the endgame, once the last row has entered and no
+     new row can bring the colour back. Specials are exempt: Api/Bom
+     do not need a colour match. Runs in afterShot() before the next
+     shot can be taken, and on swap. */
   if(boardEmpty())return;
   var present=presentColors();
   if(current&&!current.special&&present.indexOf(current.color)<0)current.color=randomBubbleColor();
@@ -1000,7 +1011,7 @@ canvas.addEventListener('pointerup',function(e){
 canvas.addEventListener('pointercancel',function(){aiming=false;});
 document.getElementById('swapBtn').addEventListener('click',function(){
   if(!playing||paused||over||shopOpen||projectile||!current)return;
-  var t=current;current=next;next=t;SFX.swap();updateHUD();
+  var t=current;current=next;next=t;sanitizeQueue();SFX.swap();updateHUD();
 });
 
 /* ================= Power-ups ================= */
