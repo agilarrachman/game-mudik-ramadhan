@@ -7,6 +7,10 @@
     content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#1F2A44">
   <title>Mudik Lebaran Dash</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 
@@ -16,64 +20,109 @@
 
   <div id="ui-layer">
 
+    <!-- Gameplay HUD -->
     <div id="hud" class="hidden">
-      <div class="hud-block" id="hud-speed">
-        <span class="hud-label">Kecepatan</span>
-        <span class="hud-value">0<span class="hud-unit"> km/j</span></span>
+      <div class="hud-top-left">
+        <div class="hud-pill" id="hud-speed">
+          <span class="hud-pill-icon icon-green" aria-hidden="true">
+            <!-- Speedometer icon -->
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4.5 16.5A8.5 8.5 0 1 1 19.5 16.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M12 13L16.5 8.5" stroke="#FFE066" stroke-width="2.8" stroke-linecap="round" />
+              <circle cx="12" cy="13.5" r="2.2" fill="#FFFFFF" />
+            </svg>
+          </span>
+          <span class="hud-label">Laju</span>
+          <span class="hud-value">0<span class="hud-unit"> km/j</span></span>
+        </div>
+
+        <div class="hud-pill" id="hud-dist">
+          <span class="hud-pill-icon icon-blue" aria-hidden="true">
+            <!-- Highway road icon -->
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M7 20L10 4H14L17 20H7Z" fill="#FFFFFF" fill-opacity="0.25" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" />
+              <path d="M12 6.5V9.5M12 12.5V15.5M12 18V19" stroke="#FFE066" stroke-width="2.4" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="hud-label">Jarak</span>
+          <span class="hud-value">0<span class="hud-unit"> km</span></span>
+        </div>
+
+        <div class="hud-pill" id="hud-best">
+          <span class="hud-pill-icon" aria-hidden="true">
+            <!-- Trophy icon -->
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M7 4H17V10.5C17 13.3 14.8 15.5 12 15.5C9.2 15.5 7 13.3 7 10.5V4Z" fill="#FFFFFF" />
+              <path d="M7 6H4.8C4 6 3.5 6.6 3.5 7.4V8.6C3.5 10.1 4.7 11.3 6.2 11.3H7" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+              <path d="M17 6H19.2C20 6 20.5 6.6 20.5 7.4V8.6C20.5 10.1 19.3 11.3 17.8 11.3H17" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+              <rect x="10.5" y="15.5" width="3" height="3" fill="#FFFFFF" />
+              <rect x="8" y="18.5" width="8" height="2.6" rx="1.2" fill="#FFFFFF" />
+            </svg>
+          </span>
+          <span class="hud-label">Rekor</span>
+          <span class="hud-value">0<span class="hud-unit"> km</span></span>
+        </div>
+
+        <div class="hud-pill hud-city-pill" id="hud-city">
+          <span class="hud-pill-icon icon-red" aria-hidden="true">
+            <!-- Map pin icon -->
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 3C8.4 3 5.5 5.9 5.5 9.5C5.5 14.3 12 21 12 21C12 21 18.5 14.3 18.5 9.5C18.5 5.9 15.6 3 12 3Z" fill="#FFFFFF" />
+              <circle cx="12" cy="9.5" r="2.6" fill="#E4432F" />
+            </svg>
+          </span>
+          <div class="hud-city-top">
+            <span class="hud-city-title" id="hud-city-title">Jakarta</span>
+            <span class="hud-city-next" id="hud-city-next">5,0 km ke Cikampek</span>
+          </div>
+          <div class="hud-city-bar-track">
+            <div class="hud-city-bar-fill" id="hud-city-bar-fill" style="transform: scaleX(0);"></div>
+          </div>
+        </div>
       </div>
 
-      <div class="hud-block" id="hud-city">
-        <div class="hud-city-top">
-          <svg class="city-pin-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#2E9E6B"
-              stroke="#1F2A44" stroke-width="2.5" />
-            <circle cx="12" cy="9" r="2.5" fill="#FFF4DA" stroke="#1F2A44" stroke-width="1.5" />
+      <div class="hud-bottom-right">
+        <button id="btn-horn" class="arcade-btn btn-primary btn-icon" aria-label="Klakson" title="Klakson">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 10.5H8.5L14.5 6V18L8.5 13.5H4V10.5Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M17.5 8.5C18.8 9.7 19.5 11.3 19.5 12C19.5 12.7 18.8 14.3 17.5 15.5" stroke="#FFE066" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M20 6C21.8 7.8 22.8 9.9 22.8 12C22.8 14.1 21.8 16.2 20 18" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
           </svg>
-          <span class="hud-city-title" id="hud-city-title">Jakarta</span>
-        </div>
-        <div class="hud-city-bar-track">
-          <div class="hud-city-bar-fill" id="hud-city-bar-fill" style="transform: scaleX(0);"></div>
-        </div>
-        <span class="hud-city-next" id="hud-city-next">5,0 km ke Cikampek</span>
-      </div>
-
-      <div class="hud-block" id="hud-dist">
-        <span class="hud-label">Jarak</span>
-        <span class="hud-value">0<span class="hud-unit"> km</span></span>
-      </div>
-      <div class="hud-block" id="hud-best">
-        <span class="hud-label">Rekor</span>
-        <span class="hud-value">0<span class="hud-unit"> km</span></span>
+        </button>
       </div>
     </div>
 
-    <button id="btn-pause" class="hidden" aria-label="Jeda">
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-        <rect x="4" y="3" width="4" height="14" rx="2" fill="#1F2A44" />
-        <rect x="12" y="3" width="4" height="14" rx="2" fill="#1F2A44" />
-      </svg>
-    </button>
+    <!-- Top-Right Persistent Actions (Sound + Pause) -->
+    <div class="hud-top-actions">
+      <button id="btn-sound" class="arcade-btn btn-secondary btn-icon" aria-label="Suara" title="Suara ON/OFF">
+        <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 9.5H8L13.5 5V19L8 14.5H4V9.5Z" fill="#FFFFFF" />
+          <path d="M16.5 8.5A5.5 5.5 0 0 1 16.5 15.5" stroke="#FFE066" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M19.2 5.8A9 9 0 0 1 19.2 18.2" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
+        <svg id="icon-sound-off" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="hidden">
+          <path d="M4 9.5H8L13.5 5V19L8 14.5H4V9.5Z" fill="#FFFFFF" />
+          <line x1="16.5" y1="8.5" x2="21.5" y2="15.5" stroke="#FFE066" stroke-width="2.6" stroke-linecap="round" />
+          <line x1="21.5" y1="8.5" x2="16.5" y2="15.5" stroke="#FFE066" stroke-width="2.6" stroke-linecap="round" />
+        </svg>
+      </button>
 
-    <button id="btn-sound" aria-label="Suara">
-      <svg id="icon-sound-on" width="22" height="20" viewBox="0 0 22 20" fill="none" aria-hidden="true">
-        <path d="M2 7h4l5-5v18L6 13H2V7z" fill="#1F2A44" />
-        <path d="M15 4a8 8 0 010 12" stroke="#1F2A44" stroke-width="2.5" stroke-linecap="round" fill="none" />
-        <path d="M18 1a13 13 0 010 18" stroke="#1F2A44" stroke-width="2" stroke-linecap="round" fill="none" />
-      </svg>
-      <svg id="icon-sound-off" width="22" height="20" viewBox="0 0 22 20" fill="none" aria-hidden="true" class="hidden">
-        <path d="M2 7h4l5-5v18L6 13H2V7z" fill="#1F2A44" />
-        <line x1="15" y1="5" x2="21" y2="15" stroke="#1F2A44" stroke-width="2.5" stroke-linecap="round" />
-        <line x1="21" y1="5" x2="15" y2="15" stroke="#1F2A44" stroke-width="2.5" stroke-linecap="round" />
-      </svg>
-    </button>
+      <button id="btn-pause" class="arcade-btn btn-icon hidden" aria-label="Jeda" title="Jeda">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="6" y="5" width="4.5" height="14" rx="2" fill="#FFFFFF" />
+          <rect x="13.5" y="5" width="4.5" height="14" rx="2" fill="#FFFFFF" />
+        </svg>
+      </button>
+    </div>
 
+    <!-- City Checkpoint Popup -->
     <div id="city-popup" class="city-popup-hidden" aria-live="polite">
       <div class="city-popup-card">
         <div class="city-popup-badge">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#FF9A3C"
-              stroke="#1F2A44" stroke-width="2.5" />
-            <circle cx="12" cy="9" r="2.5" fill="#FFF4DA" stroke="#1F2A44" stroke-width="1.5" />
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#E4432F"
+              stroke="#FFFFFF" stroke-width="2" />
+            <circle cx="12" cy="9" r="2.5" fill="#FFFFFF" />
           </svg>
           <span>CHECKPOINT KOTA</span>
         </div>
@@ -82,117 +131,204 @@
       </div>
     </div>
 
+    <!-- Main Menu Screen -->
     <main id="screen-start">
-      <div class="start-top">
-        <span class="start-badge">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M14 3a9 9 0 1 0 7 14.5A7.5 7.5 0 0 1 14 3z" fill="#FFD23F" stroke="#1F2A44" stroke-width="2.2"
-              stroke-linejoin="round" />
-          </svg>
-          Edisi Hari Raya
-        </span>
-        <div class="start-title-card">
-          <h1 class="start-title">
-            <span class="t1">Mudik</span>
-            <span class="t2">Lebaran Dash</span>
+      <div class="menu-shell">
+        <header class="start-top">
+          <span class="start-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M14 3a9 9 0 1 0 7 14.5A7.5 7.5 0 0 1 14 3z" fill="#FFF8EC" stroke="#3D231B" stroke-width="2.2"
+                stroke-linejoin="round" />
+            </svg>
+            Edisi Hari Raya
+          </span>
+
+          <h1 class="game-logo" aria-label="Mudik Lebaran Dash">
+            <span class="logo-top">
+              <span class="logo-top-stroke" aria-hidden="true">MUDIK</span>
+              <span class="logo-top-fill">MUDIK</span>
+            </span>
+            <span class="logo-ribbon-wrap">
+              <span class="logo-ribbon">LEBARAN DASH</span>
+            </span>
           </h1>
+
           <p class="start-tagline">Hindari semua kendaraan, sampai di kampung halaman!</p>
+        </header>
+
+        <div class="start-bottom">
+          <div class="start-route">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#E4432F"
+                stroke="#3D231B" stroke-width="2" />
+              <circle cx="12" cy="9" r="2.5" fill="#FFF8EC" />
+            </svg>
+            <span id="start-route-text">Jakarta ke Kampung Halaman</span>
+          </div>
+
+          <button class="arcade-btn btn-primary btn-play-hero" id="btn-start">Main</button>
+
+          <div class="menu-secondary-grid">
+            <button class="arcade-btn btn-secondary btn-menu-sec" id="btn-howto">Cara Main</button>
+            <button class="arcade-btn btn-secondary btn-menu-sec" id="btn-settings">Atur</button>
+          </div>
+
+          <div class="menu-footer-row">
+            <a href="../index.html" class="menu-link">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 11L12 4L21 11V20C21 20.6 20.6 21 20 21H4C3.4 21 3 20.6 3 20V11Z" fill="#FFC233"
+                  stroke="#5C392E" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="M9.5 21V14.5H14.5V21" fill="#4CC417" stroke="#5C392E" stroke-width="2" stroke-linejoin="round" />
+              </svg>
+              <span>Beranda</span>
+            </a>
+
+            <div class="menu-record" aria-label="Rekor Terbaik">
+              <span class="trophy-emblem" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M7 4H17V10.5C17 13.3 14.8 15.5 12 15.5C9.2 15.5 7 13.3 7 10.5V4Z" fill="#FFF8EC"
+                    stroke="#3D231B" stroke-width="2" stroke-linejoin="round" />
+                  <rect x="10.5" y="15.5" width="3" height="3" fill="#FFF8EC" />
+                  <rect x="8" y="18.5" width="8" height="2.6" rx="1.2" fill="#FFF8EC" />
+                </svg>
+              </span>
+              <span class="record-label">Rekor</span>
+              <strong id="start-best">0.00 km</strong>
+            </div>
+          </div>
         </div>
-      </div>
-
-      <div class="start-bottom">
-        <div class="start-route">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#2E9E6B"
-              stroke="#1F2A44" stroke-width="2.5" />
-            <circle cx="12" cy="9" r="2.5" fill="#FFF4DA" stroke="#1F2A44" stroke-width="1.5" />
-          </svg>
-          <span id="start-route-text">Jakarta ke Kampung Halaman</span>
-        </div>
-
-        <button class="btn-primary start-play" id="btn-start">Main</button>
-
-        <div class="start-secondary">
-          <button class="btn-secondary" id="btn-howto">Cara Bermain</button>
-          <a href="../index.html" class="btn-secondary">Kembali ke Menu Utama</a>
-        </div>
-
-        <div class="start-record">Rekor: <b id="start-best">0.00 km</b></div>
       </div>
     </main>
 
+    <!-- How To Play Modal -->
     <div id="panel-howto" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="howto-title">
-      <div class="modal-box howto-box">
-        <div class="modal-title" id="howto-title">Cara Bermain</div>
-        <p class="modal-subtitle">
-          Pindah jalur untuk menghindari kendaraan di depan.<br>
-          Satu tabrakan berarti game over.
-        </p>
-        <ul class="howto-list">
-          <li>
-            <span class="howto-keys"><span class="key-chip">Panah Kiri/Kanan</span><span class="key-chip">A /
-                D</span></span>
-            <span class="howto-desc">Pindah jalur dengan keyboard</span>
-          </li>
-          <li>
-            <span class="howto-keys"><span class="key-chip">Ketuk Kiri/Kanan</span></span>
-            <span class="howto-desc">Pindah jalur di layar sentuh, atau geser jari</span>
-          </li>
-          <li>
-            <span class="howto-keys"><span class="key-chip">P</span><span class="key-chip">Esc</span></span>
-            <span class="howto-desc">Jeda dan lanjutkan</span>
-          </li>
-        </ul>
-        <button class="btn-primary" id="btn-howto-close">Mengerti</button>
+      <div class="arcade-panel menu-card howto-box">
+        <h2 class="panel-ribbon" id="howto-title">Cara Bermain</h2>
+        <div class="panel-paper">
+          <p class="modal-subtitle">
+            Pindah jalur untuk menghindari kendaraan di depan.<br>
+            Satu tabrakan berarti permainan berakhir.
+          </p>
+          <ul class="howto-list">
+            <li>
+              <span class="howto-keys"><span class="key-chip">Panah Kiri/Kanan</span><span class="key-chip">A / D</span></span>
+              <span class="howto-desc">Pindah jalur dengan keyboard</span>
+            </li>
+            <li>
+              <span class="howto-keys"><span class="key-chip">Ketuk Kiri/Kanan</span></span>
+              <span class="howto-desc">Pindah jalur di layar sentuh, atau geser jari</span>
+            </li>
+            <li>
+              <span class="howto-keys"><span class="key-chip">P</span><span class="key-chip">Esc</span></span>
+              <span class="howto-desc">Jeda dan lanjutkan</span>
+            </li>
+          </ul>
+          <button class="arcade-btn btn-primary" id="btn-howto-close" style="width:100%;">Mengerti</button>
+        </div>
       </div>
     </div>
 
-    <div id="panel-pause" class="modal-overlay hidden">
-      <div class="modal-box">
-        <div class="modal-title">Jeda</div>
-        <button class="btn-primary" id="btn-resume">Lanjut</button>
-        <button class="btn-secondary" id="btn-restart-pause">Mulai Ulang</button>
-        <button class="btn-secondary" id="btn-menu-pause">Kembali ke Halaman Awal</button>
+    <!-- Settings Modal -->
+    <div id="panel-settings" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="arcade-panel menu-card">
+        <h2 class="panel-ribbon" id="settings-title">Pengaturan</h2>
+        <button type="button" id="btn-settings-x" class="panel-close-btn" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6L18 18M18 6L6 18" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="panel-paper">
+          <div class="settings-list">
+            <div class="setting-row">
+              <label for="toggle-sound-settings">Suara &amp; Musik</label>
+              <input id="toggle-sound-settings" type="checkbox" checked>
+            </div>
+          </div>
+          <button class="arcade-btn btn-primary" id="btn-settings-close" style="width:100%;">Simpan</button>
+        </div>
       </div>
     </div>
 
+    <!-- Pause Modal -->
+    <div id="panel-pause" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="arcade-panel menu-card">
+        <h2 class="panel-ribbon" id="pause-title">Permainan Dijeda</h2>
+        <button type="button" id="btn-pause-close" class="panel-close-btn" aria-label="Lanjutkan">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6L18 18M18 6L6 18" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="panel-paper">
+          <div class="settings-list">
+            <div class="setting-row">
+              <label for="toggle-sound-pause">Suara &amp; Musik</label>
+              <input id="toggle-sound-pause" type="checkbox" checked>
+            </div>
+          </div>
+          <div class="btn-stack" style="width:100%;">
+            <button class="arcade-btn btn-primary" id="btn-resume">Lanjut</button>
+            <button class="arcade-btn" id="btn-restart-pause">Mulai Ulang</button>
+            <button class="arcade-btn btn-danger" id="btn-menu-pause">Kembali ke Halaman Awal</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arrival Modal -->
     <div id="panel-arrival" class="modal-overlay arrival-overlay hidden" role="dialog" aria-modal="true"
       aria-labelledby="arrival-title">
-      <div class="modal-box arrival-box">
-        <div class="arrival-badge">Alhamdulillah</div>
-        <div class="modal-title arrival-title" id="arrival-title">Sudah Sampai!</div>
-        <p class="modal-subtitle">
-          Selamat datang di kampung halaman.<br>
-          Perjalanan mudik selesai.
-        </p>
-        <p class="arrival-info">
-          Silakan berkeliling di kampung halaman.<br>
-          Perjalanan berlanjut dan makin lama makin kencang.
-        </p>
-        <button class="btn-primary" id="btn-continue">Lanjutkan Perjalanan</button>
-        <button class="btn-secondary" id="btn-arrival-menu">Kembali ke Halaman Awal</button>
+      <div class="arcade-panel menu-card arrival-box">
+        <h2 class="panel-ribbon ribbon-gold" id="arrival-title">Sudah Sampai!</h2>
+        <div class="panel-paper">
+          <div class="arrival-badge">Alhamdulillah</div>
+          <p class="modal-subtitle">
+            Selamat datang di kampung halaman.<br>
+            Perjalanan mudik selesai.
+          </p>
+          <p class="arrival-info">
+            Silakan berkeliling di kampung halaman.<br>
+            Perjalanan berlanjut dan makin lama makin kencang.
+          </p>
+          <div class="btn-stack" style="width:100%;">
+            <button class="arcade-btn btn-primary" id="btn-continue">Lanjutkan Perjalanan</button>
+            <button class="arcade-btn btn-danger" id="btn-arrival-menu">Kembali ke Halaman Awal</button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div id="panel-gameover" class="modal-overlay hidden">
-      <div class="modal-box">
-        <div class="modal-title" style="color:#F0525C;">Game Over</div>
-        <div class="modal-score-row">
-          <div class="score-chip">
-            <span class="label">Jarak</span>
-            <span class="value" id="go-dist">0 km</span>
+    <!-- Game Over Modal -->
+    <div id="panel-gameover" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+      <div class="arcade-panel menu-card">
+        <h2 class="panel-ribbon ribbon-danger" id="gameover-title">Game Over</h2>
+        <button type="button" id="btn-gameover-close" class="panel-close-btn" aria-label="Kembali ke Halaman Awal">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6L18 18M18 6L6 18" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="panel-paper">
+          <div id="go-new-record" class="new-record-tag hidden">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <polygon points="12,2 15.2,8.4 22.2,9.4 17.1,14.3 18.3,21.2 12,17.9 5.7,21.2 6.9,14.3 1.8,9.4 8.8,8.4"
+                fill="#FFF8EC" stroke="#3D231B" stroke-width="2.2" stroke-linejoin="round" />
+            </svg>
+            <span>Rekor Baru!</span>
           </div>
-          <div class="score-chip">
-            <span class="label">Rekor</span>
-            <span class="value" id="go-best">0 km</span>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="label">Jarak</span>
+              <span class="value" id="go-dist">0 km</span>
+            </div>
+            <div class="stat-box">
+              <span class="label">Rekor</span>
+              <span class="value" id="go-best">0 km</span>
+            </div>
+          </div>
+          <div class="btn-stack" style="width:100%;">
+            <button class="arcade-btn btn-primary" id="btn-restart">Main Lagi!</button>
+            <button class="arcade-btn btn-danger" id="btn-menu-gameover">Kembali ke Halaman Awal</button>
           </div>
         </div>
-        <div id="go-new-record" class="hidden"
-          style="font-family:Fredoka,sans-serif;font-size:20px;font-weight:700;color:#FF9A3C;">
-          Rekor Baru!
-        </div>
-        <button class="btn-primary" id="btn-restart">Main Lagi!</button>
-        <button class="btn-secondary" id="btn-menu-gameover">Kembali ke Halaman Awal</button>
       </div>
     </div>
 
@@ -200,8 +336,8 @@
 
   <div id="rotate-msg">
     <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <rect x="12" y="4" width="40" height="56" rx="8" stroke="#FFF4DA" stroke-width="4" />
-      <path d="M44 32 L20 32 M36 24 L44 32 L36 40" stroke="#FF9A3C" stroke-width="3.5" stroke-linecap="round"
+      <rect x="12" y="4" width="40" height="56" rx="8" stroke="#FFF8EC" stroke-width="4" />
+      <path d="M44 32 L20 32 M36 24 L44 32 L36 40" stroke="#FFC233" stroke-width="3.5" stroke-linecap="round"
         stroke-linejoin="round" />
     </svg>
     <div>Putar layar ke mode potret<br>untuk bermain.</div>
