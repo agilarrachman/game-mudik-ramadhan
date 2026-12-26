@@ -22,10 +22,9 @@ export class PauseMenu {
             </div>
           </div>
           <div class="btn-stack" style="width:100%;">
-            <button id="btn-resume" class="arcade-btn btn-primary">Lanjutkan</button>
-            <button id="btn-pause-catalog" class="arcade-btn">Katalog Bola</button>
+            <button id="btn-resume" class="arcade-btn btn-primary">Lanjutkan</button>            
             <button id="btn-pause-retry" class="arcade-btn">Mulai Ulang</button>
-            <button id="btn-pause-home" class="arcade-btn btn-secondary">Ke Menu Utama</button>
+            <button id="btn-pause-home" class="arcade-btn btn-danger">Ke Halaman Awal</button>
           </div>
         </div>
       </div>
@@ -38,7 +37,6 @@ export class PauseMenu {
 
     this.el.querySelector('#btn-resume').addEventListener('click', onResume);
     this.el.querySelector('#btn-pause-close').addEventListener('click', onResume);
-    this.el.querySelector('#btn-pause-catalog').addEventListener('click', onCatalog);
     this.el.querySelector('#btn-pause-retry').addEventListener('click', onRetry);
     this.el.querySelector('#btn-pause-home').addEventListener('click', onHome);
     this.musicSlider.addEventListener('input', (e) => onMusicChange(parseFloat(e.target.value)));

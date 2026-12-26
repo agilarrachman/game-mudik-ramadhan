@@ -43,7 +43,7 @@ export class GameOverScreen {
           </div>
           <div class="btn-stack" style="width:100%;">
             <button id="btn-go-retry" class="arcade-btn btn-primary">Main Lagi</button>
-            <button id="btn-go-home" class="arcade-btn btn-secondary">Ke Halaman Awal</button>
+            <button id="btn-go-home" class="arcade-btn btn-danger">Ke Halaman Awal</button>
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { GAME_CONFIG } from '../config/gameConfig.js';
 import { BALL_SPACING, BALL_TYPE_MAP } from '../config/ballConfig.js';
 import { POWERUP_CONFIG } from '../config/powerUpConfig.js';
+import { UI_TOKENS } from '../ui/uiTokens.js';
 
 const SHOT_SPRITES = ['particle_crescent', 'particle_star', 'particle_ketupat'];
 const MATCH_SPRITES = ['particle_star', 'particle_ketupat', 'particle_crescent'];
@@ -336,9 +337,9 @@ export class EffectsManager {
       if (!pop.active) continue;
       const t = pop.life / pop.maxLife;
       ctx.globalAlpha = t > 0.7 ? (1 - t) / 0.3 : 1;
-      ctx.font = `400 ${Math.round(22 * pop.scale)}px "Lilita One", "Trebuchet MS", sans-serif`;
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = '#3B2A2A';
+      ctx.font = `800 ${Math.round(23 * pop.scale)}px ${UI_TOKENS.fontFamily}`;
+      ctx.lineWidth = 4.5;
+      ctx.strokeStyle = UI_TOKENS.colors.brownDeep;
       ctx.strokeText(pop.text, pop.x, pop.y);
       ctx.fillStyle = pop.color;
       ctx.fillText(pop.text, pop.x, pop.y);
