@@ -6,6 +6,10 @@
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Menara Kue — Susun Kue, Raih Skor Tertinggi!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 
@@ -13,107 +17,265 @@
   <canvas id="game-canvas"></canvas>
 
   <div id="ui-layer">
+    <!-- Gameplay HUD -->
     <header id="hud" class="hidden">
-      <div class="hud-top">
-        <div class="hud-left">
-          <div class="record-chip" title="Skor Tertinggi">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H8v2h8v-2h-3v-3.1c1.8-.38 3.23-1.68 3.61-3.06C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z" />
+      <div class="hud-top-left">
+        <div class="hud-pill">
+          <span class="hud-pill-icon icon-green" aria-hidden="true">
+            <!-- Stacked cake icon -->
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect x="4" y="15" width="16" height="4.5" rx="2" fill="#FFFFFF" />
+              <rect x="5.5" y="10" width="13" height="4.2" rx="1.8" fill="#FFE066" />
+              <rect x="7.5" y="5.5" width="9" height="3.8" rx="1.6" fill="#FFFFFF" />
+              <circle cx="12" cy="4" r="1.4" fill="#E4432F" />
             </svg>
-            <span>Rekor: <strong id="hud-highscore">0</strong></span>
-          </div>
+          </span>
+          <span class="hud-label">Skor</span>
+          <span class="hud-value" id="hud-score">0</span>
         </div>
 
-        <div class="hud-center">
-          <div class="score-badge">
-            <span class="score-val" id="hud-score">0</span>
-          </div>
-          <div class="combo-pill" id="hud-combo">Kombo x2</div>
+        <div class="hud-pill" title="Skor Tertinggi">
+          <span class="hud-pill-icon" aria-hidden="true">
+            <!-- Trophy icon -->
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M7 4H17V10.5C17 13.3 14.8 15.5 12 15.5C9.2 15.5 7 13.3 7 10.5V4Z" fill="#FFFFFF" />
+              <path d="M7 6H4.8C4 6 3.5 6.6 3.5 7.4V8.6C3.5 10.1 4.7 11.3 6.2 11.3H7" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+              <path d="M17 6H19.2C20 6 20.5 6.6 20.5 7.4V8.6C20.5 10.1 19.3 11.3 17.8 11.3H17" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+              <rect x="10.5" y="15.5" width="3" height="3" fill="#FFFFFF" />
+              <rect x="8" y="18.5" width="8" height="2.6" rx="1.2" fill="#FFFFFF" />
+            </svg>
+          </span>
+          <span class="hud-label">Rekor</span>
+          <span class="hud-value" id="hud-highscore">0</span>
         </div>
 
-        <div class="hud-right">
-          <button id="btn-sound" class="sticker-btn icon-btn interactive" aria-label="Nyalakan/Matikan Suara">
-            <svg id="icon-sound-on" viewBox="0 0 24 24">
-              <path
-                d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
+        <div class="hud-pill">
+          <span class="hud-pill-icon icon-red" aria-hidden="true">
+            <!-- Stopwatch icon -->
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="13" r="7" stroke="#FFFFFF" stroke-width="2.4" />
+              <path d="M12 9.5V13L14.5 14.5" stroke="#FFE066" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M9.5 3.5H14.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M12 3.5V6" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
             </svg>
-            <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24">
-              <path
-                d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" />
-            </svg>
-          </button>
-
-          <button id="btn-pause" class="sticker-btn icon-btn interactive" aria-label="Jeda Permainan">
-            <svg viewBox="0 0 24 24">
-              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
-            </svg>
-          </button>
-
-          <button id="btn-fullscreen" class="sticker-btn icon-btn interactive" aria-label="Layar Penuh (F)">
-            <svg id="icon-fs-enter" viewBox="0 0 24 24">
-              <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" />
-            </svg>
-            <svg id="icon-fs-exit" class="hidden" viewBox="0 0 24 24">
-              <path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z" />
-            </svg>
-          </button>
+          </span>
+          <span class="hud-label">Waktu</span>
+          <span class="hud-value" id="hud-time">00:00</span>
         </div>
+
+        <div class="combo-pill" id="hud-combo">Kombo x2</div>
+      </div>
+
+      <div class="hud-top-right">
+        <button id="btn-sound" class="arcade-btn btn-secondary btn-icon interactive" aria-label="Nyalakan/Matikan Suara" title="Suara ON/OFF">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 9.5H8L13.5 5V19L8 14.5H4V9.5Z" fill="#FFFFFF" />
+            <path d="M16.5 8.5A5.5 5.5 0 0 1 16.5 15.5" stroke="#FFE066" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M19.2 5.8A9 9 0 0 1 19.2 18.2" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 9.5H8L13.5 5V19L8 14.5H4V9.5Z" fill="#FFFFFF" />
+            <line x1="16.5" y1="8.5" x2="21.5" y2="15.5" stroke="#FFE066" stroke-width="2.6" stroke-linecap="round" />
+            <line x1="21.5" y1="8.5" x2="16.5" y2="15.5" stroke="#FFE066" stroke-width="2.6" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <button id="btn-pause" class="arcade-btn btn-icon interactive" aria-label="Jeda Permainan" title="Jeda">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="6" y="5" width="4.5" height="14" rx="2" fill="#FFFFFF" />
+            <rect x="13.5" y="5" width="4.5" height="14" rx="2" fill="#FFFFFF" />
+          </svg>
+        </button>
+
+        <button id="btn-fullscreen" class="arcade-btn btn-secondary btn-icon interactive" aria-label="Layar Penuh (F)" title="Layar Penuh">
+          <svg id="icon-fs-enter" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 9V4H9M20 9V4H15M4 15V20H9M20 15V20H15" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <svg id="icon-fs-exit" class="hidden" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M9 4V9H4M15 4V9H20M9 20V15H4M15 20V15H20" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
       </div>
 
       <div id="perfect-popup">Sempurna!</div>
 
       <div class="hud-bottom-hint">Ketuk di mana saja untuk menjatuhkan kue</div>
+
+      <div class="hud-bottom-right">
+        <button id="btn-drop" class="arcade-btn btn-primary btn-icon interactive" aria-label="Jatuhkan Kue" title="Jatuhkan Kue (Spasi)">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 4V14M12 14L7.5 9.5M12 14L16.5 9.5" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="5" y="17" width="14" height="3.5" rx="1.6" fill="#FFE066" />
+          </svg>
+        </button>
+      </div>
     </header>
 
+    <!-- Main Menu -->
     <main id="screen-menu">
-      <div class="menu-card-top interactive">
-        <h1 class="menu-title">Menara Kue</h1>
-        <p class="menu-subtitle">Susun Kue, Raih Skor Tertinggi!</p>
-      </div>
+      <div class="menu-shell">
+        <header class="menu-card-top">
+          <span class="edition-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M14 3a9 9 0 1 0 7 14.5A7.5 7.5 0 0 1 14 3z" fill="#FFF8EC" stroke="#3D231B" stroke-width="2.2" stroke-linejoin="round" />
+            </svg>
+            Edisi Hari Raya
+          </span>
 
-      <div class="menu-card-bottom">
-        <button id="btn-play" class="sticker-btn btn-green menu-btn-play interactive">
-          Main
-        </button>
-        <div class="menu-hint">
-          Ketuk untuk menjatuhkan kue. Susun tepat agar menara makin tinggi.
+          <h1 class="game-logo" aria-label="Menara Kue">
+            <span class="logo-top">
+              <span class="logo-top-stroke" aria-hidden="true">MENARA</span>
+              <span class="logo-top-fill">MENARA</span>
+            </span>
+            <span class="logo-ribbon-wrap">
+              <span class="logo-ribbon">KUE LEBARAN</span>
+            </span>
+          </h1>
+
+          <p class="menu-subtitle">Susun Kue, Raih Skor Tertinggi!</p>
+        </header>
+
+        <div class="menu-card-bottom">
+          <button id="btn-play" class="arcade-btn btn-primary btn-play-hero interactive">
+            Main
+          </button>
+
+          <div class="menu-secondary-grid">
+            <button id="btn-howto" class="arcade-btn btn-secondary btn-menu-sec interactive">Cara Main</button>
+            <button id="btn-settings" class="arcade-btn btn-secondary btn-menu-sec interactive">Pengaturan</button>
+          </div>
+
+          <div class="menu-footer-row">
+            <a href="../index.html" class="menu-link interactive">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 11L12 4L21 11V20C21 20.6 20.6 21 20 21H4C3.4 21 3 20.6 3 20V11Z" fill="#FFC233"
+                  stroke="#5C392E" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="M9.5 21V14.5H14.5V21" fill="#4CC417" stroke="#5C392E" stroke-width="2" stroke-linejoin="round" />
+              </svg>
+              <span>Beranda</span>
+            </a>
+
+            <div class="menu-record interactive" aria-label="Rekor Terbaik">
+              <span class="trophy-emblem" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M7 4H17V10.5C17 13.3 14.8 15.5 12 15.5C9.2 15.5 7 13.3 7 10.5V4Z" fill="#FFF8EC"
+                    stroke="#3D231B" stroke-width="2" stroke-linejoin="round" />
+                  <rect x="10.5" y="15.5" width="3" height="3" fill="#FFF8EC" />
+                  <rect x="8" y="18.5" width="8" height="2.6" rx="1.2" fill="#FFF8EC" />
+                </svg>
+              </span>
+              <span class="record-label">Rekor</span>
+              <strong id="menu-highscore">0</strong>
+            </div>
+          </div>
         </div>
-        <a href="../index.html" class="sticker-btn btn-secondary menu-btn-play interactive"
-          style="text-decoration:none; text-align:center; margin-top:10px;">
-          Kembali ke Menu Utama
-        </a>
       </div>
     </main>
 
-    <section id="screen-game-over">
-      <div class="game-over-card interactive">
-        <h2 class="game-over-title">Game Over</h2>
-        <div id="badge-new-record" class="new-record-badge hidden">Rekor Baru!</div>
-
-        <div class="final-score-box">
-          <div class="final-score-label">Skor Akhir</div>
-          <div class="final-score-val" id="go-score">0</div>
-          <div class="final-record-val">Rekor Terbaik: <span id="go-highscore">0</span></div>
-        </div>
-
-        <div class="game-over-actions">
-          <button id="btn-restart" class="sticker-btn btn-green">Main Lagi</button>
-          <button id="btn-to-menu-gameover" class="sticker-btn btn-secondary">Kembali ke Halaman Awal</button>
+    <!-- How To Play Modal -->
+    <section id="screen-howto" class="modal-overlay" aria-modal="true" role="dialog" aria-labelledby="howto-title">
+      <div class="arcade-panel menu-card interactive">
+        <h2 class="panel-ribbon" id="howto-title">Cara Bermain</h2>
+        <button type="button" id="btn-howto-x" class="panel-close-btn interactive" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6L18 18M18 6L6 18" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="panel-paper">
+          <p class="modal-subtitle">Susun kue tepat di atas kue sebelumnya agar menara makin tinggi!</p>
+          <ul class="howto-list">
+            <li>
+              <span class="howto-keys"><span class="key-chip">Ketuk Layar</span><span class="key-chip">Spasi / Enter</span></span>
+              <span class="howto-desc">Jatuhkan kue dari capit pengait</span>
+            </li>
+            <li>
+              <span class="howto-keys"><span class="key-chip">Tepat Tengah</span></span>
+              <span class="howto-desc">Dapat bonus Kombo &amp; efek Sempurna!</span>
+            </li>
+            <li>
+              <span class="howto-keys"><span class="key-chip">F</span></span>
+              <span class="howto-desc">Masuk atau keluar mode layar penuh</span>
+            </li>
+          </ul>
+          <button id="btn-howto-close" class="arcade-btn btn-primary interactive" style="width:100%;">Mengerti</button>
         </div>
       </div>
     </section>
 
+    <!-- Settings Modal -->
+    <section id="screen-settings" class="modal-overlay" aria-modal="true" role="dialog" aria-labelledby="settings-title">
+      <div class="arcade-panel menu-card interactive">
+        <h2 class="panel-ribbon" id="settings-title">Pengaturan</h2>
+        <button type="button" id="btn-settings-x" class="panel-close-btn interactive" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6L18 18M18 6L6 18" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="panel-paper">
+          <div class="settings-list">
+            <div class="setting-row">
+              <label for="toggle-sound-settings">Suara &amp; Musik</label>
+              <input id="toggle-sound-settings" class="interactive" type="checkbox" checked>
+            </div>
+          </div>
+          <button id="btn-settings-close" class="arcade-btn btn-primary interactive" style="width:100%;">Simpan</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Modal -->
+    <section id="screen-game-over">
+      <div class="arcade-panel menu-card game-over-card interactive">
+        <h2 class="panel-ribbon ribbon-danger game-over-title">Game Over</h2>
+        <button type="button" id="btn-go-close" class="panel-close-btn interactive" aria-label="Ke Halaman Awal">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6L18 18M18 6L6 18" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="panel-paper">
+          <div id="go-reason" class="go-reason">Kue meleset dari tumpukan</div>
+          <div id="badge-new-record" class="new-record-badge hidden">Rekor Baru!</div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="final-score-label">Skor Akhir</span>
+              <div class="final-score-val" id="go-score">0</div>
+            </div>
+            <div class="stat-box">
+              <span class="final-score-label">Rekor Terbaik</span>
+              <div class="final-score-val" id="go-highscore">0</div>
+            </div>
+          </div>
+
+          <div class="btn-stack" style="width:100%;">
+            <button id="btn-restart" class="arcade-btn btn-primary interactive">Main Lagi</button>
+            <button id="btn-to-menu-gameover" class="arcade-btn btn-danger interactive">Kembali ke Halaman Awal</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause Modal -->
     <section id="screen-pause">
-      <div class="game-over-card interactive">
-        <h2 class="game-over-title" style="color: var(--color-green-dark);">Permainan Dijeda</h2>
-        <p style="margin: 16px 0; font-weight: 700; color: var(--color-text-light);">
-          Ambil napas sejenak sebelum melanjutkan susunan kue Lebaranmu!
-        </p>
-        <div class="game-over-actions">
-          <button id="btn-resume" class="sticker-btn btn-green">Lanjutkan</button>
-          <button id="btn-restart-pause" class="sticker-btn btn-secondary">Mulai Ulang</button>
-          <button id="btn-to-menu" class="sticker-btn btn-secondary">Kembali ke Halaman Awal</button>
+      <div class="arcade-panel menu-card game-over-card interactive">
+        <h2 class="panel-ribbon">Permainan Dijeda</h2>
+        <button type="button" id="btn-pause-close" class="panel-close-btn interactive" aria-label="Lanjutkan">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6L18 18M18 6L6 18" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="panel-paper">
+          <div class="settings-list">
+            <div class="setting-row">
+              <label for="toggle-sound-pause">Suara &amp; Musik</label>
+              <input id="toggle-sound-pause" class="interactive" type="checkbox" checked>
+            </div>
+          </div>
+          <div class="btn-stack" style="width:100%;">
+            <button id="btn-resume" class="arcade-btn btn-primary interactive">Lanjutkan</button>
+            <button id="btn-restart-pause" class="arcade-btn interactive">Mulai Ulang</button>
+            <button id="btn-to-menu" class="arcade-btn btn-danger interactive">Kembali ke Halaman Awal</button>
+          </div>
         </div>
       </div>
     </section>
