@@ -164,7 +164,23 @@ export class Game {
         this.audio.playClick();
         this._openCatalog(SCENES.PAUSED);
       },
+      onToggleSound: () => {
+        const isCurrentlyOn = this.audio.musicVolume > 0 || this.audio.sfxVolume > 0;
+        if (isCurrentlyOn) {
+          this._savedMusicVol = this.audio.musicVolume || 0.45;
+          this._savedSfxVol = this.audio.sfxVolume || 0.7;
+          this.audio.setMusicVolume(0);
+          this.audio.setSfxVolume(0);
+          this.hud.setSoundEnabled(false);
+        } else {
+          this.audio.setMusicVolume(this._savedMusicVol ?? 0.45);
+          this.audio.setSfxVolume(this._savedSfxVol ?? 0.7);
+          this.hud.setSoundEnabled(true);
+          this.audio.playClick();
+        }
+      },
     });
+    this.hud.setSoundEnabled(this.audio.musicVolume > 0 || this.audio.sfxVolume > 0);
 
     this.pauseMenu = new PauseMenu(this.uiLayer, {
       onResume: () => {
@@ -181,8 +197,14 @@ export class Game {
         this.audio.playClick();
         this.returnToMenu();
       },
-      onMusicChange: (v) => this.audio.setMusicVolume(v),
-      onSfxChange: (v) => this.audio.setSfxVolume(v),
+      onMusicChange: (v) => {
+        this.audio.setMusicVolume(v);
+        this.hud.setSoundEnabled(this.audio.musicVolume > 0 || this.audio.sfxVolume > 0);
+      },
+      onSfxChange: (v) => {
+        this.audio.setSfxVolume(v);
+        this.hud.setSoundEnabled(this.audio.musicVolume > 0 || this.audio.sfxVolume > 0);
+      },
     });
 
     this.gameOverScreen = new GameOverScreen(this.uiLayer, {
@@ -198,8 +220,14 @@ export class Game {
         this.audio.playClick();
         this.sceneManager.setScene(SCENES.MENU);
       },
-      onMusicChange: (v) => this.audio.setMusicVolume(v),
-      onSfxChange: (v) => this.audio.setSfxVolume(v),
+      onMusicChange: (v) => {
+        this.audio.setMusicVolume(v);
+        this.hud.setSoundEnabled(this.audio.musicVolume > 0 || this.audio.sfxVolume > 0);
+      },
+      onSfxChange: (v) => {
+        this.audio.setSfxVolume(v);
+        this.hud.setSoundEnabled(this.audio.musicVolume > 0 || this.audio.sfxVolume > 0);
+      },
       onAimGuideChange: (enabled) => {
         this.cannon.aimGuideEnabled = enabled;
         this.storage.setAimGuide(enabled);
@@ -286,6 +314,7 @@ export class Game {
     this.spawner.onSpecialSpawned = (specialType) => {
       const isNew = this.storage.markSpecialSeen(specialType);
       if (isNew) {
+        this.hud.setCatalogBadge(true);
         this.hud.showToast('Bola baru! Lihat di Katalog Bola');
       }
     };
@@ -413,8 +442,8 @@ export class Game {
     if (!document.fonts || typeof document.fonts.load !== 'function') return;
     try {
       const loadFonts = Promise.allSettled([
-        document.fonts.load('400 24px "Lilita One"'),
         document.fonts.load('700 16px "Baloo 2"'),
+        document.fonts.load('800 24px "Baloo 2"'),
       ]);
       const timeout = new Promise((resolve) => setTimeout(resolve, 1500));
       await Promise.race([loadFonts, timeout]);
@@ -427,6 +456,7 @@ export class Game {
     this.dpr = Math.min(window.devicePixelRatio || 1, GAME_CONFIG.maxDpr);
     await Promise.all([
       this.spriteCache.loadAll(this.dpr),
+      this.background.loadAssets(),
       this._loadFonts(),
     ]);
     await this.handleResize();
@@ -584,6 +614,11 @@ export class Game {
   }
 
   render() {
+    const now = performance.now();
+    const bgDt = Math.min(0.05, Math.max(0, (now - (this._lastBgTime || now)) * 0.001));
+    this._lastBgTime = now;
+    this.background.updateAndDraw(bgDt);
+
     const ctx = this.ctx;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.gameCanvas.width, this.gameCanvas.height);

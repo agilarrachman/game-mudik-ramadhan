@@ -171,59 +171,129 @@ export class Path {
   }
 
   draw(ctx) {
-    const { trenchWidth, borderWidth, width, grooveWidth } = GAME_CONFIG.path;
-    const { outline, pathTrench, pathEdge, pathFill, pathGroove } = GAME_CONFIG.palette;
+    const { borderWidth, width, grooveWidth } = GAME_CONFIG.path;
+    const { outline, pathEdge, pathFill, pathGroove } = GAME_CONFIG.palette;
 
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // Outer earth shadow trench
+    // 1. Soft 8-10 px earth-to-grass transition outside the outline (flat, no drop shadow)
+    const outlineWidth = borderWidth + 9; // ~4.5 px smooth brown outline on each side
     this._tracePath(ctx);
-    ctx.strokeStyle = pathTrench;
-    ctx.lineWidth = trenchWidth;
+    ctx.strokeStyle = 'rgba(139, 178, 86, 0.45)';
+    ctx.lineWidth = outlineWidth + 20;
     ctx.stroke();
 
-    // Stone/brick curb outline
+    this._tracePath(ctx);
+    ctx.strokeStyle = 'rgba(156, 152, 92, 0.58)';
+    ctx.lineWidth = outlineWidth + 13;
+    ctx.stroke();
+
+    this._tracePath(ctx);
+    ctx.strokeStyle = 'rgba(168, 134, 92, 0.72)';
+    ctx.lineWidth = outlineWidth + 7;
+    ctx.stroke();
+
+    // 2. Smooth, even brown outline (~4.5 px) with no bumpy circles
     this._tracePath(ctx);
     ctx.strokeStyle = outline;
-    ctx.lineWidth = borderWidth + 5;
+    ctx.lineWidth = outlineWidth;
     ctx.stroke();
 
-    // Raised stone/brick curb
+    // 3. Warm brown curb
     this._tracePath(ctx);
     ctx.strokeStyle = pathEdge;
     ctx.lineWidth = borderWidth;
     ctx.stroke();
 
-    // Brick/stone curb joint ticks
+    // Curb joint ticks
     ctx.setLineDash([3, 19]);
     this._tracePath(ctx);
-    ctx.strokeStyle = '#6D5238';
+    ctx.strokeStyle = '#7D543D';
     ctx.lineWidth = borderWidth - 2;
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Packed earth / paving main surface
+    // 4. Warm cream main track surface
     this._tracePath(ctx);
     ctx.strokeStyle = pathFill;
     ctx.lineWidth = width;
     ctx.stroke();
 
-    // Recessed inner ball track groove
+    // 5. Recessed inner ball track groove
     this._tracePath(ctx);
     ctx.strokeStyle = pathGroove;
     ctx.lineWidth = grooveWidth;
     ctx.stroke();
 
-    // Subtle paving stone center texture
+    // Subtle center stone texture
     ctx.setLineDash([4, 28]);
     this._tracePath(ctx);
-    ctx.strokeStyle = '#B8916A';
+    ctx.strokeStyle = '#C9AB84';
     ctx.lineWidth = 8;
     ctx.stroke();
     ctx.setLineDash([]);
 
+    // 6. Sparse, irregularly spaced small grass tufts overlapping the outer edge
+    this._drawOuterGrassTufts(ctx, borderWidth);
+
+    ctx.restore();
+  }
+
+  _drawOuterGrassTufts(ctx, borderWidth) {
+    const endIdx = Math.max(
+      1,
+      Math.min(
+        this.sampleCount,
+        Math.round((this.getGateDistance() / this.totalLength) * this.sampleCount)
+      )
+    );
+    const edgeOffset = borderWidth * 0.5 + 3.5;
+    const minSafe = borderWidth * 0.5 + 1;
+
+    // Deterministic pseudo-random helper so tufts are irregular, never evenly lined up
+    let seed = 1337;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
+    ctx.save();
+    ctx.strokeStyle = '#5FA047';
+    ctx.lineWidth = 2.1;
+    ctx.lineCap = 'round';
+
+    let i = 28;
+    while (i < endIdx - 28) {
+      i += Math.floor(46 + rand() * 88);
+      if (i >= endIdx - 28) break;
+
+      const dist = (i / this.sampleCount) * this.totalLength;
+      if (this.isUnderTunnel(dist, 28)) continue;
+
+      const side = rand() > 0.5 ? 1 : -1;
+      const nx = -this.tys[i] * side;
+      const ny = this.txs[i] * side;
+      const jitter = (rand() - 0.5) * 4;
+      const px = this.xs[i] + nx * (edgeOffset + jitter);
+      const py = this.ys[i] + ny * (edgeOffset + jitter);
+
+      if (this.isNearPath(px, py, minSafe)) continue;
+      if (Math.hypot(px - BOARD_PATH_CONFIG.cannon.x, py - BOARD_PATH_CONFIG.cannon.y) < 76) {
+        continue;
+      }
+
+      const h = 5 + rand() * 3;
+      ctx.beginPath();
+      ctx.moveTo(px - 3, py + 2);
+      ctx.lineTo(px - 5, py - h + 1);
+      ctx.moveTo(px, py + 2);
+      ctx.lineTo(px + 1, py - h);
+      ctx.moveTo(px + 3, py + 2);
+      ctx.lineTo(px + 5.5, py - h + 2);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -273,6 +343,10 @@ export class Path {
       ctx.save();
       ctx.translate(t.x, t.y);
       ctx.rotate(t.angle);
+      ctx.shadowColor = 'rgba(72, 42, 30, 0.28)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetX = 6;
+      ctx.shadowOffsetY = 8;
       ctx.drawImage(sprite.canvas, -drawWidth * 0.5, -drawHeight * 0.5, drawWidth, drawHeight);
       ctx.restore();
     }

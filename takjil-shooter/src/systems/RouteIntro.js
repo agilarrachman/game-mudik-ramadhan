@@ -1,4 +1,5 @@
 import { GAME_CONFIG } from '../config/gameConfig.js';
+import { UI_TOKENS } from '../ui/uiTokens.js';
 
 const TRAVEL_DURATION = 2.6;
 const REDUCED_TRAVEL_DURATION = 0.5;
@@ -8,7 +9,7 @@ const FADE_OUT_DURATION = 0.4;
 const CHEVRON_SPACING = 96;
 const CHEVRON_FLOW_SPEED = 150;
 const TRAIL_STEP = 4;
-const TAG_FONT = '400 22px "Lilita One", "Trebuchet MS", sans-serif';
+const TAG_FONT = `800 20px ${UI_TOKENS.fontFamily}`;
 
 const TITLE_FOLLOW = 'Bola keluar dari sini dan mengikuti jalur ini';
 const TITLE_WARN = 'Jangan biarkan bola sampai ke gerbang!';
@@ -108,13 +109,13 @@ export class RouteIntro {
         this._drawChevrons(ctx, headDist);
         this._drawGateRing(ctx);
         if (progress < 1) this._drawScout(ctx, headDist);
-        this._drawTag(ctx, 'MASUK', this.startPoint.x + 20, this.startPoint.y + 62, '#2F8F6B', 0);
+        this._drawTag(ctx, 'MASUK', this.startPoint.x + 20, this.startPoint.y + 62, UI_TOKENS.colors.green, 0);
         this._drawTag(
             ctx,
             'GERBANG',
             this.gatePoint.x + 30,
             this.gatePoint.y + 58,
-            '#D8503F',
+            UI_TOKENS.colors.red,
             this.travelDuration * 0.7
         );
         ctx.restore();
@@ -220,23 +221,37 @@ export class RouteIntro {
         ctx.font = TAG_FONT;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        const width = ctx.measureText(text).width + 30;
+        const width = ctx.measureText(text).width + 32;
         const height = 38;
+        const radius = height / 2;
 
         ctx.translate(x, y);
         ctx.scale(easeOutBack(local), easeOutBack(local));
         ctx.globalAlpha *= local;
 
-        ctx.fillStyle = fill;
-        ctx.strokeStyle = GAME_CONFIG.palette.outline;
-        ctx.lineWidth = 3.5;
+        // 3D bottom lip
+        ctx.fillStyle = fill === UI_TOKENS.colors.green ? UI_TOKENS.colors.greenDark : UI_TOKENS.colors.redDark;
         ctx.beginPath();
-        ctx.roundRect(-width / 2, -height / 2, width, height, 12);
+        ctx.roundRect(-width / 2, -height / 2 + 4, width, height, radius);
+        ctx.fill();
+
+        // Pill body
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = UI_TOKENS.colors.white;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-width / 2, -height / 2, width, height, radius);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = '#FFF1D6';
-        ctx.fillText(text, 0, 2);
+        // Top gloss highlight
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.beginPath();
+        ctx.roundRect(-width / 2 + 8, -height / 2 + 4, width - 16, height * 0.36, radius);
+        ctx.fill();
+
+        ctx.fillStyle = UI_TOKENS.colors.white;
+        ctx.fillText(text, 0, 1);
         ctx.restore();
     }
 }

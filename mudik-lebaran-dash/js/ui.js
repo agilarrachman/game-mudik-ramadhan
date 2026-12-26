@@ -12,6 +12,7 @@
     hudCityNext: $('hud-city-next'),
     btnPause: $('btn-pause'),
     btnSound: $('btn-sound'),
+    btnHorn: $('btn-horn'),
     iconOn: $('icon-sound-on'),
     iconOff: $('icon-sound-off'),
     cityPopup: $('city-popup'),
@@ -21,10 +22,23 @@
     panelHowto: $('panel-howto'),
     btnHowto: $('btn-howto'),
     btnHowtoClose: $('btn-howto-close'),
+    panelRoute: $('panel-route'),
+    routeList: $('route-list'),
+    btnRoute: $('btn-route'),
+    btnRouteClose: $('btn-route-close'),
+    btnRouteX: $('btn-route-x'),
+    panelSettings: $('panel-settings'),
+    btnSettings: $('btn-settings'),
+    btnSettingsClose: $('btn-settings-close'),
+    btnSettingsX: $('btn-settings-x'),
+    toggleSoundSettings: $('toggle-sound-settings'),
+    toggleSoundPause: $('toggle-sound-pause'),
     startBest: $('start-best'),
     startRoute: $('start-route-text'),
     panelPause: $('panel-pause'),
+    btnPauseClose: $('btn-pause-close'),
     panelGO: $('panel-gameover'),
+    btnGameoverClose: $('btn-gameover-close'),
     panelArrival: $('panel-arrival'),
     btnContinue: $('btn-continue'),
     btnArrivalMenu: $('btn-arrival-menu'),
@@ -51,6 +65,8 @@
     howtoCloseCb = null;
     show(el.screenStart);
     hide(el.panelHowto);
+    hide(el.panelRoute);
+    hide(el.panelSettings);
     hide(el.panelPause);
     hide(el.panelGO);
     hide(el.panelArrival);
@@ -81,6 +97,8 @@
   function showGameOver(distKm, bestKm, isNewRecord) {
     hide(el.screenStart);
     hide(el.panelHowto);
+    hide(el.panelRoute);
+    hide(el.panelSettings);
     hide(el.panelPause);
     show(el.panelGO);
     hide(el.hud);
@@ -97,14 +115,19 @@
       el.goBest.classList.remove('new-record');
     }
 
-    el.panelGO.querySelector('.modal-box').style.animation = 'none';
-    void el.panelGO.querySelector('.modal-box').offsetHeight;
-    el.panelGO.querySelector('.modal-box').style.animation = '';
+    const goCard = el.panelGO.querySelector('.arcade-panel');
+    if (goCard) {
+      goCard.style.animation = 'none';
+      void goCard.offsetHeight;
+      goCard.style.animation = '';
+    }
   }
 
   function showPlaying() {
     hide(el.screenStart);
     hide(el.panelHowto);
+    hide(el.panelRoute);
+    hide(el.panelSettings);
     hide(el.panelPause);
     hide(el.panelGO);
     hide(el.panelArrival);
@@ -227,6 +250,21 @@
   function setSoundIcon(isOn) {
     if (isOn) { show(el.iconOn); hide(el.iconOff); }
     else { hide(el.iconOn); show(el.iconOff); }
+    if (el.btnSound) {
+      el.btnSound.classList.toggle('btn-secondary', isOn);
+      el.btnSound.classList.toggle('btn-muted', !isOn);
+      el.btnSound.setAttribute('aria-pressed', String(!isOn));
+    }
+    if (el.toggleSoundSettings) el.toggleSoundSettings.checked = !!isOn;
+    if (el.toggleSoundPause) el.toggleSoundPause.checked = !!isOn;
+  }
+
+  function populateRouteList() {
+    if (!el.routeList || !window.CONFIG || !CONFIG.CHECKPOINTS) return;
+    el.routeList.innerHTML = CONFIG.CHECKPOINTS.map(
+      (cp, idx) =>
+        `<li class="route-item"><span class="route-item-name">${idx + 1}. ${cp.nama}</span><span class="route-item-km">${cp.km} km</span></li>`
+    ).join('');
   }
 
   function init(callbacks) {
@@ -248,6 +286,46 @@
     });
 
     setStartRoute();
+    populateRouteList();
+
+    if (el.btnRoute) el.btnRoute.addEventListener('click', () => show(el.panelRoute));
+    if (el.btnRouteClose) el.btnRouteClose.addEventListener('click', () => hide(el.panelRoute));
+    if (el.btnRouteX) el.btnRouteX.addEventListener('click', () => hide(el.panelRoute));
+    if (el.panelRoute) {
+      el.panelRoute.addEventListener('click', e => {
+        if (e.target === el.panelRoute) hide(el.panelRoute);
+      });
+    }
+
+    if (el.btnSettings) el.btnSettings.addEventListener('click', () => show(el.panelSettings));
+    if (el.btnSettingsClose) el.btnSettingsClose.addEventListener('click', () => hide(el.panelSettings));
+    if (el.btnSettingsX) el.btnSettingsX.addEventListener('click', () => hide(el.panelSettings));
+    if (el.panelSettings) {
+      el.panelSettings.addEventListener('click', e => {
+        if (e.target === el.panelSettings) hide(el.panelSettings);
+      });
+    }
+
+    if (el.btnPauseClose) el.btnPauseClose.addEventListener('click', () => callbacks.onResume && callbacks.onResume());
+    if (el.btnGameoverClose) el.btnGameoverClose.addEventListener('click', () => callbacks.onMenu && callbacks.onMenu());
+
+    if (el.toggleSoundSettings) {
+      el.toggleSoundSettings.addEventListener('change', () => {
+        if (callbacks.onSound) callbacks.onSound();
+      });
+    }
+    if (el.toggleSoundPause) {
+      el.toggleSoundPause.addEventListener('change', () => {
+        if (callbacks.onSound) callbacks.onSound();
+      });
+    }
+
+    if (el.btnHorn) {
+      el.btnHorn.addEventListener('click', e => {
+        e.stopPropagation();
+        if (window.Audio3D) Audio3D.playSFX('horn');
+      });
+    }
 
     el.btnSound.addEventListener('click', () => {
       if (callbacks.onSound) callbacks.onSound();

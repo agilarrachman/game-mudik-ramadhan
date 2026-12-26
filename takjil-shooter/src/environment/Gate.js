@@ -38,6 +38,11 @@ export class Gate {
 
     const sprite = this.spriteCache.get('gate');
     if (sprite) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(72, 42, 30, 0.3)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetX = 6;
+      ctx.shadowOffsetY = 8;
       ctx.drawImage(
         sprite.canvas,
         this.pos.x - sprite.width * 0.35,
@@ -45,6 +50,7 @@ export class Gate {
         sprite.width,
         sprite.height
       );
+      ctx.restore();
     }
   }
 }

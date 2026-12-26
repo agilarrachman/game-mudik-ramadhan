@@ -1,0 +1,88 @@
+:root {
+  /* Core UI Kit Palette */
+  --ui-green: #4CC417;
+  --ui-green-light: #7BE635;
+  --ui-green-dark: #34960C;
+  --ui-green-lip: #267307;
+
+  --ui-blue: #1193F5;
+  --ui-blue-light: #4DB8FF;
+  --ui-blue-dark: #0A6BC2;
+  --ui-blue-lip: #074F94;
+
+  --ui-red: #E4432F;
+  --ui-red-light: #FF6B57;
+  --ui-red-dark: #BA2918;
+  --ui-red-lip: #8F1B0E;
+
+  --ui-yellow: #FFC233;
+  --ui-yellow-light: #FFE066;
+  --ui-yellow-dark: #E0980B;
+  --ui-yellow-lip: #B37405;
+
+  --ui-cyan: #00D2FF;
+  --ui-cyan-light: #74EEFF;
+  --ui-cyan-dark: #0095E8;
+
+  --ui-gray: #9AA1AC;
+  --ui-gray-light: #BCC2CC;
+  --ui-gray-dark: #747B87;
+  --ui-gray-lip: #585E68;
+
+  --ui-cream: #F5E6D0;
+  --ui-cream-light: #FFF8EC;
+  --ui-cream-dark: #E6CEAF;
+  --ui-cream-lip: #CBB08D;
+
+  --ui-brown: #8A5A4A;
+  --ui-brown-dark: #5C392E;
+  --ui-brown-deep: #3D231B;
+
+  /* Night Backdrop & Compatibility Aliases */
+  --night-deep: #0E1530;
+  --night-mid: #1A254B;
+  --night-horizon: #29386B;
+  --outline: var(--ui-brown-deep);
+  --ink-dark: var(--ui-brown-deep);
+  --cream: var(--ui-cream);
+  --cream-paper: var(--ui-cream-light);
+  --cream-warm: var(--ui-cream);
+  --gold-bright: var(--ui-yellow-light);
+  --gold-mid: var(--ui-yellow);
+  --gold-deep: var(--ui-yellow-dark);
+  --brass-rim: var(--ui-cream-light);
+  --brass-dark: var(--ui-cream-lip);
+  --emerald-bright: var(--ui-green-light);
+  --emerald-mid: var(--ui-green);
+  --emerald-deep: var(--ui-green-dark);
+  --brick-bright: var(--ui-red-light);
+  --brick-mid: var(--ui-red);
+  --brick-deep: var(--ui-red-dark);
+  --wood-bright: var(--ui-cream-light);
+  --wood-mid: var(--ui-cream);
+  --wood-deep: var(--ui-cream-dark);
+  --path-edge: var(--ui-brown);
+
+  /* Radii */
+  --radius-sm: 14px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  /* Shadows & 3D Depth */
+  --shadow-soft: 0 8px 20px rgba(12, 18, 38, 0.28);
+  --shadow-panel:
+    inset 0 3px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -4px 0 var(--ui-cream-dark),
+    0 7px 0 var(--ui-cream-lip),
+    0 18px 40px rgba(10, 15, 35, 0.48);
+  --shadow-pill-hud:
+    inset 0 2px 0 rgba(255, 255, 255, 0.88),
+    0 4px 0 var(--ui-cream-lip),
+    0 7px 14px rgba(10, 15, 35, 0.28);
+
+  /* Typography */
+  --font-display: 'Baloo 2', 'Segoe UI', sans-serif;
+  --font-body: 'Baloo 2', 'Segoe UI', sans-serif;
+}

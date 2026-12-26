@@ -5,27 +5,51 @@
   let isSoundOn = true;
   let isPaused = false;
   let perfectTimeout = null;
+  let elapsedSec = 0;
+  let timerInterval = null;
+  let howtoCloseCb = null;
 
   const hud = document.getElementById('hud');
   const hudScore = document.getElementById('hud-score');
   const hudHighScore = document.getElementById('hud-highscore');
+  const hudTime = document.getElementById('hud-time');
   const hudCombo = document.getElementById('hud-combo');
   const perfectPopup = document.getElementById('perfect-popup');
 
   const screenMenu = document.getElementById('screen-menu');
   const screenGameOver = document.getElementById('screen-game-over');
   const screenPause = document.getElementById('screen-pause');
+  const screenHowto = document.getElementById('screen-howto');
+  const screenCatalog = document.getElementById('screen-catalog');
+  const screenSettings = document.getElementById('screen-settings');
 
+  const menuHighScore = document.getElementById('menu-highscore');
   const goScore = document.getElementById('go-score');
   const goHighScore = document.getElementById('go-highscore');
   const badgeNewRecord = document.getElementById('badge-new-record');
 
   const btnPlay = document.getElementById('btn-play');
+  const btnHowto = document.getElementById('btn-howto');
+  const btnHowtoClose = document.getElementById('btn-howto-close');
+  const btnHowtoX = document.getElementById('btn-howto-x');
+  const btnCatalog = document.getElementById('btn-catalog');
+  const btnCatalogClose = document.getElementById('btn-catalog-close');
+  const btnCatalogX = document.getElementById('btn-catalog-x');
+  const catalogList = document.getElementById('cookie-catalog-list');
+  const btnSettings = document.getElementById('btn-settings');
+  const btnSettingsClose = document.getElementById('btn-settings-close');
+  const btnSettingsX = document.getElementById('btn-settings-x');
+  const toggleSoundSettings = document.getElementById('toggle-sound-settings');
+  const toggleSoundPause = document.getElementById('toggle-sound-pause');
+
   const btnRestart = document.getElementById('btn-restart');
   const btnToMenu = document.getElementById('btn-to-menu');
   const btnToMenuGameOver = document.getElementById('btn-to-menu-gameover');
+  const btnGoClose = document.getElementById('btn-go-close');
   const btnResume = document.getElementById('btn-resume');
+  const btnPauseClose = document.getElementById('btn-pause-close');
   const btnRestartPause = document.getElementById('btn-restart-pause');
+  const btnDrop = document.getElementById('btn-drop');
 
   const btnSound = document.getElementById('btn-sound');
   const iconSoundOn = document.getElementById('icon-sound-on');
@@ -46,6 +70,7 @@
     }
     if (hudHighScore) hudHighScore.textContent = highscore;
     if (goHighScore) goHighScore.textContent = highscore;
+    if (menuHighScore) menuHighScore.textContent = highscore;
   }
 
   function saveHighScore(newScore) {
@@ -58,6 +83,7 @@
       }
       if (hudHighScore) hudHighScore.textContent = highscore;
       if (goHighScore) goHighScore.textContent = highscore;
+      if (menuHighScore) menuHighScore.textContent = highscore;
       return true;
     }
     return false;
@@ -155,22 +181,90 @@
     });
   }
 
-  function setupSound() {
-    if (!btnSound) return;
-    btnSound.addEventListener('click', (e) => {
-      e.stopPropagation();
-      isSoundOn = !isSoundOn;
-      if (window.GameAudio) GameAudio.setEnabled(isSoundOn);
-      if (iconSoundOn && iconSoundOff) {
-        if (isSoundOn) {
-          iconSoundOn.classList.remove('hidden');
-          iconSoundOff.classList.add('hidden');
-        } else {
-          iconSoundOn.classList.add('hidden');
-          iconSoundOff.classList.remove('hidden');
-        }
+  function applySoundState(enabled) {
+    isSoundOn = !!enabled;
+    if (window.GameAudio) GameAudio.setEnabled(isSoundOn);
+    if (iconSoundOn && iconSoundOff) {
+      if (isSoundOn) {
+        iconSoundOn.classList.remove('hidden');
+        iconSoundOff.classList.add('hidden');
+      } else {
+        iconSoundOn.classList.add('hidden');
+        iconSoundOff.classList.remove('hidden');
       }
+    }
+    if (btnSound) {
+      btnSound.classList.toggle('btn-secondary', isSoundOn);
+      btnSound.classList.toggle('btn-muted', !isSoundOn);
+      btnSound.setAttribute('aria-pressed', String(!isSoundOn));
+    }
+    if (toggleSoundSettings) toggleSoundSettings.checked = isSoundOn;
+    if (toggleSoundPause) toggleSoundPause.checked = isSoundOn;
+  }
+
+  function setupSound() {
+    if (btnSound) {
+      btnSound.addEventListener('click', (e) => {
+        e.stopPropagation();
+        applySoundState(!isSoundOn);
+      });
+    }
+    if (toggleSoundSettings) {
+      toggleSoundSettings.addEventListener('change', (e) => {
+        applySoundState(e.target.checked);
+      });
+    }
+    if (toggleSoundPause) {
+      toggleSoundPause.addEventListener('change', (e) => {
+        applySoundState(e.target.checked);
+      });
+    }
+  }
+
+  function populateCatalog() {
+    if (!catalogList || !window.Cookies3D || !Cookies3D.COOKIE_DEFS) return;
+    const keys = Cookies3D.PHASE2_IDS || Object.keys(Cookies3D.COOKIE_DEFS);
+    catalogList.innerHTML = keys.map((kId) => {
+      const def = Cookies3D.COOKIE_DEFS[kId];
+      if (!def) return '';
+      const hex = '#' + def.baseColor.toString(16).padStart(6, '0');
+      return `<li class="catalog-item"><span class="catalog-swatch" style="background:${hex};"></span><span class="catalog-name">${def.name}</span></li>`;
+    }).join('');
+  }
+
+  function showHowto(onClose) {
+    howtoCloseCb = typeof onClose === 'function' ? onClose : null;
+    if (screenHowto) screenHowto.classList.add('visible');
+  }
+
+  function hideHowto() {
+    if (screenHowto) screenHowto.classList.remove('visible');
+    const cb = howtoCloseCb;
+    howtoCloseCb = null;
+    if (cb) cb();
+  }
+
+  function bindModal(triggerBtn, modalEl, closeBtns) {
+    if (triggerBtn && modalEl) {
+      triggerBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+      triggerBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        modalEl.classList.add('visible');
+      });
+    }
+    closeBtns.forEach((btn) => {
+      if (!btn || !modalEl) return;
+      btn.addEventListener('pointerdown', (e) => e.stopPropagation());
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        modalEl.classList.remove('visible');
+      });
     });
+    if (modalEl) {
+      modalEl.addEventListener('click', (e) => {
+        if (e.target === modalEl) modalEl.classList.remove('visible');
+      });
+    }
   }
 
   function setupButtons() {
@@ -183,6 +277,10 @@
         e.preventDefault();
         if (global.GameEngine && global.GameEngine.startGame) {
           global.GameEngine.startGame();
+          isPaused = true;
+          showHowto(() => {
+            isPaused = false;
+          });
         }
       });
     }
@@ -216,6 +314,52 @@
 
     bindToMenuButton(btnToMenu);
     bindToMenuButton(btnToMenuGameOver);
+    bindToMenuButton(btnGoClose);
+
+    populateCatalog();
+    if (btnHowto) {
+      btnHowto.addEventListener('pointerdown', (e) => e.stopPropagation());
+      btnHowto.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showHowto(null);
+      });
+    }
+    [btnHowtoClose, btnHowtoX].forEach((btn) => {
+      if (!btn) return;
+      btn.addEventListener('pointerdown', (e) => e.stopPropagation());
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        hideHowto();
+      });
+    });
+    if (screenHowto) {
+      screenHowto.addEventListener('click', (e) => {
+        if (e.target === screenHowto) hideHowto();
+      });
+    }
+    window.addEventListener('keydown', (e) => {
+      if (screenHowto && screenHowto.classList.contains('visible')) {
+        if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          hideHowto();
+        }
+      }
+    }, true);
+
+    bindModal(btnCatalog, screenCatalog, [btnCatalogClose, btnCatalogX]);
+    bindModal(btnSettings, screenSettings, [btnSettingsClose, btnSettingsX]);
+
+    if (btnDrop) {
+      btnDrop.addEventListener('pointerdown', (e) => e.stopPropagation());
+      btnDrop.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        if (global.GameEngine && global.GameEngine.handleInput) {
+          global.GameEngine.handleInput('button', 'click');
+        }
+      });
+    }
 
     if (btnPause) {
       btnPause.addEventListener('pointerdown', (e) => {
@@ -256,25 +400,76 @@
         }
       });
     }
+
+    if (btnPauseClose) {
+      btnPauseClose.addEventListener('pointerdown', (e) => e.stopPropagation());
+      btnPauseClose.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        if (global.GameEngine && global.GameEngine.togglePause) {
+          global.GameEngine.togglePause();
+        }
+      });
+    }
+  }
+
+  function formatTime(sec) {
+    const total = Math.max(0, Math.floor(sec));
+    const mins = Math.floor(total / 60);
+    const secs = total % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function startHudTimer() {
+    stopHudTimer();
+    elapsedSec = 0;
+    if (hudTime) hudTime.textContent = '00:00';
+    let lastTick = performance.now();
+    timerInterval = setInterval(() => {
+      const now = performance.now();
+      if (!isPaused) {
+        elapsedSec += (now - lastTick) / 1000;
+        if (hudTime) hudTime.textContent = formatTime(elapsedSec);
+      }
+      lastTick = now;
+    }, 250);
+  }
+
+  function stopHudTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
   }
 
   function showMenu() {
+    stopHudTimer();
+    isPaused = false;
     if (screenMenu) screenMenu.classList.remove('hidden');
     if (hud) hud.classList.add('hidden');
     if (screenGameOver) screenGameOver.classList.remove('visible');
     if (screenPause) screenPause.classList.remove('visible');
+    if (screenHowto) screenHowto.classList.remove('visible');
+    if (screenCatalog) screenCatalog.classList.remove('visible');
+    if (screenSettings) screenSettings.classList.remove('visible');
     loadHighScore();
   }
 
   function showGameplay() {
+    isPaused = false;
     if (screenMenu) screenMenu.classList.add('hidden');
     if (hud) hud.classList.remove('hidden');
     if (screenGameOver) screenGameOver.classList.remove('visible');
     if (screenPause) screenPause.classList.remove('visible');
+    if (screenHowto) screenHowto.classList.remove('visible');
+    if (screenCatalog) screenCatalog.classList.remove('visible');
+    if (screenSettings) screenSettings.classList.remove('visible');
     updateScore(0, 0);
+    startHudTimer();
   }
 
   function showGameOver(finalScore, isNewRecord, reasonText) {
+    stopHudTimer();
     if (screenGameOver) {
       if (goScore) goScore.textContent = finalScore;
       if (goHighScore) goHighScore.textContent = highscore;
@@ -283,16 +478,6 @@
         else badgeNewRecord.classList.add('hidden');
       }
       let reasonEl = document.getElementById('go-reason');
-      if (!reasonEl) {
-        reasonEl = document.createElement('div');
-        reasonEl.id = 'go-reason';
-        reasonEl.style.cssText = 'color:#6B4E3D; font-weight:700; font-size:0.9rem; margin-top:4px;';
-        const card = screenGameOver.querySelector('.game-over-card');
-        const title = screenGameOver.querySelector('.game-over-title');
-        if (card && title) {
-          card.insertBefore(reasonEl, title.nextSibling);
-        }
-      }
       if (reasonEl) {
         reasonEl.textContent = reasonText || 'Kue meleset dari tumpukan';
       }
