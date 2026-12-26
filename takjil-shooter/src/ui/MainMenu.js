@@ -122,7 +122,7 @@ export class MainMenu {
           <div class="menu-secondary-grid">
             <button id="btn-howto" class="arcade-btn btn-secondary btn-menu-sec">Cara Main</button>
             <button id="btn-catalog" class="arcade-btn btn-secondary btn-menu-sec">Katalog</button>
-            <button id="btn-settings" class="arcade-btn btn-menu-sec">Atur</button>
+            <button id="btn-settings" class="arcade-btn btn-menu-sec">Pengaturan</button>
           </div>
 
           <div class="menu-footer-row">

@@ -453,86 +453,46 @@ body {
   transform: rotate(-1.5deg);
 }
 
-.game-logo {
+/* Bakery Signboard Heading (Menara Kue) */
+.bakery-plaque {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
+  padding: 22px 32px 16px;
+  margin-top: 10px;
+  background: linear-gradient(180deg, var(--ui-cream-light) 0%, var(--ui-cream) 100%);
+  border: 3.5px solid #FFFFFF;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-panel);
 }
 
-.logo-top {
-  position: relative;
-  display: inline-block;
-  font-family: var(--font-display);
-  font-size: clamp(3.6rem, 13vw, 5.2rem);
-  font-weight: 800;
-  line-height: 0.92;
-  letter-spacing: 0.02em;
-}
-
-.logo-top-stroke {
-  display: block;
-  color: var(--ui-brown-deep);
-  -webkit-text-stroke: 8px var(--ui-brown-deep);
-  paint-order: stroke fill;
-  text-shadow:
-    0 6px 0 var(--ui-brown-deep),
-    0 12px 22px rgba(8, 12, 28, 0.5);
-}
-
-.logo-top-fill {
+.bakery-plaque .edition-badge {
   position: absolute;
-  inset: 0;
-  display: block;
-  color: #FFD24A;
-  background: linear-gradient(180deg, #FFE87A 0%, #FFD24A 52%, #FFAE1F 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 0;
-  pointer-events: none;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+  white-space: nowrap;
 }
 
-.logo-ribbon-wrap {
-  position: relative;
-  display: inline-block;
-  margin-top: -4px;
-  transform: rotate(-1.5deg);
-}
-
-.logo-ribbon {
-  position: relative;
-  display: inline-block;
+.bakery-title {
   font-family: var(--font-display);
-  font-size: clamp(1.2rem, 4vw, 1.7rem);
+  font-size: clamp(2.4rem, 10vw, 3.3rem);
   font-weight: 800;
   line-height: 1;
-  letter-spacing: 0.08em;
-  color: #FFFFFF;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.34);
-  background: linear-gradient(180deg, var(--ui-green-light) 0%, var(--ui-green) 58%, var(--ui-green-dark) 100%);
-  border: 3px solid #FFFFFF;
-  border-radius: var(--radius-pill);
-  padding: 6px 26px;
-  box-shadow:
-    inset 0 3px 0 rgba(255, 255, 255, 0.48),
-    0 5px 0 var(--ui-green-lip),
-    0 8px 18px rgba(10, 15, 35, 0.3);
+  letter-spacing: 0.02em;
+  color: var(--ui-green-dark);
+  text-shadow:
+    0 3px 0 var(--ui-yellow),
+    0 5px 0 rgba(92, 57, 46, 0.22);
 }
 
 .menu-subtitle {
-  font-size: 1rem;
+  font-size: 0.96rem;
   font-weight: 800;
   line-height: 1.3;
-  color: #FFF8EC;
-  text-shadow:
-    0 2px 0 #5C392E,
-    -1.5px -1.5px 0 #5C392E,
-    1.5px -1.5px 0 #5C392E,
-    -1.5px 1.5px 0 #5C392E,
-    1.5px 1.5px 0 #5C392E,
-    0 4px 10px rgba(92, 57, 46, 0.45);
-  margin-top: 4px;
+  color: var(--ui-brown);
 }
 
 .menu-card-bottom {
@@ -1011,8 +971,8 @@ body {
   inset: 5px 0;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  padding-left: 12px;
+  justify-content: flex-end;
+  padding-right: 12px;
   border-radius: var(--radius-pill);
   background: linear-gradient(180deg, var(--ui-cream-dark) 0%, var(--ui-cream) 100%);
   border: 2.5px solid #FFFFFF;
@@ -1026,9 +986,9 @@ body {
 
 .setting-row input[type="checkbox"]:checked::before {
   content: 'ON';
-  justify-content: flex-end;
-  padding-left: 0;
-  padding-right: 14px;
+  justify-content: flex-start;
+  padding-right: 0;
+  padding-left: 14px;
   color: var(--ui-green-dark);
 }
 
@@ -1036,7 +996,7 @@ body {
   content: '';
   position: absolute;
   top: 2px;
-  right: 0;
+  left: 0;
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -1050,7 +1010,7 @@ body {
 }
 
 .setting-row input[type="checkbox"]:checked::after {
-  transform: translateX(-40px);
+  transform: translateX(40px);
   background: linear-gradient(180deg, var(--ui-green-light) 0%, var(--ui-green) 58%, var(--ui-green-dark) 100%);
   box-shadow:
     inset 0 3px 0 rgba(255, 255, 255, 0.45),
@@ -1175,17 +1135,16 @@ body {
     right: max(12px, env(safe-area-inset-right));
   }
 
-  .logo-top {
-    font-size: clamp(2.8rem, 12vw, 3.8rem);
+  .bakery-plaque {
+    padding: 18px 22px 12px;
   }
 
-  .logo-ribbon {
-    font-size: 1.15rem;
-    padding: 5px 20px;
+  .bakery-title {
+    font-size: clamp(2rem, 9vw, 2.6rem);
   }
 
   .menu-subtitle {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
   }
 
   .btn-play-hero {
@@ -1230,12 +1189,12 @@ body {
     gap: 4px;
   }
 
-  .logo-top {
-    font-size: 2.7rem;
+  .bakery-plaque {
+    padding: 14px 20px 10px;
   }
 
-  .logo-ribbon {
-    font-size: 1.05rem;
+  .bakery-title {
+    font-size: 1.9rem;
   }
 
   .menu-subtitle {

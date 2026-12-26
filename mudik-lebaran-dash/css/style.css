@@ -451,71 +451,56 @@ body {
   transform: rotate(-1.5deg);
 }
 
-.game-logo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.logo-top {
+/* Highway Signboard Heading (Mudik Lebaran Dash) */
+.mudik-sign-board {
   position: relative;
   display: inline-block;
-  font-family: var(--font-display);
-  font-size: clamp(3.6rem, 13vw, 5.4rem);
-  font-weight: 800;
-  line-height: 0.92;
-  letter-spacing: 0.02em;
-}
-
-.logo-top-stroke {
-  display: block;
-  color: var(--ui-brown-deep);
-  -webkit-text-stroke: 8px var(--ui-brown-deep);
-  paint-order: stroke fill;
-  text-shadow:
-    0 6px 0 var(--ui-brown-deep),
-    0 12px 22px rgba(8, 12, 28, 0.55);
-}
-
-.logo-top-fill {
-  position: absolute;
-  inset: 0;
-  display: block;
-  color: #FFD24A;
-  background: linear-gradient(180deg, #FFE87A 0%, #FFD24A 52%, #FFAE1F 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 0;
-  pointer-events: none;
-}
-
-.logo-ribbon-wrap {
-  position: relative;
-  display: inline-block;
-  margin-top: -4px;
+  padding: 12px 30px 14px;
+  background: linear-gradient(180deg, var(--ui-green-light) 0%, var(--ui-green) 52%, var(--ui-green-dark) 100%);
+  border: 4px solid #FFFFFF;
+  border-radius: var(--radius-lg);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.5),
+    0 6px 0 var(--ui-green-lip),
+    0 14px 26px rgba(10, 15, 35, 0.42);
   transform: rotate(-1.5deg);
 }
 
-.logo-ribbon {
-  position: relative;
-  display: inline-block;
+.mudik-sign-board::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 2px dashed rgba(255, 255, 255, 0.48);
+  border-radius: calc(var(--radius-lg) - 6px);
+  pointer-events: none;
+}
+
+.mudik-sign-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.95;
+}
+
+.mudik-word-top {
   font-family: var(--font-display);
-  font-size: clamp(1.2rem, 4vw, 1.7rem);
+  font-size: clamp(2.9rem, 11vw, 4.1rem);
   font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
+  color: #FFE45E;
+  -webkit-text-stroke: 2px var(--ui-brown-deep);
+  paint-order: stroke fill;
+  text-shadow: 0 4px 0 var(--ui-brown-deep);
+}
+
+.mudik-word-sub {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 5vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: 0.07em;
   color: #FFFFFF;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.34);
-  background: linear-gradient(180deg, var(--ui-green-light) 0%, var(--ui-green) 58%, var(--ui-green-dark) 100%);
-  border: 3px solid #FFFFFF;
-  border-radius: var(--radius-pill);
-  padding: 6px 26px;
-  box-shadow:
-    inset 0 3px 0 rgba(255, 255, 255, 0.48),
-    0 5px 0 var(--ui-green-lip),
-    0 8px 18px rgba(10, 15, 35, 0.3);
+  text-shadow: 0 3px 0 var(--ui-green-lip);
+  margin-top: 2px;
 }
 
 .start-tagline {
@@ -1117,8 +1102,8 @@ body {
   inset: 5px 0;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  padding-left: 12px;
+  justify-content: flex-end;
+  padding-right: 12px;
   border-radius: var(--radius-pill);
   background: linear-gradient(180deg, var(--ui-cream-dark) 0%, var(--ui-cream) 100%);
   border: 2.5px solid #FFFFFF;
@@ -1132,9 +1117,9 @@ body {
 
 .setting-row input[type="checkbox"]:checked::before {
   content: 'ON';
-  justify-content: flex-end;
-  padding-left: 0;
-  padding-right: 14px;
+  justify-content: flex-start;
+  padding-right: 0;
+  padding-left: 14px;
   color: var(--ui-green-dark);
 }
 
@@ -1142,7 +1127,7 @@ body {
   content: '';
   position: absolute;
   top: 2px;
-  right: 0;
+  left: 0;
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -1156,7 +1141,7 @@ body {
 }
 
 .setting-row input[type="checkbox"]:checked::after {
-  transform: translateX(-40px);
+  transform: translateX(40px);
   background: linear-gradient(180deg, var(--ui-green-light) 0%, var(--ui-green) 58%, var(--ui-green-dark) 100%);
   box-shadow:
     inset 0 3px 0 rgba(255, 255, 255, 0.45),
@@ -1359,13 +1344,16 @@ body {
     font-size: 1.3rem;
   }
 
-  .logo-top {
-    font-size: clamp(2.8rem, 12vw, 3.8rem);
+  .mudik-sign-board {
+    padding: 10px 22px 12px;
   }
 
-  .logo-ribbon {
+  .mudik-word-top {
+    font-size: clamp(2.3rem, 10vw, 3.1rem);
+  }
+
+  .mudik-word-sub {
     font-size: 1.15rem;
-    padding: 5px 20px;
   }
 
   .start-tagline {
@@ -1410,11 +1398,15 @@ body {
     gap: 4px;
   }
 
-  .logo-top {
-    font-size: 2.7rem;
+  .mudik-sign-board {
+    padding: 8px 20px 10px;
   }
 
-  .logo-ribbon {
+  .mudik-word-top {
+    font-size: 2.2rem;
+  }
+
+  .mudik-word-sub {
     font-size: 1.05rem;
   }
 
