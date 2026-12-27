@@ -32,7 +32,7 @@ export class SettingsMenu {
               <input id="set-vib" type="checkbox">
             </div>
           </div>
-          <button id="btn-settings-back" class="arcade-btn btn-primary" style="width:100%;">Kembali</button>
+          <button id="btn-settings-back" class="arcade-btn" style="width:100%;">Kembali</button>
         </div>
       </div>
     `;

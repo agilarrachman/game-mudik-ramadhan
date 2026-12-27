@@ -36,7 +36,7 @@ export class CatalogScreen {
         </button>
         <div class="panel-paper panel-paper-scroll">
           <div class="catalog-list">${cardsHtml}</div>
-          <button id="btn-catalog-back" class="arcade-btn btn-primary" style="min-width:190px;">Kembali</button>
+          <button id="btn-catalog-back" class="arcade-btn" style="min-width:190px;">Kembali</button>
         </div>
       </div>
     `;
