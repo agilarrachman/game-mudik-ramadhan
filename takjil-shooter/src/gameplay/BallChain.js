@@ -14,6 +14,9 @@ export class BallChain {
     this.onGapClosed = null;
     this.onPathCleared = null;
     this.animTime = 0;
+
+    this._segStarts = new Int32Array(256);
+    this._segEnds = new Int32Array(256);
   }
 
   reset() {
@@ -73,42 +76,54 @@ export class BallChain {
     const n = this.balls.length;
     if (n === 0) return;
 
-    const segments = [];
+    if (n > this._segStarts.length) {
+      const cap = Math.max(n, this._segStarts.length * 2);
+      this._segStarts = new Int32Array(cap);
+      this._segEnds = new Int32Array(cap);
+    }
+
+    let segCount = 0;
     let segStart = 0;
     for (let i = 1; i < n; i++) {
       if (this.balls[i].distance - this.balls[i - 1].distance > BALL_SPACING + 0.5) {
-        segments.push({ start: segStart, end: i - 1 });
+        this._segStarts[segCount] = segStart;
+        this._segEnds[segCount] = i - 1;
+        segCount++;
         segStart = i;
       }
     }
-    segments.push({ start: segStart, end: n - 1 });
+    this._segStarts[segCount] = segStart;
+    this._segEnds[segCount] = n - 1;
+    segCount++;
 
     const rearAdvance = chainSpeed * dt;
-    const rearSeg = segments[0];
-    for (let i = rearSeg.start; i <= rearSeg.end; i++) {
+    const rearStart = this._segStarts[0];
+    const rearEnd = this._segEnds[0];
+    for (let i = rearStart; i <= rearEnd; i++) {
       this.balls[i].distance += rearAdvance;
     }
 
-    if (segments.length > 1) {
+    if (segCount > 1) {
       const pullDelta = GAME_CONFIG.chain.pullBackSpeed * dt;
-      for (let s = 1; s < segments.length; s++) {
-        const seg = segments[s];
-        const prevSeg = segments[s - 1];
-        const minLeadDist = this.balls[prevSeg.end].distance + BALL_SPACING;
-        const currentLeadDist = this.balls[seg.start].distance;
+      for (let s = 1; s < segCount; s++) {
+        const sStart = this._segStarts[s];
+        const sEnd = this._segEnds[s];
+        const prevEnd = this._segEnds[s - 1];
+        const minLeadDist = this.balls[prevEnd].distance + BALL_SPACING;
+        const currentLeadDist = this.balls[sStart].distance;
         const targetLeadDist = currentLeadDist - pullDelta;
 
         if (targetLeadDist <= minLeadDist + 0.5) {
           const actualPull = currentLeadDist - minLeadDist;
-          for (let i = seg.start; i <= seg.end; i++) {
+          for (let i = sStart; i <= sEnd; i++) {
             this.balls[i].distance -= actualPull;
           }
           if (this.onGapClosed) {
-            this.onGapClosed(seg.start);
+            this.onGapClosed(sStart);
           }
-          this._checkMatchAndMark(seg.start, true);
+          this._checkMatchAndMark(sStart, true);
         } else {
-          for (let i = seg.start; i <= seg.end; i++) {
+          for (let i = sStart; i <= sEnd; i++) {
             this.balls[i].distance -= pullDelta;
           }
         }
@@ -251,8 +266,11 @@ export class BallChain {
   }
 
   draw(ctx, spriteCache) {
-    for (let i = 0; i < this.balls.length; i++) {
-      const b = this.balls[i];
+    let lastAlpha = 1;
+    const animTime = this.animTime;
+    const balls = this.balls;
+    for (let i = 0; i < balls.length; i++) {
+      const b = balls[i];
       if (this.path.isUnderTunnel(b.distance, -BALL_RADIUS * 0.35)) continue;
       const entryFade = b.distance < 0 ? Math.max(0, 1 + b.distance / BALL_RADIUS) : 1;
       if (entryFade <= 0) continue;
@@ -260,17 +278,15 @@ export class BallChain {
       const sprite = spriteCache.get(`ball_${b.type}`);
       if (!sprite) continue;
 
-      const pulse = b.isSpecial ? 1 + 0.045 * Math.sin(this.animTime * 4.5 + b.pulsePhase) : 1;
+      if (alpha !== lastAlpha) {
+        ctx.globalAlpha = alpha;
+        lastAlpha = alpha;
+      }
+
+      const pulse = b.isSpecial ? 1 + 0.045 * Math.sin(animTime * 4.5 + b.pulsePhase) : 1;
       const size = BALL_DIAMETER * b.scale * pulse;
       const half = size * 0.5;
-      if (alpha < 1) {
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.drawImage(sprite.canvas, b.x - half, b.y - half, size, size);
-        ctx.restore();
-      } else {
-        ctx.drawImage(sprite.canvas, b.x - half, b.y - half, size, size);
-      }
+      ctx.drawImage(sprite.canvas, b.x - half, b.y - half, size, size);
 
       if (b.isSpecial && alpha > 0.25) {
         const ring = spriteCache.get('special_ring');
@@ -289,7 +305,7 @@ export class BallChain {
             bSize
           );
         }
-        if (Math.sin(this.animTime * 2.6 + b.pulsePhase) > 0.93) {
+        if (Math.sin(animTime * 2.6 + b.pulsePhase) > 0.93) {
           const glint = spriteCache.get('particle_star');
           if (glint) {
             const gSize = 14 * b.scale;
@@ -303,6 +319,9 @@ export class BallChain {
           }
         }
       }
+    }
+    if (lastAlpha !== 1) {
+      ctx.globalAlpha = 1;
     }
   }
 }

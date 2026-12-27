@@ -159,7 +159,7 @@ export class BallSpawner {
       const dist = backBall ? Math.max(0, backBall.distance - BALL_SPACING) : 0;
       const ball = new Ball(ballType, dist, specialType);
       chain.balls.unshift(ball);
-      chain.syncPositions();
+      ball.updatePosition(chain.path, chain.posScratch);
 
       if (specialType && this.onSpecialSpawned) {
         this.onSpecialSpawned(specialType);

@@ -47,24 +47,28 @@ export class SpriteCache {
         src: 'assets/images/backgrounds/gate.svg',
         width: 110,
         height: 110,
+        shadow: { color: 'rgba(72, 42, 30, 0.3)', blur: 10, offsetX: 6, offsetY: 8 },
       },
       {
         key: 'tunnel_bridge',
         src: 'assets/images/tunnels/bridge.svg',
         width: 180,
         height: 96,
+        shadow: { color: 'rgba(72, 42, 30, 0.28)', blur: 10, offsetX: 6, offsetY: 8 },
       },
       {
         key: 'tunnel_pendopo',
         src: 'assets/images/tunnels/pendopo.svg',
         width: 180,
         height: 100,
+        shadow: { color: 'rgba(72, 42, 30, 0.28)', blur: 10, offsetX: 6, offsetY: 8 },
       },
       {
         key: 'tunnel_gapura',
         src: 'assets/images/tunnels/gapura.svg',
         width: 180,
         height: 100,
+        shadow: { color: 'rgba(72, 42, 30, 0.28)', blur: 10, offsetX: 6, offsetY: 8 },
       },
       {
         key: 'particle_crescent',
@@ -119,16 +123,29 @@ export class SpriteCache {
     await Promise.all(entries.map((entry) => this._loadAndRasterize(entry)));
   }
 
-  _loadAndRasterize({ key, src, width, height }) {
+  _loadAndRasterize({ key, src, width, height, shadow = null }) {
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => {
+        const pad = shadow ? Math.ceil(shadow.blur + Math.max(Math.abs(shadow.offsetX), Math.abs(shadow.offsetY)) + 4) : 0;
         const canvas = document.createElement('canvas');
-        canvas.width = Math.ceil(width * this.dpr);
-        canvas.height = Math.ceil(height * this.dpr);
+        canvas.width = Math.ceil((width + pad * 2) * this.dpr);
+        canvas.height = Math.ceil((height + pad * 2) * this.dpr);
         const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        this.sprites.set(key, { canvas, width, height });
+        if (shadow) {
+          ctx.shadowColor = shadow.color;
+          ctx.shadowBlur = shadow.blur * this.dpr;
+          ctx.shadowOffsetX = shadow.offsetX * this.dpr;
+          ctx.shadowOffsetY = shadow.offsetY * this.dpr;
+        }
+        ctx.drawImage(
+          img,
+          pad * this.dpr,
+          pad * this.dpr,
+          width * this.dpr,
+          height * this.dpr
+        );
+        this.sprites.set(key, { canvas, width, height, pad });
         resolve();
       };
       img.onerror = () => reject(new Error(`Failed to load sprite: ${src}`));

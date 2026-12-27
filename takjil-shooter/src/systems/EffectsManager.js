@@ -283,12 +283,12 @@ export class EffectsManager {
   }
 
   draw(ctx) {
+    ctx.save();
     for (let i = 0; i < this.rings.length; i++) {
       const r = this.rings[i];
       if (!r.active) continue;
       const t = r.life / r.maxLife;
       const radius = r.maxRadius * (0.3 + 0.7 * t);
-      ctx.save();
       ctx.globalAlpha = 1 - t;
       if (r.isExplosion) {
         ctx.fillStyle = '#F6C453';
@@ -301,45 +301,47 @@ export class EffectsManager {
       ctx.beginPath();
       ctx.arc(r.x, r.y, radius, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.restore();
     }
 
+    ctx.strokeStyle = '#3B2A2A';
+    ctx.lineWidth = 1.5;
     for (let i = 0; i < this.particles.length; i++) {
       const p = this.particles[i];
       if (!p.active) continue;
       const t = p.life / p.maxLife;
       const sprite = p.spriteKey && this.spriteCache ? this.spriteCache.get(p.spriteKey) : null;
 
-      ctx.save();
       ctx.globalAlpha = 1 - t;
       if (sprite) {
         const s = p.size * (1 - t * 0.35);
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rotation);
         ctx.drawImage(sprite.canvas, -s * 0.5, -s * 0.5, s, s);
+        ctx.rotate(-p.rotation);
+        ctx.translate(-p.x, -p.y);
       } else {
         ctx.fillStyle = p.color;
-        ctx.strokeStyle = '#3B2A2A';
-        ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius * (1 - t * 0.4), 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       }
-      ctx.restore();
     }
 
-    ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4.5;
+    ctx.strokeStyle = UI_TOKENS.colors.brownDeep;
+    let lastScale = -1;
     for (let i = 0; i < this.popups.length; i++) {
       const pop = this.popups[i];
       if (!pop.active) continue;
       const t = pop.life / pop.maxLife;
       ctx.globalAlpha = t > 0.7 ? (1 - t) / 0.3 : 1;
-      ctx.font = `800 ${Math.round(23 * pop.scale)}px ${UI_TOKENS.fontFamily}`;
-      ctx.lineWidth = 4.5;
-      ctx.strokeStyle = UI_TOKENS.colors.brownDeep;
+      if (pop.scale !== lastScale) {
+        lastScale = pop.scale;
+        ctx.font = `800 ${Math.round(23 * pop.scale)}px ${UI_TOKENS.fontFamily}`;
+      }
       ctx.strokeText(pop.text, pop.x, pop.y);
       ctx.fillStyle = pop.color;
       ctx.fillText(pop.text, pop.x, pop.y);

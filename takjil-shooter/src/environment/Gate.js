@@ -38,19 +38,14 @@ export class Gate {
 
     const sprite = this.spriteCache.get('gate');
     if (sprite) {
-      ctx.save();
-      ctx.shadowColor = 'rgba(72, 42, 30, 0.3)';
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetX = 6;
-      ctx.shadowOffsetY = 8;
+      const pad = sprite.pad || 0;
       ctx.drawImage(
         sprite.canvas,
-        this.pos.x - sprite.width * 0.35,
-        this.pos.y - sprite.height * 0.35 + GAME_CONFIG.path.gateSpriteDrop,
-        sprite.width,
-        sprite.height
+        this.pos.x - sprite.width * 0.35 - pad,
+        this.pos.y - sprite.height * 0.35 + GAME_CONFIG.path.gateSpriteDrop - pad,
+        sprite.width + pad * 2,
+        sprite.height + pad * 2
       );
-      ctx.restore();
     }
   }
 }
