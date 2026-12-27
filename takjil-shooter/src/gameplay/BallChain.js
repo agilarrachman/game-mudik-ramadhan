@@ -72,6 +72,19 @@ export class BallChain {
     this.syncPositions();
   }
 
+  advanceAll(dt, speed) {
+    this.animTime += dt;
+    if (this.balls.length === 0) return;
+
+    const delta = speed * dt;
+    for (let i = 0; i < this.balls.length; i++) {
+      this.balls[i].distance += delta;
+    }
+
+    this._updateBallAnimations(dt);
+    this.syncPositions();
+  }
+
   _moveSegments(dt, chainSpeed) {
     const n = this.balls.length;
     if (n === 0) return;
