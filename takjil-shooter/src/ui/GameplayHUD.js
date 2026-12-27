@@ -71,6 +71,10 @@ export class GameplayHUD {
     this.catalogBadgeEl = this.el.querySelector('#hud-catalog-badge');
 
     this._lastEffectKey = '';
+    this._lastScore = -1;
+    this._lastBestScore = -1;
+    this._lastElapsedSec = -1;
+    this._effectFillEls = [];
 
     this.el.querySelector('#btn-hud-pause').addEventListener('click', (e) => {
       e.stopPropagation();
@@ -135,11 +139,27 @@ export class GameplayHUD {
   }
 
   update(score, bestScore, elapsedTime, activeEffects) {
-    this.scoreEl.textContent = score.toLocaleString('id-ID');
-    this.bestEl.textContent = bestScore.toLocaleString('id-ID');
-    this.timeEl.textContent = formatTime(elapsedTime);
+    if (score !== this._lastScore) {
+      this._lastScore = score;
+      this.scoreEl.textContent = score.toLocaleString('id-ID');
+    }
+    if (bestScore !== this._lastBestScore) {
+      this._lastBestScore = bestScore;
+      this.bestEl.textContent = bestScore.toLocaleString('id-ID');
+    }
+    const elapsedSec = Math.max(0, Math.floor(elapsedTime));
+    if (elapsedSec !== this._lastElapsedSec) {
+      this._lastElapsedSec = elapsedSec;
+      this.timeEl.textContent = formatTime(elapsedSec);
+    }
 
-    const effectKey = activeEffects.map((e) => e.type).join(',');
+    if (activeEffects.length === 0 && this._lastEffectKey === '') return;
+
+    let effectKey = '';
+    for (let i = 0; i < activeEffects.length; i++) {
+      effectKey += (i > 0 ? ',' : '') + activeEffects[i].type;
+    }
+
     if (effectKey !== this._lastEffectKey) {
       this._lastEffectKey = effectKey;
       this.effectsEl.innerHTML = activeEffects
@@ -154,8 +174,9 @@ export class GameplayHUD {
         `
         )
         .join('');
+      this._effectFillEls = Array.from(this.effectsEl.querySelectorAll('.effect-bar-fill'));
     } else if (activeEffects.length > 0) {
-      const fills = this.effectsEl.querySelectorAll('.effect-bar-fill');
+      const fills = this._effectFillEls;
       for (let i = 0; i < activeEffects.length && i < fills.length; i++) {
         const ratio = Math.max(0, Math.min(1, activeEffects[i].remaining / activeEffects[i].duration));
         fills[i].style.transform = `scaleX(${ratio})`;

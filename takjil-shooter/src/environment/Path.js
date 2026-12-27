@@ -339,15 +339,20 @@ export class Path {
 
       const drawWidth = Math.max(sprite.width, t.length + 24);
       const drawHeight = sprite.height;
+      const pad = sprite.pad || 0;
+      const padX = pad * (drawWidth / sprite.width);
+      const padY = pad * (drawHeight / sprite.height);
 
       ctx.save();
       ctx.translate(t.x, t.y);
       ctx.rotate(t.angle);
-      ctx.shadowColor = 'rgba(72, 42, 30, 0.28)';
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetX = 6;
-      ctx.shadowOffsetY = 8;
-      ctx.drawImage(sprite.canvas, -drawWidth * 0.5, -drawHeight * 0.5, drawWidth, drawHeight);
+      ctx.drawImage(
+        sprite.canvas,
+        -drawWidth * 0.5 - padX,
+        -drawHeight * 0.5 - padY,
+        drawWidth + padX * 2,
+        drawHeight + padY * 2
+      );
       ctx.restore();
     }
   }

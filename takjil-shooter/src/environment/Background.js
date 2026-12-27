@@ -128,7 +128,7 @@ export class Background {
 
     this._drawCannonCourtyard(ctx);
     this.path.draw(ctx);
-    this.updateAndDraw(0);
+    this._blitOffscreen();
   }
 
   _drawDesktopImage(ctx, img, visLeft, visRight, visTop, visBot) {
@@ -231,7 +231,7 @@ export class Background {
   }
 
   updateAndDraw(dt) {
-    if (!this.mode) return;
+    if (!this.mode || this.mode !== 'menu') return;
     const reduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -241,13 +241,11 @@ export class Background {
 
     this._blitOffscreen();
 
-    if (this.mode === 'menu') {
-      const ctx = this.ctx;
-      const width = this.canvas.width / this.dpr;
-      const height = this.canvas.height / this.dpr;
-      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      this._drawMenuClouds(ctx, width, height, reduced ? 0 : this.time);
-    }
+    const ctx = this.ctx;
+    const width = this.canvas.width / this.dpr;
+    const height = this.canvas.height / this.dpr;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this._drawMenuClouds(ctx, width, height, reduced ? 0 : this.time);
   }
 
   /* ========================================================================
