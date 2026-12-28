@@ -70,17 +70,10 @@
   --radius-xl: 32px;
   --radius-pill: 999px;
 
-  /* Shadows & 3D Depth */
-  --shadow-soft: 0 8px 20px rgba(12, 18, 38, 0.28);
-  --shadow-panel:
-    inset 0 3px 0 rgba(255, 255, 255, 0.85),
-    inset 0 -4px 0 var(--ui-cream-dark),
-    0 7px 0 var(--ui-cream-lip),
-    0 18px 40px rgba(10, 15, 35, 0.48);
-  --shadow-pill-hud:
-    inset 0 2px 0 rgba(255, 255, 255, 0.88),
-    0 4px 0 var(--ui-cream-lip),
-    0 7px 14px rgba(10, 15, 35, 0.28);
+  /* Shadows & 3D Depth (Flat 2D mode) */
+  --shadow-soft: none;
+  --shadow-panel: none;
+  --shadow-pill-hud: none;
 
   /* Typography */
   --font-display: 'Baloo 2', 'Segoe UI', sans-serif;

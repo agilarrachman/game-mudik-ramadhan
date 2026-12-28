@@ -1,5 +1,5 @@
 import { GAME_CONFIG } from '../config/gameConfig.js';
-import { BALL_DIAMETER } from '../config/ballConfig.js';
+import { BALL_METRICS } from '../config/ballConfig.js';
 import { BALL_STATES } from './Ball.js';
 
 export class ProjectilePool {
@@ -48,7 +48,7 @@ export class ProjectilePool {
   }
 
   update(dt, chain, worldWidth, worldHeight, onHit, onTrail) {
-    const hitRadius = BALL_DIAMETER * 0.9;
+    const hitRadius = BALL_METRICS.diameter * 0.9;
     const hitRadiusSq = hitRadius * hitRadius;
 
     for (let i = 0; i < this.pool.length; i++) {
@@ -96,13 +96,14 @@ export class ProjectilePool {
   }
 
   draw(ctx, spriteCache) {
-    const half = BALL_DIAMETER * 0.5;
+    const diameter = BALL_METRICS.diameter;
+    const half = diameter * 0.5;
     for (let i = 0; i < this.pool.length; i++) {
       const p = this.pool[i];
       if (!p.active) continue;
       const sprite = spriteCache.get(`ball_${p.type}`);
       if (sprite) {
-        ctx.drawImage(sprite.canvas, p.x - half, p.y - half, BALL_DIAMETER, BALL_DIAMETER);
+        ctx.drawImage(sprite.canvas, p.x - half, p.y - half, diameter, diameter);
       }
     }
   }

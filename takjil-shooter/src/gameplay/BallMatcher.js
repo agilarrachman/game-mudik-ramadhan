@@ -1,5 +1,5 @@
 import { GAME_CONFIG } from '../config/gameConfig.js';
-import { BALL_SPACING } from '../config/ballConfig.js';
+import { BALL_METRICS } from '../config/ballConfig.js';
 import { BALL_STATES } from './Ball.js';
 
 export class BallMatcher {
@@ -36,6 +36,6 @@ export class BallMatcher {
       return false;
     }
     if (backBall.type !== frontBall.type) return false;
-    return frontBall.distance - backBall.distance <= BALL_SPACING + 2.5;
+    return frontBall.distance - backBall.distance <= BALL_METRICS.spacing + 2.5;
   }
 }

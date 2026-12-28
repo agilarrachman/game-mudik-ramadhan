@@ -1,5 +1,5 @@
 import { GAME_CONFIG } from '../config/gameConfig.js';
-import { BALL_DIAMETER, STANDARD_BALL_TYPES } from '../config/ballConfig.js';
+import { BALL_DIAMETER, BALL_METRICS, STANDARD_BALL_TYPES } from '../config/ballConfig.js';
 
 export class Cannon {
   constructor(spriteCache) {
@@ -128,8 +128,9 @@ export class Cannon {
     if (twin.timer > 0) return;
 
     twin.active = false;
+    const muzzleOffset = GAME_CONFIG.cannon.muzzleOffset * GAME_CONFIG.layout.cannonScale;
     const travel =
-      GAME_CONFIG.cannon.muzzleOffset - (twin.timer + dt) * GAME_CONFIG.cannon.projectileSpeed;
+      muzzleOffset - (twin.timer + dt) * GAME_CONFIG.cannon.projectileSpeed;
     const muzzleX = this.x + Math.cos(twin.angle) * travel;
     const muzzleY = this.y + Math.sin(twin.angle) * travel;
     twin.pool.spawn(muzzleX, muzzleY, twin.angle, twin.type, false, true);
@@ -145,8 +146,9 @@ export class Cannon {
   shoot(projectilePool, chain, effects, isDouble = false) {
     if (!this.canShoot()) return false;
 
-    const muzzleX = this.x + Math.cos(this.angle) * GAME_CONFIG.cannon.muzzleOffset;
-    const muzzleY = this.y + Math.sin(this.angle) * GAME_CONFIG.cannon.muzzleOffset;
+    const muzzleOffset = GAME_CONFIG.cannon.muzzleOffset * GAME_CONFIG.layout.cannonScale;
+    const muzzleX = this.x + Math.cos(this.angle) * muzzleOffset;
+    const muzzleY = this.y + Math.sin(this.angle) * muzzleOffset;
 
     const type = this.activeAmmo.type;
     const spawned = projectilePool.spawn(muzzleX, muzzleY, this.angle, type, false, false);
@@ -154,7 +156,7 @@ export class Cannon {
 
     if (isDouble) {
       this.twin.active = true;
-      this.twin.timer = (BALL_DIAMETER + 6) / GAME_CONFIG.cannon.projectileSpeed;
+      this.twin.timer = (BALL_METRICS.diameter + 6) / GAME_CONFIG.cannon.projectileSpeed;
       this.twin.angle = this.angle;
       this.twin.type = type;
       this.twin.pool = projectilePool;
@@ -178,14 +180,16 @@ export class Cannon {
       this._drawAimGuide(ctx, worldWidth, worldHeight);
     }
 
+    const cs = GAME_CONFIG.layout.cannonScale;
     const recoilFrac =
       this.recoilTimer > 0 ? this.recoilTimer / GAME_CONFIG.cannon.recoilDuration : 0;
-    const recoilOffset = -Math.sin(recoilFrac * Math.PI) * GAME_CONFIG.cannon.recoilDistance;
+    const recoilOffset = -Math.sin(recoilFrac * Math.PI) * GAME_CONFIG.cannon.recoilDistance * cs;
 
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.angle);
     ctx.translate(recoilOffset, 0);
+    ctx.scale(cs, cs);
 
     ctx.save();
     ctx.translate(-42, 0);
@@ -271,8 +275,13 @@ export class Cannon {
   }
 
   _drawAimGuide(ctx, worldWidth, worldHeight) {
+    const cs = GAME_CONFIG.layout.cannonScale;
     const { aimGuideDotSpacing, aimGuideMaxLength, aimGuideRadius, muzzleOffset } =
       GAME_CONFIG.cannon;
+    const scaledMuzzle = muzzleOffset * cs;
+    const scaledSpacing = aimGuideDotSpacing * cs;
+    const scaledRadius = aimGuideRadius * cs;
+    const maxLen = aimGuideMaxLength * Math.max(1, GAME_CONFIG.layout.yScale);
     const cos = Math.cos(this.angle);
     const sin = Math.sin(this.angle);
 
@@ -281,15 +290,15 @@ export class Cannon {
     ctx.strokeStyle = '#3B2A2A';
     ctx.lineWidth = 1.5;
 
-    for (let d = muzzleOffset + 26; d <= aimGuideMaxLength; d += aimGuideDotSpacing) {
+    for (let d = scaledMuzzle + 26 * cs; d <= maxLen; d += scaledSpacing) {
       const px = this.x + cos * d;
       const py = this.y + sin * d;
       if (px < 10 || px > worldWidth - 10 || py < 10 || py > worldHeight - 10) {
         break;
       }
-      ctx.globalAlpha = Math.max(0.2, 0.85 * (1 - d / aimGuideMaxLength));
+      ctx.globalAlpha = Math.max(0.2, 0.85 * (1 - d / maxLen));
       ctx.beginPath();
-      ctx.arc(px, py, aimGuideRadius, 0, Math.PI * 2);
+      ctx.arc(px, py, scaledRadius, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }

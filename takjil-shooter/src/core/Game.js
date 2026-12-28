@@ -1,4 +1,5 @@
 import { GAME_CONFIG } from '../config/gameConfig.js';
+import { setBallScale } from '../config/ballConfig.js';
 import { BOARD_PATH_CONFIG } from '../config/pathConfig.js';
 import { SpriteCache } from './SpriteCache.js';
 import { GameLoop } from './GameLoop.js';
@@ -527,14 +528,68 @@ export class Game {
     this.gameCanvas.height = Math.floor(h * this.dpr);
 
     const isPortrait = h >= w;
-    const topReserve = isPortrait ? GAME_CONFIG.hud.mobileTopReserve : 0;
-    const bottomReserve = isPortrait ? GAME_CONFIG.hud.mobileBottomReserve : 0;
-    const availW = w;
-    const availH = Math.max(200, h - topReserve - bottomReserve);
+    if (isPortrait) {
+      const topReserve = h < 700 ? 94 : 104;
+      const bottomReserve = h < 700 ? 102 : 112;
+      const availW = w;
+      const availH = Math.max(200, h - topReserve - bottomReserve);
 
-    this.scale = Math.min(availW / this.boardWidth, availH / this.boardHeight);
-    this.offsetX = (w - this.boardWidth * this.scale) * 0.5;
-    this.offsetY = topReserve + (availH - this.boardHeight * this.scale) * 0.5;
+      this.boardWidth = GAME_CONFIG.boardWidth;
+      this.scale = availW / this.boardWidth;
+      this.boardHeight = Math.max(GAME_CONFIG.boardHeight, availH / this.scale);
+      this.offsetX = 0;
+      this.offsetY = topReserve + (availH - this.boardHeight * this.scale) * 0.5;
+
+      const xScale = 1.04;
+      const yScale = this.boardHeight / GAME_CONFIG.boardHeight;
+      const ballScale = 1.15;
+      const pathScale = 1.15;
+      const cannonScale = 1.4;
+      const cannonX = BOARD_PATH_CONFIG.cannon.x;
+      const cannonY = 560 * yScale;
+
+      setBallScale(ballScale);
+      Object.assign(GAME_CONFIG.layout, {
+        isPortrait: true,
+        boardWidth: this.boardWidth,
+        boardHeight: this.boardHeight,
+        xScale,
+        yScale,
+        ballScale,
+        pathScale,
+        cannonScale,
+        cannonX,
+        cannonY,
+      });
+
+      this.path.rebuild(xScale, yScale);
+      this.gate.refreshPosition();
+      this.cannon.setPosition(cannonX, cannonY);
+    } else {
+      this.boardWidth = GAME_CONFIG.boardWidth;
+      this.boardHeight = GAME_CONFIG.boardHeight;
+      this.scale = Math.min(w / this.boardWidth, h / this.boardHeight);
+      this.offsetX = (w - this.boardWidth * this.scale) * 0.5;
+      this.offsetY = (h - this.boardHeight * this.scale) * 0.5;
+
+      setBallScale(1);
+      Object.assign(GAME_CONFIG.layout, {
+        isPortrait: false,
+        boardWidth: this.boardWidth,
+        boardHeight: this.boardHeight,
+        xScale: 1,
+        yScale: 1,
+        ballScale: 1,
+        pathScale: 1,
+        cannonScale: 1,
+        cannonX: BOARD_PATH_CONFIG.cannon.x,
+        cannonY: BOARD_PATH_CONFIG.cannon.y,
+      });
+
+      this.path.rebuild(1, 1);
+      this.gate.refreshPosition();
+      this.cannon.setPosition(BOARD_PATH_CONFIG.cannon.x, BOARD_PATH_CONFIG.cannon.y);
+    }
 
     this.input.setTransform(
       this.scale,

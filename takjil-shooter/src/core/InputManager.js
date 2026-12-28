@@ -59,9 +59,9 @@ export class InputManager {
   }
 
   _isInCannonSwapZone(vx, vy) {
-    const dx = vx - BOARD_PATH_CONFIG.cannon.x;
-    const dy = vy - BOARD_PATH_CONFIG.cannon.y;
-    const r = GAME_CONFIG.cannon.swapZoneRadius;
+    const dx = vx - GAME_CONFIG.layout.cannonX;
+    const dy = vy - GAME_CONFIG.layout.cannonY;
+    const r = GAME_CONFIG.cannon.swapZoneRadius * GAME_CONFIG.layout.cannonScale;
     return dx * dx + dy * dy <= r * r;
   }
 

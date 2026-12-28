@@ -24,27 +24,30 @@ export class Gate {
   }
 
   draw(ctx) {
+    const ps = GAME_CONFIG.layout.pathScale;
     if (this.dangerRatio > 0.78) {
       const pulse = 0.5 + 0.5 * Math.sin(this.pulseTime);
       ctx.save();
       ctx.strokeStyle = '#D8503F';
-      ctx.lineWidth = 3 + pulse * 3;
+      ctx.lineWidth = (3 + pulse * 3) * ps;
       ctx.globalAlpha = 0.35 + pulse * 0.45;
       ctx.beginPath();
-      ctx.arc(this.pos.x, this.pos.y, 44 + pulse * 8, 0, Math.PI * 2);
+      ctx.arc(this.pos.x, this.pos.y, (44 + pulse * 8) * ps, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
 
     const sprite = this.spriteCache.get('gate');
     if (sprite) {
-      const pad = sprite.pad || 0;
+      const pad = (sprite.pad || 0) * ps;
+      const w = sprite.width * ps;
+      const h = sprite.height * ps;
       ctx.drawImage(
         sprite.canvas,
-        this.pos.x - sprite.width * 0.35 - pad,
-        this.pos.y - sprite.height * 0.35 + GAME_CONFIG.path.gateSpriteDrop - pad,
-        sprite.width + pad * 2,
-        sprite.height + pad * 2
+        this.pos.x - w * 0.35 - pad,
+        this.pos.y - h * 0.35 + GAME_CONFIG.path.gateSpriteDrop * ps - pad,
+        w + pad * 2,
+        h + pad * 2
       );
     }
   }

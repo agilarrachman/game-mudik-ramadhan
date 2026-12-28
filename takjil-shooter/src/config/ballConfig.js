@@ -2,6 +2,20 @@ export const BALL_RADIUS = 24;
 export const BALL_DIAMETER = BALL_RADIUS * 2;
 export const BALL_SPACING = BALL_DIAMETER;
 
+export const BALL_METRICS = {
+  scale: 1,
+  radius: BALL_RADIUS,
+  diameter: BALL_DIAMETER,
+  spacing: BALL_SPACING,
+};
+
+export function setBallScale(scale = 1) {
+  BALL_METRICS.scale = scale;
+  BALL_METRICS.radius = BALL_RADIUS * scale;
+  BALL_METRICS.diameter = BALL_DIAMETER * scale;
+  BALL_METRICS.spacing = BALL_SPACING * scale;
+}
+
 export const STANDARD_BALL_TYPES = [
   {
     id: 'kurma',

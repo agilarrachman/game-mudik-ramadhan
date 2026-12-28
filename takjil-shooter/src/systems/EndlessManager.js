@@ -1,5 +1,5 @@
 import { GAME_CONFIG } from '../config/gameConfig.js';
-import { BALL_SPACING } from '../config/ballConfig.js';
+import { BALL_METRICS } from '../config/ballConfig.js';
 
 export class EndlessManager {
   constructor(path, difficultyManager, spawner, chain) {
@@ -28,7 +28,7 @@ export class EndlessManager {
   getChainLengthRatio() {
     const gateDist = this.path.getGateDistance();
     if (gateDist <= 0) return 0;
-    return (this.chain.balls.length * BALL_SPACING) / gateDist;
+    return (this.chain.balls.length * BALL_METRICS.spacing) / gateDist;
   }
 
   update(dt, effectiveSpeed, isRewinding, rewindOffset, onGameOverFinished) {

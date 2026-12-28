@@ -1,6 +1,6 @@
 import { GAME_CONFIG } from '../config/gameConfig.js';
 import { POWERUP_CONFIG } from '../config/powerUpConfig.js';
-import { BALL_DIAMETER, BALL_RADIUS, BALL_SPACING } from '../config/ballConfig.js';
+import { BALL_METRICS } from '../config/ballConfig.js';
 import { Ball, BALL_STATES } from './Ball.js';
 
 export class BallChain {
@@ -26,7 +26,7 @@ export class BallChain {
 
   hasGap() {
     for (let i = 1; i < this.balls.length; i++) {
-      if (this.balls[i].distance - this.balls[i - 1].distance > BALL_SPACING + 0.5) {
+      if (this.balls[i].distance - this.balls[i - 1].distance > BALL_METRICS.spacing + 0.5) {
         return true;
       }
     }
@@ -98,7 +98,7 @@ export class BallChain {
     let segCount = 0;
     let segStart = 0;
     for (let i = 1; i < n; i++) {
-      if (this.balls[i].distance - this.balls[i - 1].distance > BALL_SPACING + 0.5) {
+      if (this.balls[i].distance - this.balls[i - 1].distance > BALL_METRICS.spacing + 0.5) {
         this._segStarts[segCount] = segStart;
         this._segEnds[segCount] = i - 1;
         segCount++;
@@ -122,7 +122,7 @@ export class BallChain {
         const sStart = this._segStarts[s];
         const sEnd = this._segEnds[s];
         const prevEnd = this._segEnds[s - 1];
-        const minLeadDist = this.balls[prevEnd].distance + BALL_SPACING;
+        const minLeadDist = this.balls[prevEnd].distance + BALL_METRICS.spacing;
         const currentLeadDist = this.balls[sStart].distance;
         const targetLeadDist = currentLeadDist - pullDelta;
 
@@ -144,7 +144,7 @@ export class BallChain {
     }
 
     for (let i = 1; i < n; i++) {
-      const minDist = this.balls[i - 1].distance + BALL_SPACING;
+      const minDist = this.balls[i - 1].distance + BALL_METRICS.spacing;
       if (this.balls[i].distance < minDist) {
         this.balls[i].distance = minDist;
       }
@@ -159,7 +159,7 @@ export class BallChain {
         b.insertTimer += dt;
         const t = Math.min(1, b.insertTimer / b.insertDuration);
         const easeOut = 1 - (1 - t) * (1 - t);
-        b.visualOffset = -BALL_SPACING * (1 - easeOut);
+        b.visualOffset = -BALL_METRICS.spacing * (1 - easeOut);
         if (t >= 1) {
           b.visualOffset = 0;
           b.state = BALL_STATES.NORMAL;
@@ -199,12 +199,12 @@ export class BallChain {
     const dot = dx * target.tx + dy * target.ty;
     let insertIdx = dot >= 0 ? hitIdx + 1 : hitIdx;
 
-    let newDistance = insertIdx === hitIdx + 1 ? target.distance + BALL_SPACING : target.distance;
+    let newDistance = insertIdx === hitIdx + 1 ? target.distance + BALL_METRICS.spacing : target.distance;
 
-    if (this.path.isUnderTunnel(newDistance, BALL_RADIUS)) {
+    if (this.path.isUnderTunnel(newDistance, BALL_METRICS.radius)) {
       const altIdx = insertIdx === hitIdx + 1 ? hitIdx : hitIdx + 1;
-      const altDist = altIdx === hitIdx + 1 ? target.distance + BALL_SPACING : target.distance;
-      if (!this.path.isUnderTunnel(altDist, BALL_RADIUS)) {
+      const altDist = altIdx === hitIdx + 1 ? target.distance + BALL_METRICS.spacing : target.distance;
+      if (!this.path.isUnderTunnel(altDist, BALL_METRICS.radius)) {
         insertIdx = altIdx;
         newDistance = altDist;
       } else {
@@ -221,7 +221,7 @@ export class BallChain {
     this.balls.splice(insertIdx, 0, newBall);
 
     for (let i = insertIdx + 1; i < this.balls.length; i++) {
-      const minAllowed = this.balls[i - 1].distance + BALL_SPACING;
+      const minAllowed = this.balls[i - 1].distance + BALL_METRICS.spacing;
       if (this.balls[i].distance < minAllowed) {
         this.balls[i].distance = minAllowed;
         this.balls[i].state = BALL_STATES.INSERTING;
@@ -284,8 +284,8 @@ export class BallChain {
     const balls = this.balls;
     for (let i = 0; i < balls.length; i++) {
       const b = balls[i];
-      if (this.path.isUnderTunnel(b.distance, -BALL_RADIUS * 0.35)) continue;
-      const entryFade = b.distance < 0 ? Math.max(0, 1 + b.distance / BALL_RADIUS) : 1;
+      if (this.path.isUnderTunnel(b.distance, -BALL_METRICS.radius * 0.35)) continue;
+      const entryFade = b.distance < 0 ? Math.max(0, 1 + b.distance / BALL_METRICS.radius) : 1;
       if (entryFade <= 0) continue;
       const alpha = b.alpha * entryFade;
       const sprite = spriteCache.get(`ball_${b.type}`);
@@ -297,23 +297,23 @@ export class BallChain {
       }
 
       const pulse = b.isSpecial ? 1 + 0.045 * Math.sin(animTime * 4.5 + b.pulsePhase) : 1;
-      const size = BALL_DIAMETER * b.scale * pulse;
+      const size = BALL_METRICS.diameter * b.scale * pulse;
       const half = size * 0.5;
       ctx.drawImage(sprite.canvas, b.x - half, b.y - half, size, size);
 
       if (b.isSpecial && alpha > 0.25) {
         const ring = spriteCache.get('special_ring');
         if (ring) {
-          const rSize = (BALL_DIAMETER + 4) * b.scale * pulse;
+          const rSize = (BALL_METRICS.diameter + 4 * BALL_METRICS.scale) * b.scale * pulse;
           ctx.drawImage(ring.canvas, b.x - rSize * 0.5, b.y - rSize * 0.5, rSize, rSize);
         }
         const badge = spriteCache.get(`badge_${b.specialType}`);
         if (badge) {
-          const bSize = badge.width * b.scale;
+          const bSize = badge.width * b.scale * BALL_METRICS.scale;
           ctx.drawImage(
             badge.canvas,
-            b.x + BALL_RADIUS * 0.56 - bSize * 0.5,
-            b.y - BALL_RADIUS * 0.56 - bSize * 0.5,
+            b.x + BALL_METRICS.radius * 0.56 - bSize * 0.5,
+            b.y - BALL_METRICS.radius * 0.56 - bSize * 0.5,
             bSize,
             bSize
           );
@@ -321,11 +321,11 @@ export class BallChain {
         if (Math.sin(animTime * 2.6 + b.pulsePhase) > 0.93) {
           const glint = spriteCache.get('particle_star');
           if (glint) {
-            const gSize = 14 * b.scale;
+            const gSize = 14 * b.scale * BALL_METRICS.scale;
             ctx.drawImage(
               glint.canvas,
-              b.x - BALL_RADIUS * 0.65 - gSize * 0.5,
-              b.y - BALL_RADIUS * 0.65 - gSize * 0.5,
+              b.x - BALL_METRICS.radius * 0.65 - gSize * 0.5,
+              b.y - BALL_METRICS.radius * 0.65 - gSize * 0.5,
               gSize,
               gSize
             );

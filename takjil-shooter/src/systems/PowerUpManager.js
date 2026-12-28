@@ -1,4 +1,4 @@
-import { BALL_SPACING } from '../config/ballConfig.js';
+import { BALL_METRICS } from '../config/ballConfig.js';
 import { POWERUP_CONFIG, SPECIAL_BALL_TYPES } from '../config/powerUpConfig.js';
 
 export class PowerUpManager {
@@ -89,7 +89,7 @@ export class PowerUpManager {
       this.rewindTimer += dt;
       const t = Math.min(1, this.rewindTimer / POWERUP_CONFIG.rewind.duration);
       const easeOut = 1 - (1 - t) * (1 - t);
-      const totalDist = POWERUP_CONFIG.rewind.ballsDistance * BALL_SPACING;
+      const totalDist = POWERUP_CONFIG.rewind.ballsDistance * BALL_METRICS.spacing;
       const targetOffset = -totalDist * easeOut;
       rewindDelta = targetOffset - this.rewindPrevOffset;
       this.rewindPrevOffset = targetOffset;
