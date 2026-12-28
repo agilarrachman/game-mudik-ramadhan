@@ -6,6 +6,23 @@ export class MainMenu {
     this.el.innerHTML = `
       <div class="menu-decor" aria-hidden="true">
         <div class="decor-layer decor-bunting">
+          <svg class="bunting-svg-mobile" viewBox="0 0 400 52" preserveAspectRatio="xMidYMin meet">
+            <g stroke="#3D231B" stroke-width="2" stroke-linejoin="round">
+              <path d="M8 6.3 L28 11.2 L18 35.2 Z" fill="#E4432F"></path>
+              <path d="M41 13.8 L61 16.7 L51 40.7 Z" fill="#FFC233"></path>
+              <path d="M74 18.0 L94 18.9 L84 42.9 Z" fill="#4CC417"></path>
+              <path d="M107 18.9 L127 17.9 L117 42.9 Z" fill="#1291F4"></path>
+              <path d="M140 16.6 L160 13.6 L150 40.6 Z" fill="#F6E7D0"></path>
+              <path d="M173 11.0 L193 6.0 L183 35.0 Z" fill="#E4432F"></path>
+              <path d="M206 5.7 L226 10.8 L216 34.8 Z" fill="#FFC233"></path>
+              <path d="M239 13.4 L259 16.5 L249 40.5 Z" fill="#4CC417"></path>
+              <path d="M272 17.8 L292 18.9 L282 42.9 Z" fill="#1291F4"></path>
+              <path d="M305 19.0 L325 18.1 L315 43.0 Z" fill="#F6E7D0"></path>
+              <path d="M338 16.8 L358 14.0 L348 40.8 Z" fill="#E4432F"></path>
+              <path d="M371 11.4 L391 6.6 L381 35.4 Z" fill="#FFC233"></path>
+            </g>
+            <path d="M0 4 Q100 34 200 4 Q300 34 400 4" fill="none" stroke="#5C392E" stroke-width="3"></path>
+          </svg>
           <svg class="bunting-svg" viewBox="0 0 1200 72" preserveAspectRatio="xMidYMin slice">
             <path d="M0,12 Q150,40 300,14 T600,14 T900,14 T1200,12" fill="none" stroke="#5C392E" stroke-width="3.5" stroke-linecap="round"/>
             <polygon points="35,19 63,24 44,48" fill="#E4432F" stroke="#5C392E" stroke-width="2.2" stroke-linejoin="round"/>
