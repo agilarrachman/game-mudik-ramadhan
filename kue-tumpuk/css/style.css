@@ -1,11 +1,12 @@
 :root{
-        --mint:#bfe8d2; --mint-deep:#9adbb9; --mint-soft:#dff6e9;
-        --cream:#fff7e6; --cream-deep:#ffedbe;
-        --brown:#6b4226; --brown-dark:#4a2c14; --ink:#43302a;
-        --gold:#f5a623; --gold-soft:#ffd66e; --peach:#ffb38a; --pink:#ffb7c9;
-        --green:#58b368; --green-dark:#3d8b4f;
-        --card:#fffdf6;
-        --shadow:0 6px 0 rgba(107,66,38,.18);
+        /* Bubble Shooter Ramadan palette: warm cream sky, wood brown,
+           leaf green primary, honey gold secondary */
+        --cream:#fdf6d8; --cream-soft:#fffaf0; --cream-deep:#f3dfae;
+        --wood:#a9743f; --wood-dark:#7a4a21; --ink:#6b3f1d; --muted:#7a5a35;
+        --gold:#ffb52e; --gold-soft:#ffe29a; --gold-deep:#c98a1e;
+        --green:#74a83a; --green-light:#9cc95c; --green-dark:#557d28;
+        --sticker:0 0 0 3px rgba(255,250,240,.9);
+        --shadow:0 5px 12px rgba(122,74,43,.28);
       }
       *{ box-sizing:border-box; }
       html,body{ margin:0; padding:0; }
@@ -15,87 +16,171 @@
       }
       body{
         font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
-        background:
-          radial-gradient(circle at 12% 8%, rgba(255,255,255,.55) 0 90px, transparent 91px),
-          radial-gradient(circle at 88% 14%, rgba(255,255,255,.4) 0 70px, transparent 71px),
-          linear-gradient(180deg,#cdeeda 0%, var(--mint) 55%, var(--mint-deep) 100%);
+        background:linear-gradient(180deg,#dff0da 0%,#f7f3cf 42%,#fdf6d8 68%,#f3dfae 100%);
         min-height:100vh; overflow-x:hidden;
         -webkit-tap-highlight-color:transparent;
         touch-action:manipulation; overscroll-behavior:none;
       }
       button{ font-family:inherit; cursor:pointer; touch-action:manipulation; }
       button, [role="button"]{ min-height:2.25rem; }
+      button:focus-visible{ outline:3px solid var(--green); outline-offset:2px; }
       .card, .icon-btn, .evo, .overlay, .modal-back{ touch-action:manipulation; }
       canvas#game, .board-frame{ touch-action:none; }
 
-      /* ---------- decorative sky ornaments ---------- */
+      /* ---------- background: soft hills + hanging lanterns ----------
+         Only two lanterns per side (gold + diamond on the left,
+         brown + green on the right), cropped from the kawaii Ramadan
+         lantern sheet. Nothing hangs behind the title. They sit
+         behind the game (z-index 0, pointer-events none) and sway
+         gently from their strings, shrinking with the window so the
+         pair on each side always fits beside the title. */
       .sky{ position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
-      .sky svg{ position:absolute; }
-      .sky .moon{ top:18px; right:4vw; width:64px; opacity:.9; animation:bob 5s ease-in-out infinite; }
-      .sky .star1{ top:90px; left:5vw; width:26px; animation:twinkle 2.6s ease-in-out infinite; }
-      .sky .star2{ top:170px; right:9vw; width:20px; animation:twinkle 3.2s ease-in-out infinite .6s; }
-      .sky .star3{ top:300px; left:2.5vw; width:18px; animation:twinkle 2.2s ease-in-out infinite 1.1s; }
-      .sky .lant1{ top:0; left:9vw; width:44px; animation:sway 4.5s ease-in-out infinite; transform-origin:top center; }
-      .sky .lant2{ top:0; right:16vw; width:36px; animation:sway 5.2s ease-in-out infinite .8s; transform-origin:top center; }
-      .sky .ket1{ bottom:110px; left:3vw; width:40px; opacity:.85; animation:bob 6s ease-in-out infinite .5s; }
-      .sky .ket2{ bottom:180px; right:3vw; width:34px; opacity:.8; animation:bob 7s ease-in-out infinite 1.2s; }
-      @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-9px);} }
-      @keyframes sway{ 0%,100%{ transform:rotate(4deg);} 50%{ transform:rotate(-4deg);} }
-      @keyframes twinkle{ 0%,100%{ opacity:.35; transform:scale(.85);} 50%{ opacity:1; transform:scale(1.12);} }
+      .sky::before,.sky::after{
+        content:""; position:absolute; bottom:-110px; width:72vw; height:210px;
+        border-radius:50%;
+      }
+      .sky::before{ left:-18vw; background:rgba(143,174,79,.22); }
+      .sky::after{ right:-18vw; bottom:-130px; background:rgba(217,154,31,.18); }
+      .sky img{ position:absolute; height:auto; transform-origin:top center; user-select:none; -webkit-user-drag:none; }
+      .sky .lant-gold{ top:0; left:1.6vw; width:min(78px,8vw); animation:sway 4.6s ease-in-out infinite; }
+      .sky .lant-diamond{ top:0; left:10vw; width:min(58px,6vw); animation:sway 5s ease-in-out infinite .4s; }
+      .sky .lant-brown{ top:0; right:10vw; width:min(52px,5.4vw); animation:sway 4.8s ease-in-out infinite 1.2s; }
+      .sky .lant-green{ top:0; right:1.6vw; width:min(74px,7.6vw); animation:sway 5.3s ease-in-out infinite .8s; }
+      @keyframes sway{ 0%,100%{ transform:rotate(2.6deg);} 50%{ transform:rotate(-2.6deg);} }
       @media (max-width:760px){
-        .sky .lant1{ left:auto; right:2vw; width:30px; }
-        .sky .lant2,.sky .ket1{ display:none; }
-        .sky .moon{ display:none; }
-        .sky .star1{ left:auto; right:14vw; top:120px; }
-        .sky .star2{ display:none; }
+        .sky .lant-gold{ left:4px; width:36px; }
+        .sky .lant-diamond{ left:44px; width:29px; }
+        .sky .lant-brown{ right:44px; width:27px; }
+        .sky .lant-green{ right:4px; width:35px; }
+      }
+      @media (max-width:380px){
+        .sky .lant-gold{ left:2px; width:30px; }
+        .sky .lant-diamond{ left:35px; width:24px; }
+        .sky .lant-brown{ right:35px; width:23px; }
+        .sky .lant-green{ right:2px; width:29px; }
       }
 
       /* ---------- layout ---------- */
-      .wrap{ position:relative; z-index:1; max-width:1060px; margin:0 auto; padding:14px 12px 26px; }
-      header{ text-align:center; margin:2px 0 10px; }
+      .wrap{ position:relative; z-index:1; max-width:1060px; margin:0 auto; padding:16px 12px 26px; }
+      header{ text-align:center; margin:2px 0 14px; }
+      /* Game-logo title: chunky rounded letters coloured exactly
+         like the Suara / Jeda / Atur pill buttons — the same cream
+         radial fill, brown-ink outline and gold bottom edge — so
+         the title harmonises with the rest of the UI. The thick
+         outline merges letter to letter like a sticker. The letters sit on a
+         wooden sign again — same wood recipe as the side trays
+         and evolution bar, cream sticker rim, plank seams and
+         gold pegs — so the title pops off the pale sky.
+         Each letter is its own span, tilted a touch off baseline;
+         the outline is a stroked copy of the glyph behind the
+         gradient fill (data-l), so the fill is never eaten. */
       header h1{
-        font-family:"Fredoka",sans-serif; font-weight:700; margin:0;
-        font-size:clamp(26px,5.4vw,42px); letter-spacing:.5px; color:var(--brown-dark);
-        text-shadow:0 2px 0 #fff, 0 5px 0 rgba(107,66,38,.15);
+        position:relative; display:inline-block;
+        font-family:"Titan One","Fredoka",sans-serif; font-weight:400; margin:0;
+        font-size:clamp(40px,6.4vw,64px); line-height:1; letter-spacing:-.02em;
+        padding:15px 34px 13px; transform:rotate(-1.2deg);
+        border:3px solid var(--wood-dark); border-radius:24px;
+        background:
+          repeating-linear-gradient(0deg,transparent 0 30px,rgba(74,44,20,.16) 30px 32px),
+          repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 7px,transparent 7px 14px),
+          linear-gradient(180deg,#b07f47,#8a5a2b);
+        box-shadow:var(--sticker),0 12px 24px rgba(122,74,43,.35),
+          inset 0 2px 0 rgba(255,255,255,.3),inset 0 0 0 2px rgba(255,233,184,.28);
       }
-      header h1 .accent{ color:#e07b1f; }
-      header p{ margin:3px 0 0; font-weight:800; color:#5d7a68; font-size:clamp(12px,2.6vw,15px); }
+      /* gold pegs nailing the sign, same as the board frame corners */
+      header h1::before,header h1::after{
+        content:""; position:absolute; top:8px; width:9px; height:9px; border-radius:50%;
+        background:radial-gradient(circle at 35% 30%,#ffe29a,#c98a1e);
+        box-shadow:inset 0 0 0 1.5px rgba(122,74,43,.6);
+      }
+      header h1::before{ left:11px; }
+      header h1::after{ right:11px; }
+      /* The span's own glyph is transparent and only sizes the box:
+         ::before is the brown outline silhouette, ::after (above it)
+         carries the cream fill. Putting the gradient on
+         the span itself would paint it under the outline layer.
+         The gold drop-shadow under each letter mirrors the pill
+         buttons' 0 4px 0 gold-deep bottom edge. */
+      header h1 .ll{
+        position:relative; display:inline-block;
+        transform:rotate(var(--r,0deg)) translateY(var(--y,0));
+        color:transparent; -webkit-text-fill-color:transparent;
+        filter:drop-shadow(0 .05em 0 var(--gold-deep));
+      }
+      header h1 .ll::before{
+        content:attr(data-l); position:absolute; left:0; top:0;
+        color:var(--ink); -webkit-text-fill-color:var(--ink);
+        -webkit-text-stroke:.18em var(--ink);
+      }
+      /* fill = the exact .icon-btn recipe (Suara / Jeda / Atur):
+         cream radial from #fffdf4 through #fdf0cd to #f3dfae,
+         with the buttons' soft white top highlight */
+      header h1 .ll::after{
+        content:attr(data-l); position:absolute; left:0; top:0; z-index:1;
+        background:
+          radial-gradient(120% 55% at 50% -10%,rgba(255,255,255,.95) 0 30%,rgba(255,255,255,0) 62%),
+          radial-gradient(circle at 35% 28%,#fffdf4,#fdf0cd 60%,#f3dfae);
+        -webkit-background-clip:text; background-clip:text;
+        color:transparent; -webkit-text-fill-color:transparent;
+      }
+      header h1 .ll.cap{ font-size:1.14em; }
+      header h1 .logo-space{ display:inline-block; width:.3em; }
+      header p{
+        display:table; margin:11px auto 0; padding:3px 16px; border-radius:99px;
+        background:rgba(255,250,240,.92); box-shadow:inset 0 0 0 2px rgba(169,116,63,.55),0 2px 8px rgba(122,74,43,.2);
+        font-weight:900; color:var(--green-dark); font-size:clamp(12px,2.6vw,14.5px);
+      }
 
-      .stage-row{ display:flex; gap:12px; justify-content:center; align-items:stretch; }
+      .stage-row{ display:flex; gap:14px; justify-content:center; align-items:flex-start; }
+      /* side panels are wooden trays holding cream slots (reference toolbar) */
       .panel{
-        width:118px; flex:0 0 118px; display:flex; flex-direction:column; gap:10px;
+        width:134px; flex:0 0 134px; display:flex; flex-direction:column; gap:10px;
+        padding:11px; border-radius:22px; border:3px solid var(--wood-dark);
+        background:
+          repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 7px,transparent 7px 14px),
+          linear-gradient(180deg,#a9743f,#8a5a2b);
+        box-shadow:var(--sticker),0 10px 22px rgba(122,74,43,.3),inset 0 2px 0 rgba(255,255,255,.3);
       }
       .card{
-        background:var(--card); border:3px solid var(--brown); border-radius:18px;
-        box-shadow:var(--shadow); padding:9px 8px; text-align:center;
+        background:linear-gradient(180deg,#fffdf4,#fdf3d3);
+        border-radius:16px; padding:9px 8px; text-align:center;
+        box-shadow:inset 0 0 0 2px rgba(169,116,63,.65),inset 0 2px 0 #fff,0 4px 9px rgba(74,44,20,.25);
       }
       .card .label{
-        font-family:"Fredoka",sans-serif; font-weight:600; font-size:12px; letter-spacing:1.2px;
-        color:#a0714a; text-transform:uppercase; margin-bottom:4px;
+        font-size:10px; font-weight:900; letter-spacing:.14em; text-transform:uppercase;
+        color:#6d8f35; margin-bottom:3px;
       }
       .card .value{
-        font-family:"Fredoka",sans-serif; font-weight:700; font-size:26px; line-height:1;
-        color:var(--brown-dark);
+        font-family:"Fredoka",sans-serif; font-weight:700; font-size:26px; line-height:1.05;
+        color:var(--ink); text-shadow:0 1.5px 0 #f0d9a0;
       }
       .card .value.small{ font-size:20px; }
       #nextCanvas{ display:block; margin:0 auto; }
+      #nextName{ font-weight:900; font-size:12.5px; color:var(--muted); }
+      /* pill buttons, same recipe as Bubble Shooter Ramadan */
       .icon-btn{
         display:flex; align-items:center; justify-content:center; gap:8px;
-        background:var(--card); border:3px solid var(--brown); border-radius:16px;
-        box-shadow:0 4px 0 rgba(107,66,38,.2); padding:10px 14px;
-        font-family:"Fredoka",sans-serif; font-weight:600; font-size:14px; color:var(--brown-dark);
-        transition:transform .08s ease, box-shadow .08s ease;
+        background:radial-gradient(circle at 35% 28%,#fffdf4,#fdf0cd 60%,#f3dfae);
+        border:none; border-radius:99px; padding:10px 14px;
+        box-shadow:0 4px 0 var(--gold-deep),inset 0 0 0 2px rgba(169,116,63,.7),inset 0 2px 3px rgba(255,255,255,.7);
+        font-family:"Fredoka",sans-serif; font-weight:600; font-size:14.5px; color:var(--ink);
+        transition:transform .1s ease, box-shadow .1s ease;
       }
-      .icon-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 rgba(107,66,38,.2); }
+      .icon-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--gold-deep),inset 0 0 0 2px rgba(169,116,63,.7); }
       .icon-btn svg{ width:21px; height:21px; flex:0 0 auto; }
+      #shakeBtn{
+        background:linear-gradient(180deg,var(--gold-soft),var(--gold));
+        box-shadow:0 4px 0 var(--gold-deep),0 6px 12px rgba(122,74,43,.3),inset 0 0 0 2px rgba(169,116,63,.55),inset 0 2px 3px rgba(255,255,255,.65);
+      }
+      #shakeBtn:active{ box-shadow:0 1px 0 var(--gold-deep),inset 0 0 0 2px rgba(169,116,63,.55); }
       /* hamburger menu: desktop keeps the three buttons inline
          (wrapper is transparent), the hamburger itself only
          appears on phones (see the mobile media query). */
       .menu-btn{ display:none; }
       .menu-group{ display:contents; }
       .icon-btn.off{ opacity:.55; }
-      .icon-btn:disabled{ opacity:.55; cursor:not-allowed; }
-      .icon-btn:disabled:active{ transform:none; box-shadow:0 4px 0 rgba(107,66,38,.2); }
+      .icon-btn:disabled{ opacity:.55; cursor:not-allowed; filter:saturate(.4); }
+      .icon-btn:disabled:active{ transform:none; }
       #shakeLabel{ font-variant-numeric:tabular-nums; white-space:nowrap; }
       @keyframes boardShake{
         0%,100%{ transform:translate(0,0) rotate(0); }
@@ -107,62 +192,283 @@
       }
       .board-shell.shaking{ animation:boardShake .55s ease; }
       .combo-card{ transition:transform .15s ease; }
-      .combo-card.hot{ background:#fff3cf; border-color:#d98a06; transform:scale(1.05); }
-      .combo-card .value{ color:#d98a06; }
-      /* ---------- game container ---------- */
+      .combo-card.hot{
+        background:linear-gradient(180deg,#fff3cf,#ffe29a);
+        box-shadow:inset 0 0 0 2.5px rgba(217,154,31,.9),0 4px 10px rgba(122,74,43,.3);
+        transform:scale(1.05);
+      }
+      .combo-card .value{ color:#e09a10; }
+      /* ---------- game container: wooden task-board frame ---------- */
       .board-shell{
         position:relative; flex:0 1 auto; width:100%; max-width:400px;
-        background:linear-gradient(180deg,#a4713d, #8a5a2b);
-        border-radius:26px; padding:10px;
-        box-shadow:0 10px 0 rgba(74,44,20,.25), 0 22px 34px rgba(74,44,20,.18);
-      }
-      .board-frame{
-        position:relative; border-radius:18px; overflow:hidden;
         background:
-          radial-gradient(circle at 20% 12%, rgba(255,255,255,.5) 0 46px, transparent 47px),
-          linear-gradient(180deg,#fffaf0 0%, var(--cream) 60%, var(--cream-deep) 100%);
-        border:3px solid var(--brown-dark);
+          repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 7px,transparent 7px 14px),
+          linear-gradient(180deg,#a9743f,#8a5a2b);
+        border:3px solid var(--wood-dark); border-radius:28px; padding:11px;
+        box-shadow:var(--sticker),0 14px 30px rgba(122,74,43,.38),inset 0 2px 0 rgba(255,255,255,.3);
+      }
+      /* pegs on the frame corners */
+      .board-shell::before,.board-shell::after{
+        content:""; position:absolute; top:5px; width:9px; height:9px; border-radius:50%; z-index:6;
+        background:radial-gradient(circle at 35% 30%,#ffe29a,#c98a1e);
+        box-shadow:inset 0 0 0 1.5px rgba(122,74,43,.6);
+      }
+      .board-shell::before{ left:14px; }
+      .board-shell::after{ right:14px; }
+      .board-frame{
+        position:relative; border-radius:19px; overflow:hidden;
+        background:
+          radial-gradient(rgba(169,116,63,.13) 1.5px,transparent 1.7px),
+          linear-gradient(180deg,#fffaf0 0%,#fdf3d3 62%,#f7e3b2 100%);
+        background-size:22px 22px,100% 100%;
+        box-shadow:inset 0 0 0 2.5px rgba(169,116,63,.75),inset 0 3px 10px rgba(122,74,43,.22);
         touch-action:none; user-select:none; -webkit-user-select:none;
       }
       canvas#game{ display:block; width:100%; height:auto; }
 
+      /* overlays float as a cream panel inside the board, like Bubble Shooter */
       .overlay{
-        position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
-        justify-content:center; gap:12px; text-align:center; padding:20px;
-        background:rgba(255,247,230,.88); backdrop-filter:blur(2px); z-index:5;
+        position:absolute; inset:16px; display:flex; flex-direction:column; align-items:center;
+        justify-content:center; gap:13px; text-align:center; padding:22px 20px; z-index:5;
+        background:linear-gradient(180deg,rgba(255,253,244,.97),rgba(253,243,211,.97));
+        border:3px solid var(--wood); border-radius:26px;
+        box-shadow:0 16px 36px rgba(122,74,43,.4),inset 0 2px 0 #fff;
       }
       .overlay[hidden]{ display:none; }
       .overlay h2{
-        font-family:"Fredoka",sans-serif; font-weight:700; margin:0;
-        font-size:clamp(24px,6vw,34px); color:var(--brown-dark);
+        font-family:"Fredoka",sans-serif; font-weight:700; margin:0; line-height:1.12;
+        font-size:clamp(24px,6vw,33px); color:var(--ink); text-shadow:0 2.5px 0 #f0d9a0;
       }
-      .overlay p{ margin:0; font-weight:800; color:#7a5c3e; max-width:300px; font-size:15px; line-height:1.45; }
+      .overlay p{ margin:0; font-weight:800; color:var(--muted); max-width:300px; font-size:14.5px; line-height:1.5; }
       .overlay .final-score{
-        font-family:"Fredoka",sans-serif; font-weight:700; font-size:44px; color:#e07b1f; line-height:1;
+        font-family:"Fredoka",sans-serif; font-weight:700; font-size:52px; color:#e09a10; line-height:1;
+        text-shadow:0 2.5px 0 #f0d9a0;
       }
-      .overlay .final-best{ font-weight:900; color:#8a6a45; font-size:14px; }
+      .overlay .final-best{ font-weight:900; color:var(--muted); font-size:14px; margin-top:4px; }
       .big-btn{
-        font-family:"Fredoka",sans-serif; font-weight:700; font-size:20px; letter-spacing:.5px;
-        color:#fff; background:linear-gradient(180deg,#ffb03a,#f08c0a);
-        border:3px solid var(--brown-dark); border-radius:999px; padding:13px 34px; min-height:52px;
-        box-shadow:0 6px 0 #b96a04, 0 10px 16px rgba(185,106,4,.3);
-        transition:transform .08s ease, box-shadow .08s ease;
+        font-family:"Fredoka",sans-serif; font-weight:700; font-size:20px; letter-spacing:.05em;
+        background:linear-gradient(180deg,#f9e08a,#eebd4e); color:var(--ink);
+        border:none; border-radius:99px; padding:14px 34px; min-height:54px; min-width:min(260px,100%);
+        box-shadow:0 6px 0 #c99a35,0 10px 20px rgba(122,74,43,.32),inset 0 0 0 2px rgba(169,116,63,.55),inset 0 2px 3px rgba(255,255,255,.6);
+        transition:transform .1s ease, box-shadow .1s ease;
       }
-      .big-btn:active{ transform:translateY(5px); box-shadow:0 1px 0 #b96a04; }
-      .big-btn.green{ background:linear-gradient(180deg,#6fce7e,#43a854); box-shadow:0 6px 0 #2f7a3c, 0 10px 16px rgba(47,122,60,.3); }
-      .big-btn.green:active{ box-shadow:0 1px 0 #2f7a3c; }
+      .big-btn:active{ transform:translateY(4px); box-shadow:0 2px 0 #c99a35,inset 0 0 0 2px rgba(169,116,63,.55); }
+      .big-btn.green{
+        color:#fffbe9; background:linear-gradient(180deg,var(--green-light),var(--green));
+        box-shadow:0 6px 0 var(--green-dark),0 10px 20px rgba(122,74,43,.35),inset 0 0 0 2px rgba(107,63,29,.35),inset 0 2px 3px rgba(255,255,255,.55);
+      }
+      .big-btn.green:active{ box-shadow:0 2px 0 var(--green-dark),inset 0 0 0 2px rgba(107,63,29,.35); }
       .ghost-btn{
-        font-family:"Fredoka",sans-serif; font-weight:600; font-size:15px;
-        color:var(--brown-dark); background:#fff; border:3px solid var(--brown);
-        border-radius:999px; padding:9px 20px; box-shadow:0 4px 0 rgba(107,66,38,.25);
+        font-family:"Fredoka",sans-serif; font-weight:600; font-size:15.5px;
+        color:var(--ink); background:linear-gradient(180deg,#fff3cf,#ffe9b8);
+        border:none; border-radius:99px; padding:11px 22px;
+        box-shadow:0 4px 0 var(--gold-deep),inset 0 0 0 2px rgba(169,116,63,.6),inset 0 2px 3px rgba(255,255,255,.65);
+        transition:transform .1s ease, box-shadow .1s ease;
       }
-      .ghost-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 rgba(107,66,38,.25); }
+      .ghost-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--gold-deep),inset 0 0 0 2px rgba(169,116,63,.6); }
+
+      /* ---------- opening card ----------
+         Before the game starts, the "Siap Mudik Sambil Main?" notice
+         is its own opening card instead of a panel inside the board:
+         a thick wooden frame built like the board shell (same wood,
+         sticker rim and gold pegs), a dotted cream inside like the
+         board frame, and cookie decorations perched on its edges.
+         The board, side panels and evolution bar only appear once
+         MULAI MAIN is pressed (body.opening-screen hides them). */
+      body.opening-screen .stage-row, body.opening-screen .evo, body.opening-screen .hint{ display:none; }
+      .opening{ display:none; max-width:600px; margin:2px auto 8px; padding:24px 34px 28px; }
+      body.opening-screen .opening{ display:block; }
+      .opening[hidden]{ display:none !important; }
+      .opening-frame{
+        position:relative; padding:14px; border-radius:34px;
+        border:3px solid var(--wood-dark);
+        background:
+          repeating-linear-gradient(0deg,transparent 0 46px,rgba(74,44,20,.14) 46px 48px),
+          repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 7px,transparent 7px 14px),
+          linear-gradient(180deg,#b07f47,#8a5a2b);
+        box-shadow:var(--sticker),0 18px 38px rgba(122,74,43,.42),inset 0 2px 0 rgba(255,255,255,.3),
+          inset 0 0 0 2px rgba(255,233,184,.25);
+        animation:openingIn .55s cubic-bezier(.2,1.35,.4,1) both;
+      }
+      .opening.leaving .opening-frame{ animation:openingOut .38s ease-in both; }
+      @keyframes openingIn{
+        from{ opacity:0; transform:translateY(28px) scale(.96); }
+        to{ opacity:1; transform:translateY(0) scale(1); }
+      }
+      @keyframes openingOut{
+        to{ opacity:0; transform:translateY(-20px) scale(.95); }
+      }
+      /* gold pegs nailing all four corners of the frame */
+      .opening-frame .peg{
+        position:absolute; width:10px; height:10px; border-radius:50%; z-index:4;
+        background:radial-gradient(circle at 35% 30%,#ffe29a,#c98a1e);
+        box-shadow:inset 0 0 0 1.5px rgba(122,74,43,.6);
+      }
+      .opening-frame .peg.tl{ top:7px; left:16px; }
+      .opening-frame .peg.tr{ top:7px; right:16px; }
+      .opening-frame .peg.bl{ bottom:7px; left:16px; }
+      .opening-frame .peg.br{ bottom:7px; right:16px; }
+      .opening-inner{
+        position:relative; overflow:hidden; text-align:center;
+        border-radius:24px; padding:20px 28px 19px;
+        background:
+          radial-gradient(rgba(169,116,63,.13) 1.5px,transparent 1.7px),
+          linear-gradient(180deg,#fffaf0 0%,#fdf3d3 62%,#f7e3b2 100%);
+        background-size:22px 22px,100% 100%;
+        box-shadow:inset 0 0 0 2.5px rgba(169,116,63,.75),inset 0 3px 10px rgba(122,74,43,.22);
+      }
+      /* soft festive blobs tucked into the inner corners */
+      .opening-inner::before,.opening-inner::after{
+        content:""; position:absolute; border-radius:50%; pointer-events:none;
+      }
+      .opening-inner::before{ width:150px; height:150px; left:-70px; top:-80px; background:rgba(156,201,92,.22); }
+      .opening-inner::after{ width:170px; height:170px; right:-80px; bottom:-95px; background:rgba(255,181,46,.20); }
+      .opening-inner > *{ position:relative; z-index:1; }
+      /* hero: the Hampers as mascot, flanked by Putri Salju and
+         Kue Semprit, all bobbing gently like they are jiggly too */
+      .opening-hero{ position:relative; height:142px; max-width:350px; margin:0 auto; }
+      .opening-hero img{
+        position:absolute; height:auto; user-select:none; -webkit-user-drag:none;
+        filter:drop-shadow(0 7px 8px rgba(122,74,43,.32));
+        animation:heroBob 3.2s ease-in-out infinite;
+      }
+      .opening-hero .hero-hampers{ width:142px; left:calc(50% - 71px); top:0; z-index:2; }
+      .opening-hero .hero-putri{ width:84px; left:2px; bottom:0; --r:-6deg; animation-delay:.5s; }
+      .opening-hero .hero-semprit{ width:80px; right:4px; bottom:4px; --r:7deg; animation-delay:1s; }
+      .opening-hero .hero-mini{ width:54px; left:46px; top:2px; --r:-10deg; animation-delay:1.4s; z-index:3; }
+      @keyframes heroBob{
+        0%,100%{ transform:rotate(var(--r,0deg)) translateY(0); }
+        50%{ transform:rotate(var(--r,0deg)) translateY(-7px); }
+      }
+      .opening-badge{
+        display:inline-block; margin-top:6px; padding:4px 16px; border-radius:99px;
+        background:linear-gradient(180deg,#eef6da,#dcebb4); color:var(--green-dark);
+        font-size:11.5px; font-weight:900; letter-spacing:.14em; text-transform:uppercase;
+        box-shadow:inset 0 0 0 2px rgba(116,168,58,.5);
+      }
+      .opening h2{
+        font-family:"Fredoka",sans-serif; font-weight:700; margin:10px 0 0; line-height:1.12;
+        font-size:clamp(29px,6vw,40px); color:var(--ink); text-shadow:0 3px 0 #f0d9a0;
+      }
+      .opening .lead{
+        margin:10px auto 0; max-width:420px; font-weight:800; color:var(--muted);
+        font-size:15px; line-height:1.55;
+      }
+      /* how to play: three cream slots with red number badges,
+         the same recipe as the evolution bar items */
+      .howto{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:16px 0 2px; }
+      .howto-item{
+        position:relative; padding:14px 8px 11px; border-radius:16px;
+        background:linear-gradient(180deg,#fffdf4,#fdf0cd);
+        box-shadow:inset 0 0 0 2px rgba(169,116,63,.55),inset 0 2px 0 #fff,0 4px 9px rgba(74,44,20,.18);
+      }
+      .howto-item .howto-num{
+        position:absolute; top:-9px; left:50%; transform:translateX(-50%);
+        background:linear-gradient(180deg,#ff7a5c,#e0482e); color:#fff; border:2px solid #fffaf0;
+        font-family:"Fredoka",sans-serif; font-weight:700; font-size:11px;
+        min-width:22px; height:22px; border-radius:99px;
+        display:flex; align-items:center; justify-content:center;
+        box-shadow:0 2px 5px rgba(122,74,43,.5);
+      }
+      .howto-item b{
+        display:block; font-family:"Fredoka",sans-serif; font-weight:600;
+        font-size:16px; color:var(--ink);
+      }
+      .howto-item span{ display:block; margin-top:3px; font-size:11.5px; font-weight:800; line-height:1.4; color:var(--muted); }
+      .opening .big-btn{
+        display:inline-flex; align-items:center; justify-content:center; gap:11px;
+        margin-top:17px; min-width:min(330px,100%); font-size:22px; padding:15px 40px;
+        animation:startGlow 1.9s ease-in-out infinite;
+      }
+      .opening .big-btn svg{ width:20px; height:20px; flex:0 0 auto; }
+      @keyframes startGlow{
+        0%,100%{ box-shadow:0 6px 0 var(--green-dark),0 10px 20px rgba(122,74,43,.35),inset 0 0 0 2px rgba(107,63,29,.35),inset 0 2px 3px rgba(255,255,255,.55); }
+        50%{ box-shadow:0 6px 0 var(--green-dark),0 12px 30px rgba(116,168,58,.55),inset 0 0 0 2px rgba(107,63,29,.35),inset 0 2px 3px rgba(255,255,255,.55); }
+      }
+      .opening-note{
+        display:flex; align-items:center; justify-content:center; gap:12px;
+        margin:13px auto 0; max-width:440px;
+        font-size:12.5px; font-weight:900; color:#b0563a; line-height:1.45;
+      }
+      .opening-note::before,.opening-note::after{
+        content:""; flex:1 1 40px; max-width:56px;
+        border-top:3px dashed rgba(190,90,60,.55); border-radius:3px;
+      }
+      /* evolution preview strip inside the card */
+      .opening-evo{
+        margin-top:13px; padding:11px 12px 9px; border-radius:18px;
+        background:linear-gradient(180deg,rgba(255,253,244,.85),rgba(253,240,205,.85));
+        box-shadow:inset 0 0 0 2px rgba(169,116,63,.5),inset 0 2px 0 #fff;
+      }
+      .opening-evo .evo-label{
+        font-size:10px; font-weight:900; letter-spacing:.14em; text-transform:uppercase;
+        color:#6d8f35; margin-bottom:7px;
+      }
+      .opening-evo .evo-row{ display:flex; align-items:center; justify-content:center; gap:3px; }
+      .opening-evo img{ width:40px; height:40px; object-fit:contain; user-select:none; -webkit-user-drag:none; }
+      .opening-evo .evo-sep{ color:#d99a1f; font-weight:900; font-size:13px; }
+      /* cookie decorations perched on the frame edges, like the
+         cookies piled around the board */
+      .opening-deco{
+        position:absolute; z-index:5; height:auto; pointer-events:none;
+        user-select:none; -webkit-user-drag:none;
+        filter:drop-shadow(0 6px 8px rgba(122,74,43,.38));
+        animation:heroBob 3.8s ease-in-out infinite;
+      }
+      .deco-tl{ width:66px; top:-26px; left:-20px; --r:-14deg; }
+      .deco-tr{ width:78px; top:-30px; right:-22px; --r:12deg; animation-delay:.6s; }
+      .deco-l{ width:82px; left:-38px; top:40%; --r:-12deg; animation-delay:1.1s; }
+      .deco-r{ width:96px; right:-42px; top:58%; --r:10deg; animation-delay:.3s; }
+      .deco-bl{ width:76px; bottom:-26px; left:-18px; --r:9deg; animation-delay:1.5s; }
+      .deco-br{ width:60px; bottom:-22px; right:-14px; --r:-8deg; animation-delay:.9s; }
+      /* the board scene pops in once the opening card leaves */
+      .wrap.entered .stage-row{ animation:boardIn .55s cubic-bezier(.2,1.3,.4,1) both; }
+      .wrap.entered .evo{ animation:boardIn .55s cubic-bezier(.2,1.3,.4,1) .08s both; }
+      .wrap.entered .hint{ animation:boardIn .55s cubic-bezier(.2,1.3,.4,1) .15s both; }
+      @keyframes boardIn{
+        from{ opacity:0; transform:translateY(24px) scale(.97); }
+        to{ opacity:1; transform:translateY(0) scale(1); }
+      }
+      @media (max-width:760px){
+        .opening{ padding:22px 20px 26px; }
+        .opening-frame{ padding:10px; border-radius:28px; }
+        .opening-inner{ border-radius:20px; padding:18px 16px 16px; }
+        .opening-hero{ height:122px; max-width:290px; }
+        .opening-hero .hero-hampers{ width:122px; left:calc(50% - 61px); }
+        .opening-hero .hero-putri{ width:72px; }
+        .opening-hero .hero-semprit{ width:68px; }
+        .opening-hero .hero-mini{ width:42px; left:34px; }
+        .opening .lead{ font-size:13.5px; }
+        .howto{ gap:7px; margin-top:16px; }
+        .howto-item{ padding:12px 5px 9px; border-radius:14px; }
+        .howto-item b{ font-size:13.5px; }
+        .howto-item span{ font-size:10.5px; }
+        .opening .big-btn{ font-size:20px; padding:15px 30px; margin-top:17px; }
+        .opening-evo img{ width:27px; height:27px; }
+        .opening-evo .evo-sep{ font-size:11px; }
+        .deco-tl{ width:50px; top:-19px; left:-12px; }
+        .deco-tr{ width:58px; top:-21px; right:-13px; }
+        .deco-l{ width:54px; left:-30px; }
+        .deco-r{ width:64px; right:-28px; }
+        .deco-bl{ width:56px; bottom:-19px; left:-11px; }
+        .deco-br{ width:46px; bottom:-16px; right:-9px; }
+      }
+      @media (max-width:380px){
+        .opening{ padding:20px 16px 24px; }
+        .opening-hero{ height:108px; }
+        .opening-hero .hero-hampers{ width:108px; left:calc(50% - 54px); }
+        .opening-hero .hero-putri{ width:64px; }
+        .opening-hero .hero-semprit{ width:60px; }
+        .howto-item span{ font-size:10px; }
+        .opening-evo img{ width:24px; height:24px; }
+        .opening-evo .evo-sep{ font-size:10px; }
+      }
 
       /* tutorial hand */
       .hand{
         position:absolute; top:56px; left:50%; width:52px; z-index:4; pointer-events:none;
         transform:translateX(-90px); animation:handsway 1.8s ease-in-out infinite;
-        filter:drop-shadow(0 3px 3px rgba(74,44,20,.3));
+        filter:drop-shadow(0 3px 3px rgba(122,74,43,.35));
       }
       .hand[hidden]{ display:none; }
       @keyframes handsway{
@@ -170,112 +476,150 @@
         50%{ transform:translateX(48px) rotate(6deg); }
       }
 
-      /* ---------- evolution bar ---------- */
+      /* ---------- evolution bar: brown toolbar with cream slots ---------- */
       .evo{
-        margin:16px auto 0; max-width:860px; background:var(--card);
-        border:3px solid var(--brown); border-radius:20px; box-shadow:var(--shadow);
-        padding:14px 16px 16px; overflow:visible;
+        margin:16px auto 0; max-width:860px; border-radius:24px; overflow:visible;
+        padding:13px 14px 15px; border:3px solid var(--wood-dark);
+        background:
+          repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 7px,transparent 7px 14px),
+          linear-gradient(180deg,#a9743f,#8a5a2b);
+        box-shadow:var(--sticker),0 12px 26px rgba(122,74,43,.32),inset 0 2px 0 rgba(255,255,255,.3);
       }
       .evo .evo-title{
-        font-family:"Fredoka",sans-serif; font-weight:600; font-size:12px; letter-spacing:1.4px;
-        color:#a0714a; text-transform:uppercase; text-align:center; margin-bottom:12px;
+        font-size:10.5px; font-weight:900; letter-spacing:.16em; text-transform:uppercase;
+        color:#ffe9b8; text-align:center; margin-bottom:11px;
+        text-shadow:0 1.5px 0 rgba(74,44,20,.5);
       }
-      .evo-track{ display:flex; align-items:flex-start; justify-content:space-between; gap:4px; }
-      .evo-item{ flex:1 1 0; min-width:0; text-align:center; position:relative; padding:2px 3px 0; }
+      .evo-track{ display:flex; align-items:stretch; justify-content:space-between; gap:5px; }
+      .evo-item{
+        flex:1 1 0; min-width:0; text-align:center; position:relative; padding:9px 3px 8px;
+        background:linear-gradient(180deg,#fffdf4,#fdf0cd); border-radius:15px;
+        box-shadow:inset 0 0 0 2px rgba(169,116,63,.55),inset 0 2px 0 #fff;
+      }
       .evo-item canvas{ display:block; margin:0 auto; max-width:100%; height:auto; }
       .evo-item .evo-name{
-        font-size:11px; font-weight:800; color:#7a5c3e; line-height:1.3; margin-top:7px;
+        font-size:11px; font-weight:800; color:var(--muted); line-height:1.3; margin-top:7px;
         padding:0 1px;
         overflow-wrap:normal; word-break:normal; hyphens:none;
       }
       .evo-item .evo-lv{
-        position:absolute; top:-4px; left:50%; transform:translateX(-16px);
-        background:var(--gold); color:#fff; border:2px solid var(--brown-dark);
-        font-family:"Fredoka",sans-serif; font-weight:700; font-size:9px;
-        width:17px; height:17px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+        position:absolute; top:-7px; left:7px;
+        background:linear-gradient(180deg,#ff7a5c,#e0482e); color:#fff; border:2px solid #fffaf0;
+        font-family:"Fredoka",sans-serif; font-weight:700; font-size:10px;
+        min-width:20px; height:20px; padding:0 3px; border-radius:99px;
+        display:flex; align-items:center; justify-content:center;
+        box-shadow:0 2px 5px rgba(122,74,43,.5);
       }
-      .evo-arrow{ align-self:center; color:#cfa96f; font-weight:900; font-size:13px; padding-top:2px; }
-      .foot-ornaments{ text-align:center; margin-top:12px; }
-      .foot-ornaments svg{ width:30px; margin:0 7px; vertical-align:middle; opacity:.9; }
-      .hint{ text-align:center; font-weight:800; color:#5d7a68; font-size:13px; margin-top:8px; }
+      .evo-arrow{ align-self:center; color:#ffe29a; font-weight:900; font-size:13px; }
+      .hint{
+        display:table; margin:13px auto 0; padding:5px 18px; border-radius:99px;
+        background:rgba(255,250,240,.85); box-shadow:inset 0 0 0 2px rgba(169,116,63,.45);
+        text-align:center; font-weight:800; color:var(--muted); font-size:12.5px; line-height:1.45;
+      }
 
       /* ---------- settings modal ---------- */
       .modal-back{
-        position:fixed; inset:0; background:rgba(58,38,20,.45); z-index:20;
-        display:flex; align-items:center; justify-content:center; padding:18px;
+        position:fixed; inset:0; z-index:20; padding:18px;
+        background:radial-gradient(ellipse at 50% 32%,rgba(255,248,220,.5),rgba(122,74,43,.42) 82%);
+        backdrop-filter:blur(2px);
+        display:flex; align-items:center; justify-content:center;
       }
       .modal-back[hidden]{ display:none; }
       .modal{
-        background:var(--card); border:3px solid var(--brown); border-radius:22px;
-        box-shadow:0 12px 0 rgba(74,44,20,.25); max-width:360px; width:100%; padding:20px;
+        background:linear-gradient(180deg,#fffdf4,#fdf3d3); border:3px solid var(--wood);
+        border-radius:28px; box-shadow:0 18px 44px rgba(122,74,43,.45),inset 0 2px 0 #fff;
+        max-width:360px; width:100%; padding:22px;
       }
-      .modal h3{ font-family:"Fredoka",sans-serif; font-weight:700; margin:0 0 6px; font-size:22px; color:var(--brown-dark); }
-      .modal p{ font-weight:700; color:#7a5c3e; font-size:14px; line-height:1.5; margin:0 0 12px; }
+      .modal h3{
+        font-family:"Fredoka",sans-serif; font-weight:700; margin:0 0 6px; font-size:24px;
+        color:var(--ink); text-shadow:0 2px 0 #f0d9a0;
+      }
+      .modal p{ font-weight:800; color:var(--muted); font-size:14px; line-height:1.5; margin:0 0 14px; }
       .setting-row{
         display:flex; align-items:center; justify-content:space-between; gap:12px;
-        background:#fff7e6; border:2px solid #ecd9ae; border-radius:14px; padding:10px 12px; margin-bottom:10px;
+        background:rgba(143,174,79,.15); border-radius:18px; padding:12px 14px; margin-bottom:11px;
+        box-shadow:inset 0 0 0 2px rgba(116,168,58,.45);
       }
-      .setting-row .txt b{ display:block; font-size:15px; color:var(--brown-dark); }
-      .setting-row .txt span{ font-size:12.5px; font-weight:700; color:#96805f; }
+      .setting-row .txt b{ display:block; font-family:"Fredoka",sans-serif; font-weight:600; font-size:16px; color:var(--ink); }
+      .setting-row .txt span{ font-size:12.5px; font-weight:800; color:#96805f; }
       .switch{ position:relative; width:58px; height:34px; flex:0 0 auto; }
       .switch input{ position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; }
       .switch .track{
-        position:absolute; inset:0; border-radius:999px; background:#d8c9a8; border:2px solid var(--brown);
+        position:absolute; inset:0; border-radius:99px; background:#d8c49a;
+        box-shadow:inset 0 0 0 2px rgba(169,116,63,.7),inset 0 2px 4px rgba(122,74,43,.35);
         transition:background .15s ease; pointer-events:none;
       }
       .switch .track::after{
-        content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%;
-        background:#fff; border:2px solid var(--brown); transition:left .15s ease;
+        content:""; position:absolute; top:4px; left:4px; width:24px; height:24px; border-radius:50%;
+        background:radial-gradient(circle at 35% 30%,#fff,#fdf0cd);
+        box-shadow:0 2px 4px rgba(122,74,43,.45),inset 0 0 0 1.5px rgba(169,116,63,.6);
+        transition:left .15s ease;
       }
-      .switch input:checked + .track{ background:var(--green); }
-      .switch input:checked + .track::after{ left:27px; }
-      .switch input:focus-visible + .track{ outline:3px solid #7db8ff; outline-offset:2px; }
-      .modal .row-btns{ display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; }
+      .switch input:checked + .track{ background:linear-gradient(180deg,var(--green-light),var(--green)); }
+      .switch input:checked + .track::after{ left:28px; }
+      .switch input:focus-visible + .track{ outline:3px solid var(--green); outline-offset:2px; }
+      .modal .row-btns{ display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
       .modal .row-btns button{ flex:1 1 130px; }
+      .modal .row-btns .big-btn{ min-width:0; }
 
       /* ---------- responsive ---------- */
       @media (max-width:760px){
-        .wrap{ padding:8px 10px 20px; }
-        header{ margin:0 0 8px; }
-        header h1{ font-size:28px; }
-        header p{ font-size:12.5px; }
+        /* Centre the whole scene vertically on phones: the wrap
+           fills the viewport and any spare height is split above
+           and below, so neither the opening card nor the board
+           hugs the top edge. The generous top padding (plus the
+           safe-area inset) keeps a clear gap under the top of the
+           screen even when the board scene is taller than the
+           viewport and there is no spare height to distribute. */
+        .wrap{
+          min-height:100svh; min-height:100dvh;
+          display:flex; flex-direction:column; justify-content:center;
+          padding:calc(env(safe-area-inset-top,0px) + 34px) 10px
+            calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 26px);
+        }
+        header{ margin:0 0 12px; }
+        /* flex items with auto side margins size to their content,
+           so pin these to the wrap's width instead of letting the
+           opening card (and its edge decorations) spill sideways */
+        .opening{ width:100%; }
+        .evo{ width:100%; }
+        .hint{ max-width:100%; }
+        header h1{ font-size:clamp(32px,9.2vw,44px); padding:11px 24px 10px; border-radius:20px; }
+        header p{ font-size:12px; margin-top:9px; }
         /* One compact HUD line above everything else: Menu, Shake,
            Skor, Terbaik and Kombo share a single small row, then the
            "Berikutnya" strip sits directly above the board, then the
            board; the evolution bar stays below it. The two panels use
            display:contents so their children can interleave in this
-           one flex flow — desktop keeps its side panels untouched. */
+           one flex flow — the wooden tray only exists on desktop. */
         .stage-row{ position:relative; flex-direction:row; flex-wrap:wrap; align-items:stretch; gap:6px; }
         .panel{ display:contents; }
         /* Board wider on phones, nearly the full screen width;
            its height follows automatically from the canvas's
            420:600 aspect ratio. */
         .board-shell{
-          order:7; flex:0 0 auto; margin:-2px auto 0; padding:8px; border-radius:22px;
+          order:7; flex:0 0 auto; margin:0 auto; padding:8px; border-radius:24px;
           width:min(380px, 94vw);
           max-width:380px;
         }
-        .board-frame{ border-radius:15px; }
+        .board-frame{ border-radius:16px; }
+        .overlay{ inset:10px; border-radius:20px; padding:18px 16px; }
         /* Hamburger button appears; Suara/Jeda/Atur move into its
            dropdown panel instead of taking their own row. */
         .panel-left .menu-btn{ display:flex; }
         .menu-group{
-          display:none; position:absolute; left:0; width:min(220px,72vw); top:56px; z-index:30;
-          background:var(--card); border:3px solid var(--brown); border-radius:16px;
-          box-shadow:0 10px 24px rgba(74,44,20,.28); padding:8px;
-          flex-direction:column; gap:8px;
+          display:none; position:absolute; left:0; width:min(220px,72vw); top:54px; z-index:30;
+          background:linear-gradient(180deg,#fffdf4,#fdf3d3); border:3px solid var(--wood);
+          border-radius:20px; box-shadow:0 14px 30px rgba(122,74,43,.4),inset 0 2px 0 #fff; padding:10px;
+          flex-direction:column; gap:9px;
         }
         .menu-group.open{ display:flex; }
         .panel-left .menu-group .icon-btn{
           flex:0 0 auto; width:100%; flex-direction:row; justify-content:flex-start;
-          padding:12px 16px; font-size:14px; gap:9px;
+          padding:12px 16px; font-size:14.5px; gap:9px;
         }
-        /* the single HUD line: small and even, nothing oversized.
-           Text used to sit against the button edges (only 3px of
-           side padding), so the padding is now balanced on every
-           item — wider side padding, icon/text gap widened, and
-           Menu gets a fairer flex share so its label + icon fit
-           with room to spare instead of touching the border. */
+        /* the single HUD line: small and even, nothing oversized,
+           padding balanced so labels never touch the pill edges */
         #menuBtn{ order:1; flex:1.05 1 0; }
         #shakeBtn{ order:2; flex:1.3 1 0; }
         #scoreCard{ order:3; }
@@ -283,67 +627,62 @@
         #comboCard{ order:5; }
         .panel-left .icon-btn{
           flex:1 1 0; min-width:0; padding:7px 8px; flex-direction:row; gap:5px;
-          font-size:11.5px; border-radius:12px; border-width:2.5px; box-shadow:0 3px 0 rgba(107,66,38,.2);
+          font-size:12px; box-shadow:0 3px 0 var(--gold-deep),inset 0 0 0 2px rgba(169,116,63,.7);
           white-space:nowrap;
         }
+        .panel-left .icon-btn:active{ box-shadow:0 1px 0 var(--gold-deep),inset 0 0 0 2px rgba(169,116,63,.7); }
         .panel-left .icon-btn svg{ width:16px; height:16px; }
         .panel-right .card{
-          flex:1 1 0; min-width:0; padding:6px 7px; border-radius:12px; border-width:2.5px;
+          flex:1 1 0; min-width:0; padding:6px 7px; border-radius:14px;
           display:flex; flex-direction:column; justify-content:center;
         }
-        .panel-right .card .label{ font-size:9.5px; letter-spacing:.5px; margin-bottom:1px; }
+        .panel-right .card .label{ font-size:9px; letter-spacing:.1em; margin-bottom:1px; }
         .card .value{ font-size:17px; }
         .card .value.small{ font-size:15px; }
         /* "Berikutnya": one slim strip directly above the board */
         .panel-left .card{
           order:6; flex:1 1 100%; display:flex; align-items:center; justify-content:center;
-          gap:12px; padding:8px 14px;
+          gap:12px; padding:7px 14px; border-radius:16px;
         }
         .panel-left .card .label{ margin-bottom:0; }
         #nextCanvas{ width:44px; height:44px; }
-        /* Evolution bar on phones: 8 items squeezed into one row made
-           each column ~40px wide, so names broke mid-word ("Kasteng-
-           el", "Hamper-s") and sat tight against the icons. Lay it out
-           as a roomy 4 x 2 grid instead — every column is wide enough
-           for the longest single word, names wrap only at spaces,
-           and there is clear padding between icon and text. */
-        .evo{ margin-top:12px; padding:12px 12px 14px; }
+        /* Evolution bar on phones: 4 x 2 grid of cream slots so names
+           never break mid-word and padding stays roomy. */
+        .evo{ margin-top:12px; padding:12px 11px 13px; }
         .evo .evo-title{ margin-bottom:10px; }
         .evo-track{
           display:grid; grid-template-columns:repeat(4,1fr);
-          gap:14px 8px; justify-content:stretch; align-items:start;
+          gap:13px 7px; justify-content:stretch; align-items:stretch;
         }
-        .evo-item{ padding:2px 2px 0; }
+        .evo-item{ padding:9px 2px 8px; }
         .evo-item canvas{ width:44px !important; height:44px !important; }
         .evo-item .evo-name{
           font-size:10.5px; line-height:1.3; margin-top:6px; padding:0 1px;
           overflow-wrap:normal; word-break:normal; hyphens:none;
         }
-        .evo-item .evo-lv{ transform:translateX(-15px); }
         .evo-arrow{ display:none; }
-        .foot-ornaments{ margin-top:10px; }
-        .foot-ornaments svg{ width:24px; margin:0 5px; }
+        .hint{ font-size:11.5px; padding:5px 14px; }
       }
       @media (max-width:380px){
         .board-shell{ max-width:352px; width:min(352px, 94vw); }
-        header h1{ font-size:25px; }
+        header h1{ font-size:30px; padding:10px 19px 9px; }
         /* very narrow phones: keep the balanced menu padding, just
            a touch tighter so icon + label still fit on one line */
-        .panel-left .icon-btn{ padding:6px 6px; font-size:11px; gap:4px; }
+        .panel-left .icon-btn{ padding:6px 6px; font-size:11.5px; gap:4px; }
         .panel-left .icon-btn svg{ width:15px; height:15px; }
         .panel-right .card{ padding:5px 5px; }
-        .evo{ padding:11px 9px 13px; }
+        .evo{ padding:11px 9px 12px; }
         .evo-track{ gap:12px 5px; }
         .evo-item canvas{ width:40px !important; height:40px !important; }
         .evo-item .evo-name{ font-size:9.5px; margin-top:5px; }
-        .evo-item .evo-lv{ transform:translateX(-13px); }
       }
       @media (max-width:760px) and (max-height:680px){
         .board-shell{ max-width:330px; width:min(330px, 92vw); padding:7px; }
         .evo{ margin-top:10px; }
-        .hint{ font-size:12px; }
       }
       @media (prefers-reduced-motion: reduce){
-        .sky svg, .hand{ animation:none !important; }
+        .sky img, .hand{ animation:none !important; }
         .board-shell.shaking{ animation:none !important; }
+        .opening-frame, .opening-hero img, .opening-deco, .opening .big-btn,
+        .wrap.entered .stage-row, .wrap.entered .evo, .wrap.entered .hint{ animation:none !important; }
       }

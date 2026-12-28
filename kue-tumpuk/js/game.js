@@ -7,15 +7,21 @@
       /* ============ CONFIG ============ */
       var W=420, H=600;
       var DANGER_Y=118, DROP_Y=64, WALL_T=60;
+      /* w/h follow each PNG's real aspect ratio (the jar is 408x512,
+         i.e. taller than wide — drawing it into the old 141x135 box is
+         what stretched it sideways). Physics bodies are built from the
+         same w/h, so the artwork is never distorted and cookies rest
+         on the outline you actually see. r is only a nominal scale
+         reference for the preview / evolution icons. */
       var LEVELS=[
-        {name:"Mini Nastar",        r:17},
-        {name:"Jumbo Nastar",       r:25},
-        {name:"Kastengel",          r:34, w:60,  h:35,  ch:12}, /* flat stick: rect body matches the drawn art, no empty gap above/below */
-        {name:"Putri Salju",        r:44},
-        {name:"Kue Semprit",        r:55, star:true}, /* star art: 16 points alternating r and r*0.78 — physics body follows that exact star outline (see makeStarBody), not a circle, so no ~12px gap at the valleys */
-        {name:"Lidah Kucing",       r:67, w:128, h:56}, /* wide & flat: physics body is a rounded rectangle matching images/lidah-kucing.png exactly, so no big empty gap */
-        {name:"Toples Kue Lebaran", r:82, w:141, h:135, ch:16}, /* jar art is a rounded rect, not a full circle: body matches the art */
-        {name:"Hampers Lebaran",    r:99, w:174, h:166, ch:14}  /* basket art is wide & shorter than the old circle body: body matches the art */
+        {name:"Mini Nastar",        r:18, w:36,  h:35,  ellipse:true},  /* 512x500 */
+        {name:"Jumbo Nastar",       r:26, w:52,  h:50,  ellipse:true},  /* 512x493 */
+        {name:"Kastengel",          r:31, w:62,  h:39,  ch:12},         /* 512x321 */
+        {name:"Putri Salju",        r:44, w:88,  h:82,  ellipse:true},  /* 512x475 */
+        {name:"Kue Semprit",        r:54, w:108, h:101, star:true},     /* 512x478 flower */
+        {name:"Lidah Kucing",       r:62, w:124, h:66,  ch:30},         /* 512x272 pill */
+        {name:"Toples Kue Lebaran", r:73, w:116, h:146, ch:16},         /* 408x512 jar, upright */
+        {name:"Hampers Lebaran",    r:80, w:160, h:168, ch:12}          /* 489x512 basket */
       ];
       /* Phones only: cookies looked tiny next to the board, so on
          narrow screens every cookie (physics body + artwork, which
@@ -51,10 +57,35 @@
       function halfW(lv){ var L=LEVELS[lv]; return L.w? L.w/2 : L.r; }
       function halfH(lv){ var L=LEVELS[lv]; return L.h? L.h/2 : L.r; }
 
-      /* Lidah Kucing artwork: tight-cropped transparent PNG (512x224),
-         drawn at exactly the physics-body size so there is no empty gap. */
-      var lidahImg=new Image();
-      lidahImg.src="images/lidah-kucing.png";
+      /* Cookie artwork: HD transparent PNGs (512px long side), tight-cropped
+         with no drop shadow and no neighbouring-icon leakage, front-facing
+         (Kastengel & Lidah Kucing straightened). Each is drawn inside its
+         physics-body box with its aspect ratio preserved (see drawCookie),
+         so nothing is ever stretched; the springy squash/pop "jiggly"
+         animation lives in the render loop. */
+      var COOKIE_SRC=["images/mini-nastar.png","images/jumbo-nastar.png",
+        "images/kastengel.png","images/putri-salju.png","images/kue-semprit.png",
+        "images/lidah-kucing.png","images/toples-kue-lebaran.png","images/hampers-lebaran.png"];
+      var cookieImgs=COOKIE_SRC.map(function(src){
+        var im=new Image(); im.src=src; return im;
+      });
+      /* Board sprites: every source PNG is ~512px, but on the board the
+         cookies span 36px (Mini Nastar) to 160px (Hampers), so the same
+         source stroke looked thin on small cookies and thick on big
+         ones (measured ~1.4px vs ~3.1px on screen). The five big
+         cookies therefore get board variants whose dark strokes
+         (outline + inner lines) are thinned in the file itself, so on
+         the board every cookie's stroke reads the same, fairly thin
+         ~1.5px. Silhouette, faces and filled areas (eyes, mouth, bow)
+         are untouched, and physics/jiggly are unchanged. The evolution
+         bar and next-cookie preview draw all cookies at one size,
+         where the originals already match, so they keep COOKIE_SRC. */
+      var COOKIE_BOARD_SRC=["images/mini-nastar.png","images/jumbo-nastar.png",
+        "images/kastengel.png","images/putri-salju-board.png","images/kue-semprit-board.png",
+        "images/lidah-kucing-board.png","images/toples-kue-lebaran-board.png","images/hampers-lebaran-board.png"];
+      var cookieBoardImgs=COOKIE_BOARD_SRC.map(function(src){
+        var im=new Image(); im.src=src; return im;
+      });
 
       /* ============ DOM ============ */
       function $(id){ return document.getElementById(id); }
@@ -137,196 +168,91 @@
         if(on){ audio(); startMusic(); }
       }
 
-      /* ============ COOKIE ART (canvas, hand-drawn style) ============ */
-      var OUTLINE="#6b4226";
+      /* ============ COOKIE ART (HD PNG sprites) ============ */
       function rr(c,x,y,w,h,r){
         c.beginPath();
         c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
         c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();
       }
-      function circle(c,x,y,r,fill){
-        c.beginPath(); c.arc(x,y,r,0,Math.PI*2);
-        if(fill){ c.fillStyle=fill; c.fill(); }
-        c.lineWidth=Math.max(2,r*0.09); c.strokeStyle=OUTLINE; c.stroke();
-      }
-      function face(c,x,y,r,opts){
-        opts=opts||{};
-        var ey=r*0.34, ex=r*0.36;
-        c.fillStyle="#3a2415";
-        c.beginPath(); c.arc(x-ex,y-ey*0.2,r*0.085,0,Math.PI*2); c.fill();
-        c.beginPath(); c.arc(x+ex,y-ey*0.2,r*0.085,0,Math.PI*2); c.fill();
-        c.fillStyle="#fff";
-        c.beginPath(); c.arc(x-ex+r*0.03,y-ey*0.2-r*0.03,r*0.03,0,Math.PI*2); c.fill();
-        c.beginPath(); c.arc(x+ex+r*0.03,y-ey*0.2-r*0.03,r*0.03,0,Math.PI*2); c.fill();
-        c.strokeStyle="#3a2415"; c.lineWidth=Math.max(1.6,r*0.055); c.lineCap="round";
-        c.beginPath(); c.arc(x,y+r*0.08,r*0.20,0.25*Math.PI,0.75*Math.PI); c.stroke();
-        c.fillStyle="rgba(255,130,150,.5)";
-        c.beginPath(); c.arc(x-r*0.55,y+r*0.16,r*0.13,0,Math.PI*2); c.fill();
-        c.beginPath(); c.arc(x+r*0.55,y+r*0.16,r*0.13,0,Math.PI*2); c.fill();
-      }
-      function star(c,x,y,r,fill){
-        c.beginPath();
-        for(var i=0;i<10;i++){
-          var rad=i%2? r*0.45:r, a=-Math.PI/2+i*Math.PI/5;
-          var px=x+Math.cos(a)*rad, py=y+Math.sin(a)*rad;
-          i?c.lineTo(px,py):c.moveTo(px,py);
-        }
-        c.closePath(); c.fillStyle=fill; c.fill();
-        c.lineWidth=1.4; c.strokeStyle=OUTLINE; c.stroke();
-      }
-      function crescent(c,x,y,r,fill){
-        c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fillStyle=fill; c.fill();
-        c.beginPath(); c.arc(x+r*0.45,y-r*0.3,r*0.82,0,Math.PI*2);
-        c.fillStyle="rgba(255,247,230,1)"; c.globalCompositeOperation="destination-out";
-        c.fill(); c.globalCompositeOperation="source-over";
-      }
-      function drawCookie(c,level,x,y,r,angle){
+      var FALLBACK_FILL=["#f7b733","#f59a1a","#f2b13c","#fdfbf5","#f78fb0","#eebd6d","#c4e8f4","#c98a4b"];
+      function drawCookie(c,level,x,y,r,angle,onBoard){
         c.save(); c.translate(x,y); c.rotate(angle||0);
-        c.lineJoin="round"; c.lineCap="round";
-        switch(level){
-          case 0: /* Mini Nastar */
-            circle(c,0,0,r,"#f7b733");
-            c.beginPath(); c.arc(-r*0.3,-r*0.38,r*0.34,0,Math.PI*2); c.fillStyle="rgba(255,255,255,.35)"; c.fill();
-            circle(c,0,-r*0.05,r*0.44,"#a34d12");
-            c.beginPath(); c.arc(-r*0.12,-r*0.16,r*0.16,0,Math.PI*2); c.fillStyle="rgba(255,190,90,.55)"; c.fill();
-            star(c,r*0.34,-r*0.52,r*0.17,"#5d2f0c");
-            face(c,0,r*0.18,r*0.8);
-            break;
-          case 1: /* Jumbo Nastar */
-            circle(c,0,0,r,"#f9a826");
-            c.beginPath(); c.arc(-r*0.32,-r*0.4,r*0.36,0,Math.PI*2); c.fillStyle="rgba(255,255,255,.4)"; c.fill();
-            c.beginPath(); c.arc(0,0,r*0.58,0,Math.PI*2); c.fillStyle="#f7b733"; c.fill();
-            circle(c,0,-r*0.04,r*0.46,"#93390d");
-            c.strokeStyle="#c05f1d"; c.lineWidth=r*0.09;
-            c.beginPath(); c.arc(0,-r*0.04,r*0.26,0.4,2.4); c.stroke();
-            c.beginPath(); c.arc(0,-r*0.04,r*0.13,2.6,5.2); c.stroke();
-            star(c,r*0.5,-r*0.42,r*0.14,"#5d2f0c");
-            face(c,0,r*0.3,r*0.72);
-            break;
-          case 2: /* Kastengel */
-            rr(c,-r*0.88,-r*0.52,r*1.76,r*1.04,r*0.34);
-            c.fillStyle="#f2b13c"; c.fill(); c.lineWidth=Math.max(2,r*0.08); c.strokeStyle=OUTLINE; c.stroke();
-            c.strokeStyle="#d98a06"; c.lineWidth=r*0.07;
-            for(var i=-2;i<=2;i++){ c.beginPath(); c.moveTo(i*r*0.3-r*0.1,-r*0.3); c.lineTo(i*r*0.3+r*0.06,-r*0.05); c.stroke(); }
-            c.fillStyle="#ffe08a";
-            for(var j=0;j<7;j++){
-              var gx=(Math.sin(j*37.7)*0.6)*r, gy=(Math.cos(j*53.3)*0.26)*r-r*0.12;
-              c.save(); c.translate(gx,gy); c.rotate(j*1.1); c.fillRect(-r*0.11,-r*0.03,r*0.22,r*0.06); c.restore();
-            }
-            face(c,0,r*0.28,r*0.66);
-            break;
-          case 3: /* Putri Salju */
-            circle(c,0,0,r,"#fdfbf5");
-            c.fillStyle="rgba(214,228,238,.55)";
-            [[-.4,-.3],[.3,-.45],[.45,.25],[-.2,.45],[0,.05]].forEach(function(p){
-              c.beginPath(); c.arc(p[0]*r,p[1]*r,r*0.13,0,Math.PI*2); c.fill();
-            });
-            c.save(); c.translate(r*0.38,-r*0.42); c.rotate(0.5);
-            c.beginPath(); c.arc(0,0,r*0.2,0,Math.PI*2); c.fillStyle="#ffd66e"; c.fill();
-            c.beginPath(); c.arc(r*0.09,-r*0.06,r*0.16,0,Math.PI*2); c.fillStyle="#fdfbf5"; c.fill();
-            c.restore();
-            face(c,0,r*0.1,r*0.85);
-            break;
-          case 4: /* Kue Semprit */
-            c.beginPath();
-            for(var k=0;k<16;k++){
-              var rad2=k%2? r*0.78:r, a2=k*Math.PI/8;
-              var px2=Math.cos(a2)*rad2, py2=Math.sin(a2)*rad2;
-              k?c.lineTo(px2,py2):c.moveTo(px2,py2);
-            }
-            c.closePath(); c.fillStyle="#f6c453"; c.fill();
-            c.lineWidth=Math.max(2,r*0.07); c.strokeStyle=OUTLINE; c.stroke();
-            circle(c,0,0,r*0.52,"#f9d976");
-            circle(c,0,-r*0.05,r*0.24,"#ef6f9c");
-            c.beginPath(); c.arc(-r*0.07,-r*0.12,r*0.08,0,Math.PI*2); c.fillStyle="rgba(255,255,255,.6)"; c.fill();
-            face(c,0,r*0.3,r*0.62);
-            break;
-          case 5: /* Lidah Kucing — PNG rapat tanpa gap, ukuran = badan fisik */
-            if(lidahImg.complete && lidahImg.naturalWidth>0){
-              var lw=r*1.91, lh=lw*(56/128);
-              c.drawImage(lidahImg,-lw/2,-lh/2,lw,lh);
-            } else {
-              c.save(); c.rotate(-0.5);
-              rr(c,-r*0.95,-r*0.34,r*1.9,r*0.68,r*0.34);
-              c.fillStyle="#eebd6d"; c.fill(); c.lineWidth=Math.max(2,r*0.07); c.strokeStyle=OUTLINE; c.stroke();
-              c.restore();
-              face(c,-r*0.1,-r*0.02,r*0.6);
-            }
-            break;
-          case 6: /* Toples Kue Lebaran — art recentered so it fills the rect body exactly */
-            c.translate(0,r*0.035);
-            rr(c,-r*0.78,-r*0.55,r*1.56,r*1.34,r*0.22);
-            c.fillStyle="rgba(196,232,244,.92)"; c.fill();
-            c.lineWidth=Math.max(2.4,r*0.07); c.strokeStyle=OUTLINE; c.stroke();
-            c.save(); rr(c,-r*0.78,-r*0.55,r*1.56,r*1.34,r*0.22); c.clip();
-            circle(c,-r*0.3,r*0.28,r*0.3,"#f7b733");
-            circle(c,r*0.3,r*0.3,r*0.3,"#f2b13c");
-            circle(c,0,r*0.02,r*0.3,"#fdfbf5");
-            circle(c,-r*0.34,-r*0.18,r*0.27,"#f6c453");
-            c.fillStyle="rgba(255,255,255,.5)"; c.fillRect(-r*0.6,-r*0.45,r*0.16,r*1.1);
-            c.restore();
-            rr(c,-r*0.86,-r*0.86,r*1.72,r*0.34,r*0.15);
-            c.fillStyle="#e2543e"; c.fill(); c.lineWidth=Math.max(2.4,r*0.07); c.strokeStyle=OUTLINE; c.stroke();
-            star(c,0,-r*0.69,r*0.13,"#ffd66e");
-            face(c,0,r*0.42,r*0.55);
-            break;
-          case 7: /* Hampers Lebaran — art recentered so it fills the rect body exactly */
-            c.translate(0,-r*0.01);
-            c.strokeStyle=OUTLINE; c.lineWidth=r*0.09;
-            c.beginPath(); c.arc(0,-r*0.28,r*0.55,Math.PI,0); c.stroke();
-            rr(c,-r*0.88,-r*0.05,r*1.76,r*0.9,r*0.14);
-            c.fillStyle="#c98a4b"; c.fill(); c.lineWidth=Math.max(2.4,r*0.07); c.strokeStyle=OUTLINE; c.stroke();
-            c.strokeStyle="#a96f33"; c.lineWidth=r*0.06;
-            [-0.5,0,0.5].forEach(function(fx){ c.beginPath(); c.moveTo(fx*r,-r*0.02); c.lineTo(fx*r,r*0.82); c.stroke(); });
-            c.beginPath(); c.moveTo(-r*0.85,r*0.4); c.lineTo(r*0.85,r*0.4); c.stroke();
-            circle(c,-r*0.42,-r*0.22,r*0.26,"#f7b733");
-            circle(c,r*0.4,-r*0.24,r*0.26,"#fdfbf5");
-            circle(c,0,-r*0.34,r*0.28,"#f6c453");
-            c.fillStyle="#e2543e";
-            c.beginPath(); c.ellipse(-r*0.18,-r*0.52,r*0.16,r*0.09,-0.6,0,Math.PI*2); c.fill();
-            c.beginPath(); c.ellipse(r*0.18,-r*0.52,r*0.16,r*0.09,0.6,0,Math.PI*2); c.fill();
-            c.lineWidth=1.6; c.strokeStyle=OUTLINE;
-            c.beginPath(); c.ellipse(-r*0.18,-r*0.52,r*0.16,r*0.09,-0.6,0,Math.PI*2); c.stroke();
-            c.beginPath(); c.ellipse(r*0.18,-r*0.52,r*0.16,r*0.09,0.6,0,Math.PI*2); c.stroke();
-            circle(c,0,-r*0.48,r*0.07,"#ffd66e");
-            face(c,0,r*0.42,r*0.6);
-            break;
+        /* sprite fills the physics body exactly (halfW x halfH at this
+           scale), so cookies touch where they are drawn — no gap */
+        var scale=r/LEVELS[level].r;
+        var dw=halfW(level)*2*scale, dh=halfH(level)*2*scale;
+        /* on the board use the stroke-normalised sprite (see
+           COOKIE_BOARD_SRC); fall back to the original until it loads */
+        var img=onBoard? cookieBoardImgs[level] : cookieImgs[level];
+        if(onBoard && !(img && img.complete && img.naturalWidth>0)) img=cookieImgs[level];
+        if(img && img.complete && img.naturalWidth>0){
+          /* contain-fit: preserve the PNG's aspect ratio inside the body
+             box, so the art can never be stretched even if the rounded
+             w/h in LEVELS is a pixel off the source ratio */
+          var imgAspect=img.naturalWidth/img.naturalHeight;
+          if(dw/dh>imgAspect) dw=dh*imgAspect; else dh=dw/imgAspect;
+          c.imageSmoothingEnabled=true;
+          if("imageSmoothingQuality" in c) c.imageSmoothingQuality="high";
+          c.drawImage(img,-dw/2,-dh/2,dw,dh);
+        } else { /* brief placeholder while the PNG loads */
+          rr(c,-dw/2,-dh/2,dw,dh,Math.min(dw,dh)*0.32);
+          c.fillStyle=FALLBACK_FILL[level]; c.fill();
+          c.lineWidth=Math.max(2,r*0.08); c.strokeStyle="#6b4226"; c.stroke();
         }
         c.restore();
       }
 
       /* ============ PHYSICS WORLD ============ */
-      var engine=Engine.create({ enableSleeping:true });
+      /* No sleeping: a sleeping body can freeze mid-overlap and never
+         get pushed back out of its neighbours, which read as cookies
+         sinking into each other. Extra solver iterations + the physics
+         substeps in the frame loop keep the stack solid instead. */
+      var engine=Engine.create({ enableSleeping:false });
       engine.gravity.y=1.05;
+      engine.positionIterations=12;
+      engine.velocityIterations=8;
+      engine.constraintIterations=4;
       var world=engine.world;
-      var wallOpts={ isStatic:true, friction:0.6, restitution:0.1, render:{visible:false} };
+      var wallOpts={ isStatic:true, friction:0.9, restitution:0, render:{visible:false} };
       var floor=Bodies.rectangle(W/2,H+WALL_T/2-6,W+WALL_T*2,WALL_T,wallOpts);
       var wallL=Bodies.rectangle(-WALL_T/2+4,H/2,WALL_T,H*3,wallOpts);
       var wallR=Bodies.rectangle(W+WALL_T/2-4,H/2,WALL_T,H*3,wallOpts);
       Composite.add(world,[floor,wallL,wallR]);
 
-      /* Kue Semprit's art is a 16-point star (outer r, inner r*0.78).
-         A plain circle body sticks out up to r-(r*0.78) ≈ 12px past the
-         valleys, so the body is built from the star outline itself: the
-         centre octagon through the 8 inner points plus the 8 outer tip
-         triangles. The parts tile the star exactly (no overlap, no gap),
-         so Semprit stacks and touches exactly where it is drawn.
-         (Bodies.fromVertices on the whole star cannot do this: without
-         poly-decomp it falls back to the convex hull — almost the old
-         circle — so the star is assembled from convex parts instead.) */
+      /* Kue Semprit's art is a scalloped flower: petal tips at the full
+         w/h, shallow valleys between them (~90% of the tip radius — the
+         old 78% valleys let neighbours sink visibly into the petals).
+         The body is assembled from convex parts that tile that outline:
+         a centre octagon through the 8 valley points plus the 8 petal
+         triangles, all scaled to the art's w/h ellipse.
+         (Bodies.fromVertices on the whole flower cannot do this: without
+         poly-decomp it falls back to the convex hull, so the flower is
+         assembled from convex parts instead.) */
       function makeStarBody(x,y,L,physOpts){
         var partOpts=Object.assign({},physOpts); delete partOpts.label;
-        var rIn=L.r*0.78;
-        var parts=[Bodies.polygon(x,y,8,rIn,partOpts)];
+        var rx=L.w/2, ry=L.h/2, inner=0.9;
+        function pt(a,f){ return {x:x+Math.cos(a)*rx*f, y:y+Math.sin(a)*ry*f}; }
+        var centre=[];
+        for(var i=0;i<8;i++) centre.push(pt(i*Math.PI/4+Math.PI/8,inner));
+        var parts=[Bodies.fromVertices(x,y,[centre],partOpts)];
         for(var k=0;k<8;k++){
           var aO=k*Math.PI/4;
-          var ox=x+Math.cos(aO)*L.r, oy=y+Math.sin(aO)*L.r;
-          var i1x=x+Math.cos(aO-Math.PI/8)*rIn, i1y=y+Math.sin(aO-Math.PI/8)*rIn;
-          var i2x=x+Math.cos(aO+Math.PI/8)*rIn, i2y=y+Math.sin(aO+Math.PI/8)*rIn;
-          var cx=(ox+i1x+i2x)/3, cy=(oy+i1y+i2y)/3;
-          parts.push(Bodies.fromVertices(cx,cy,[[{x:ox,y:oy},{x:i1x,y:i1y},{x:i2x,y:i2y}]],partOpts));
+          var o=pt(aO,1), i1=pt(aO-Math.PI/8,inner), i2=pt(aO+Math.PI/8,inner);
+          var cx=(o.x+i1.x+i2.x)/3, cy=(o.y+i1.y+i2.y)/3;
+          parts.push(Bodies.fromVertices(cx,cy,[[o,i1,i2]],partOpts));
         }
         return Body.create(Object.assign({},physOpts,{parts:parts}));
+      }
+      /* Round cookies are slightly wider than tall in the art, so their
+         body is a 24-gon ellipse matching w/h exactly instead of a
+         circle that either pokes out top/bottom or leaves a gap. */
+      function makeEllipseBody(x,y,L,physOpts){
+        var verts=[];
+        for(var i=0;i<24;i++){
+          var a=i/24*Math.PI*2;
+          verts.push({x:x+Math.cos(a)*L.w/2, y:y+Math.sin(a)*L.h/2});
+        }
+        return Bodies.fromVertices(x,y,[verts],physOpts);
       }
       /* collision pairs report a compound body's parts, not the parent:
          resolve any body/part back to its cookie parent (itself if simple) */
@@ -354,24 +280,34 @@
       function makeCookie(level,x,y,opts){
         opts=opts||{};
         var L=LEVELS[level];
+        /* Soft and grippy, barely bouncy: cookies should land, squish
+           and stay stacked where they fell instead of bouncing and
+           wedging into each other. Tiny slop so resting contacts do
+           not visibly interpenetrate. */
         var physOpts={
-          restitution:0.22, friction:0.45, frictionAir:0.008,
-          density:0.0016, slop:0.02,
+          restitution:0.08, friction:0.65, frictionStatic:0.9, frictionAir:0.01,
+          density:0.0016, slop:0.01,
           label:"cookie"
         };
         var b;
-        if(L.star){ /* Kue Semprit: compound body built to the exact star outline of the artwork, so no circular gap */
+        if(L.star){ /* Kue Semprit: compound body built to the flower outline */
           b=makeStarBody(x,y,L,physOpts);
-        } else if(L.w){ /* non-round cookie (Kastengel, Lidah Kucing, Toples, Hampers): rounded-rectangle body sized to the artwork, so no circular gap */
+        } else if(L.ellipse){ /* Mini/Jumbo Nastar, Putri Salju: ellipse body matching the art */
+          b=makeEllipseBody(x,y,L,physOpts);
+        } else { /* Kastengel, Lidah Kucing, Toples, Hampers: rounded rectangle sized to the artwork */
           physOpts.chamfer={ radius:(L.ch!=null? L.ch : L.h*0.46) };
           b=Bodies.rectangle(x,y,L.w,L.h,physOpts);
-        } else {
-          b=Bodies.circle(x,y,L.r,physOpts);
         }
         b.plugin.level=level;
         b.plugin.bornAt=performance.now();
         b.plugin.fromMerge=!!opts.fromMerge;
-        anim.set(b.id,{ pop:opts.fromMerge?0.2:1, squash:0, flash:opts.fromMerge?1:0 });
+        /* jiggly state: pop = merge birth scale spring, squash = impact
+           compression spring along (axisX,axisY), the contact direction */
+        anim.set(b.id,{
+          pop:opts.fromMerge?0.55:1, popVel:0,
+          squash:0, squashVel:0, axisX:0, axisY:1, lastSquashAt:0,
+          flash:opts.fromMerge?1:0
+        });
         Composite.add(world,b);
         return b;
       }
@@ -379,17 +315,32 @@
         return Composite.allBodies(world).filter(function(b){ return b.label==="cookie"; });
       }
 
-      /* squash on impact */
+      /* Jiggly squash on impact: feed the spring an impulse sized by how
+         hard the two bodies actually met along the contact normal, and
+         remember the contact direction so the cookie compresses along
+         the hit (landing flat squashes vertically, a side bump squashes
+         sideways) and bulges out perpendicular to it. The spring then
+         overshoots and wobbles back — that oscillation is the jelly. */
+      function squashImpulse(b,dirX,dirY,impact){
+        var a=anim.get(b.id); if(!a) return;
+        var now=performance.now();
+        if(now-a.lastSquashAt<90) return; /* one impulse per landing, not per contact point */
+        a.lastSquashAt=now;
+        a.axisX=dirX; a.axisY=dirY;
+        a.squashVel=Math.min(3.6,a.squashVel+impact*0.5);
+      }
       Events.on(engine,"collisionStart",function(ev){
         ev.pairs.forEach(function(p){
-          [p.bodyA,p.bodyB].forEach(function(raw){
-            var b=cookieParent(raw);
-            if(!b) return;
-            var sp=b.speed;
-            if(sp>3.2){
-              var a=anim.get(b.id); if(a) a.squash=Math.min(0.3,sp*0.03);
-            }
-          });
+          var n=(p.collision&&p.collision.normal)?p.collision.normal:{x:0,y:1};
+          var rvx=p.bodyB.velocity.x-p.bodyA.velocity.x;
+          var rvy=p.bodyB.velocity.y-p.bodyA.velocity.y;
+          var impact=Math.abs(rvx*n.x+rvy*n.y);
+          if(impact<1.4) return;
+          var a=cookieParent(p.bodyA), b=cookieParent(p.bodyB);
+          /* normal points from A to B: A's contact side faces +normal,
+             B's faces -normal */
+          if(a) squashImpulse(a,n.x,n.y,impact);
+          if(b) squashImpulse(b,-n.x,-n.y,impact);
         });
       });
 
@@ -405,6 +356,10 @@
         if(!a.parent||!b.parent) return;
         merging.add(a.id); merging.add(b.id);
         var mx=(a.position.x+b.position.x)/2, my=(a.position.y+b.position.y)/2;
+        /* keep the bigger newborn inside the walls/floor so it is not
+           born already sunk into them */
+        mx=Math.max(halfW(la+1)+4,Math.min(W-halfW(la+1)-4,mx));
+        my=Math.min(my,H-6-halfH(la+1));
         var vx=(a.velocity.x+b.velocity.x)/2, vy=(a.velocity.y+b.velocity.y)/2;
         Composite.remove(world,a); Composite.remove(world,b);
         anim.delete(a.id); anim.delete(b.id);
@@ -424,6 +379,12 @@
       Events.on(engine,"collisionStart",function(ev){
         ev.pairs.forEach(function(p){ tryMerge(p.bodyA,p.bodyB); });
       });
+      /* distance from a cookie's centre to its outline in a world direction */
+      function outlineRadius(b,worldAng){
+        var lv=b.plugin.level, rel=worldAng-b.angle;
+        var c=Math.cos(rel), s=Math.sin(rel);
+        return Math.sqrt(Math.pow(halfW(lv)*c,2)+Math.pow(halfH(lv)*s,2));
+      }
       /* reliability sweep: resting contacts that never fired a fresh collision */
       var sweepAcc=0;
       function mergeSweep(dt){
@@ -436,12 +397,19 @@
             var a=list[i], b=list[j];
             if(a.plugin.level!==b.plugin.level||a.plugin.level>=7) continue;
             var pt=partsTouching(a,b);
-            var touching;
-            if(pt!==null) touching=pt;
-            else {
-              var dx=Math.abs(a.position.x-b.position.x), dy=Math.abs(a.position.y-b.position.y);
-              touching = dx < (halfW(a.plugin.level)+halfW(b.plugin.level))*0.9 &&
-                         dy < (halfH(a.plugin.level)+halfH(b.plugin.level))*0.9;
+            var touching=!!pt;
+            if(!touching){
+              /* resting neighbours can sit a hair apart now that the
+                 solver no longer lets them interpenetrate: treat a
+                 centre distance within the sum of their outline radii
+                 (ellipse support along the joining direction) as touching */
+              var dx=b.position.x-a.position.x, dy=b.position.y-a.position.y;
+              var dist=Math.sqrt(dx*dx+dy*dy);
+              if(dist>0.01){
+                var ang=Math.atan2(dy,dx);
+                var ra=outlineRadius(a,ang), rb=outlineRadius(b,ang+Math.PI);
+                touching=dist<(ra+rb)*1.02;
+              }
             }
             if(touching){ tryMerge(a,b); return; }
           }
@@ -562,6 +530,7 @@
       }
       function startGame(){
         started=true; paused=false;
+        if(!hasDropped){ var ht=$("handTut"); ht.removeAttribute("hidden"); ht.style.display=""; }
         $("startOverlay").hidden=true;
         $("pauseOverlay").hidden=true;
         $("overOverlay").hidden=true;
@@ -594,7 +563,22 @@
         $("relaxedToggle").checked=on;
         if(on){ dangerTimer=0; dangerActive=false; }
       }
-      $("startBtn").addEventListener("click",function(){ sfxClick(); resetGame(); startGame(); });
+      /* Opening card -> board: the card pops out, then the board
+         scene (panels, board, evolution bar) pops in and play begins. */
+      var openingLeaving=false;
+      $("startBtn").addEventListener("click",function(){
+        if(openingLeaving) return;
+        openingLeaving=true;
+        sfxClick();
+        var opening=$("startOverlay");
+        opening.classList.add("leaving");
+        var reduced=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        setTimeout(function(){
+          document.body.classList.remove("opening-screen");
+          document.querySelector(".wrap").classList.add("entered");
+          resetGame(); startGame(); /* startGame hides the opening card */
+        },reduced?0:380);
+      });
       $("againBtn").addEventListener("click",function(){ sfxClick(); resetGame(); startGame(); });
       $("resumeBtn").addEventListener("click",function(){ sfxClick(); setPaused(false); });
       $("restartFromPauseBtn").addEventListener("click",function(){ sfxClick(); resetGame(); setPaused(false); started=true; $("startOverlay").hidden=true; });
@@ -640,6 +624,8 @@
             y:b.velocity.y-(6+Math.random()*5)
           });
           Body.setAngularVelocity(b,(Math.random()-0.5)*0.35);
+          var a=anim.get(b.id);
+          if(a){ a.axisX=0; a.axisY=1; a.squashVel=Math.min(3.6,a.squashVel+2.2); a.lastSquashAt=performance.now(); }
         });
         sfxShake();
         if(boardShell){
@@ -676,7 +662,8 @@
       });
       document.addEventListener("keydown",function(e){
         if(e.key===" "||e.key==="Enter"){
-          if(started&&!paused&&!gameOver){ drop(); e.preventDefault(); }
+          if(document.body.classList.contains("opening-screen")){ $("startBtn").click(); e.preventDefault(); }
+          else if(started&&!paused&&!gameOver){ drop(); e.preventDefault(); }
         }
         if(e.key==="p"||e.key==="P"||e.key==="Escape"){
           if(!$("settingsModal").hidden){ $("settingsModal").hidden=true; if(started&&!gameOver) setPaused(false); }
@@ -712,10 +699,12 @@
         });
       })();
       drawNext();
-      /* redraw previews with the real PNG once it has loaded */
-      lidahImg.addEventListener("load",function(){
-        evoPainters.forEach(function(p){ p(); });
-        drawNext();
+      /* redraw previews with the real PNGs once they have loaded */
+      cookieImgs.forEach(function(im){
+        im.addEventListener("load",function(){
+          evoPainters.forEach(function(p){ p(); });
+          drawNext();
+        });
       });
 
       /* ============ RENDER ============ */
@@ -739,12 +728,19 @@
       function frameLoop(now){
         requestAnimationFrame(frameLoop);
         var dt=Math.min(0.033,(now-last)/1000); last=now;
+        /* physics substeps (~120Hz): halving the step is what stops fast
+           or heavy cookies tunnelling into the stack — each substep the
+           solver pushes overlaps back out before they can grow */
+        function stepPhysics(ms){
+          var steps=Math.max(1,Math.ceil(ms/8.34)), h=ms/steps;
+          for(var i=0;i<steps;i++) Engine.update(engine,h);
+        }
         if(started&&!paused&&!gameOver){
-          Engine.update(engine,Math.min(16.7,dt*1000));
+          stepPhysics(Math.min(16.7,dt*1000));
           mergeSweep(dt);
           checkDanger(dt);
         } else if(started&&!paused&&gameOver){
-          Engine.update(engine,Math.min(16.7,dt*1000)*0.25);
+          stepPhysics(Math.min(16.7,dt*1000)*0.25);
         }
         if(dropCooldown>0){ dropCooldown-=dt; if(dropCooldown<=0) canDrop=true; }
         if(previewPop<1) previewPop=Math.min(1,previewPop+dt*4);
@@ -762,12 +758,12 @@
         ctx.clearRect(0,0,W,H);
         /* container inner decorations */
         ctx.save();
-        ctx.globalAlpha=0.16; ctx.fillStyle="#e8a33d";
+        ctx.globalAlpha=0.14; ctx.fillStyle="#d99a1f";
         ctx.beginPath(); ctx.arc(46,540,26,0,Math.PI*2); ctx.fill();
         ctx.beginPath(); ctx.arc(382,556,20,0,Math.PI*2); ctx.fill();
         ctx.restore();
-        drawMoonShape(ctx,388,44,11,"rgba(245,166,35,.35)");
-        drawStarShape(ctx,30,44,8,"rgba(245,166,35,.4)");
+        drawMoonShape(ctx,388,44,11,"rgba(224,154,16,.32)");
+        drawStarShape(ctx,30,44,8,"rgba(224,154,16,.38)");
         drawStarShape(ctx,352,86,6,"rgba(224,110,140,.35)");
 
         /* danger line */
@@ -793,39 +789,60 @@
           var pr=LEVELS[currentLevel].r, phw=halfW(currentLevel), phh=halfH(currentLevel);
           var gx=Math.max(phw+8,Math.min(W-phw-8,aimX));
           ctx.save();
-          ctx.strokeStyle="rgba(107,66,38,.4)"; ctx.lineWidth=2; ctx.setLineDash([6,7]);
+          ctx.strokeStyle="rgba(122,74,43,.42)"; ctx.lineWidth=2; ctx.setLineDash([6,7]);
           ctx.beginPath(); ctx.moveTo(gx,DROP_Y+phh+4); ctx.lineTo(gx,H-14); ctx.stroke();
           ctx.restore();
           var popScale=0.6+0.4*easeOutBack(previewPop);
+          /* idle jelly breathing while aiming */
+          var breathe=Math.sin(now/170)*0.035;
           ctx.save();
-          ctx.shadowColor="rgba(74,44,20,.25)"; ctx.shadowBlur=6; ctx.shadowOffsetY=3;
-          drawCookie(ctx,currentLevel,gx,DROP_Y,pr*popScale,0);
+          ctx.translate(gx,DROP_Y);
+          ctx.scale(popScale*(1+breathe),popScale*(1-breathe));
+          drawCookie(ctx,currentLevel,0,0,pr,0,true);
           ctx.restore();
         }
 
         /* cookies */
         cookies().forEach(function(b){
           var lv=b.plugin.level, r=LEVELS[lv].r, hw=halfW(lv), hh=halfH(lv);
-          var a=anim.get(b.id); if(!a){ a={pop:1,squash:0,flash:0}; anim.set(b.id,a); }
-          if(a.pop<1) a.pop=Math.min(1,a.pop+dt*3.2);
-          if(a.flash>0) a.flash=Math.max(0,a.flash-dt*2.4);
-          if(a.squash>0) a.squash=Math.max(0,a.squash-dt*1.8);
-          var scale=easeOutBack(a.pop);
+          var a=anim.get(b.id);
+          if(!a){ a={pop:1,popVel:0,squash:0,squashVel:0,axisX:0,axisY:1,lastSquashAt:0,flash:0}; anim.set(b.id,a); }
+          if(!paused){
+            /* damped springs, integrated in two half-steps for stability:
+               pop overshoots past full size then settles; squash
+               compresses, stretches back past rest, and wobbles out */
+            for(var s2=0;s2<2;s2++){
+              var h=dt/2;
+              a.popVel+=((1-a.pop)*150-a.popVel*11)*h;
+              a.pop+=a.popVel*h;
+              a.squashVel+=(-a.squash*230-a.squashVel*6.2)*h;
+              a.squash+=a.squashVel*h;
+            }
+            if(Math.abs(a.pop-1)<0.001&&Math.abs(a.popVel)<0.01){ a.pop=1; a.popVel=0; }
+            if(Math.abs(a.squash)<0.001&&Math.abs(a.squashVel)<0.01){ a.squash=0; a.squashVel=0; }
+            a.squash=Math.max(-0.22,Math.min(0.3,a.squash));
+            if(a.flash>0) a.flash=Math.max(0,a.flash-dt*2.4);
+          }
           var sq=a.squash;
+          var along=1-sq, perp=1+sq*0.55; /* bulge sideways as it compresses */
           ctx.save();
           ctx.translate(b.position.x,b.position.y);
-          /* soft shadow */
-          ctx.save();
-          ctx.globalAlpha=0.14; ctx.fillStyle="#4a2c14";
-          ctx.beginPath(); ctx.ellipse(0,hh*0.82,hw*0.8,Math.max(3,hh*0.2),0,0,Math.PI*2); ctx.fill();
-          ctx.restore();
-          ctx.scale(scale*(1+sq*0.5),scale*(1-sq*0.55));
+          /* Anchor the contact side: shift the centre toward the hit by
+             the amount the outline pulled in, so the touching edge stays
+             put instead of the squash opening a gap or the stretch-back
+             pushing through the cookie below. */
+          var axisAng=Math.atan2(a.axisY,a.axisX);
+          var extent=outlineRadius(b,axisAng);
+          ctx.translate(a.axisX*extent*sq,a.axisY*extent*sq);
+          ctx.rotate(axisAng-Math.PI/2); /* local Y now points along the hit */
+          ctx.scale(perp*a.pop,along*a.pop);
+          ctx.rotate(-(axisAng-Math.PI/2));
           if(a.flash>0){
             ctx.save(); ctx.globalAlpha=a.flash*0.75;
             ctx.beginPath(); ctx.ellipse(0,0,hw*1.12,hh*1.12,0,0,Math.PI*2);
             ctx.fillStyle=lv>=6?"#ffd66e":"#fff3bf"; ctx.fill(); ctx.restore();
           }
-          drawCookie(ctx,lv,0,0,r,b.angle);
+          drawCookie(ctx,lv,0,0,r,b.angle,true);
           ctx.restore();
         });
 
