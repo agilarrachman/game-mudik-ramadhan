@@ -31,12 +31,14 @@ export class MainMenu {
         </div>
 
         <div class="decor-layer decor-village">
-          <img class="village-ground-img" src="assets/images/backgrounds/menu-village-ground.webp" alt="" />
-          <img class="village-tree village-tree-left" src="assets/images/backgrounds/menu-tree-left.webp" alt="" />
-          <img class="village-tree village-tree-right" src="assets/images/backgrounds/menu-tree-right.webp" alt="" />
-          <img class="village-cluster village-cluster-left" src="assets/images/backgrounds/menu-cluster-left.webp" alt="" />
-          <img class="village-cluster village-cluster-right" src="assets/images/backgrounds/menu-cluster-right.webp" alt="" />
-          <img class="village-svg village-portrait" src="assets/images/backgrounds/menu-village-mobile.webp" alt="" />
+          <img class="village-ground-img" src="assets/images/backgrounds/menu-ground.svg" alt="" />
+          <img class="village-obj village-tree-left" src="assets/images/backgrounds/menu-tree-left.svg" alt="" />
+          <img class="village-obj village-house" src="assets/images/backgrounds/menu-house.svg" alt="" />
+          <img class="village-obj village-warung" src="assets/images/backgrounds/menu-warung.svg" alt="" />
+          <img class="village-obj village-gerobak" src="assets/images/backgrounds/menu-gerobak.svg" alt="" />
+          <img class="village-obj village-tree-right" src="assets/images/backgrounds/menu-tree-right.svg" alt="" />
+          <img class="village-obj village-mosque" src="assets/images/backgrounds/menu-mosque.svg" alt="" />
+          <img class="village-obj village-bedug" src="assets/images/backgrounds/menu-bedug.svg" alt="" />
         </div>
 
         <div class="decor-layer decor-lanterns">

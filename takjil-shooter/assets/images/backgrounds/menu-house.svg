@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 210" fill="none">
+  <!-- Contact shadow -->
+  <ellipse cx="142" cy="188" rx="116" ry="14" fill="#3E6E1E" opacity="0.28"/>
+
+  <!-- Side stone/grass bush right -->
+  <path d="M214 182 C214 166, 230 158, 242 166 C254 160, 266 170, 260 184 L214 184 Z" fill="#5BA830" stroke="#3D231B" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- House walls: left gable wall & front wall -->
+  <polygon points="36,96 80,54 124,96 124,182 36,182" fill="#E6D2B5" stroke="#3D231B" stroke-width="3.2" stroke-linejoin="round"/>
+  <rect x="124" y="96" width="118" height="86" fill="#FAF0DF" stroke="#3D231B" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- Stone foundation -->
+  <rect x="36" y="170" width="88" height="12" fill="#B8AE9E" stroke="#3D231B" stroke-width="2.8" stroke-linejoin="round"/>
+  <rect x="124" y="170" width="118" height="12" fill="#CCC2B2" stroke="#3D231B" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Left gable small window -->
+  <rect x="64" y="114" width="24" height="28" rx="3" fill="#7D5236" stroke="#3D231B" stroke-width="2.6"/>
+  <rect x="68" y="118" width="16" height="20" rx="1.5" fill="#78B8D6" stroke="#3D231B" stroke-width="1.8"/>
+  <line x1="76" y1="118" x2="76" y2="138" stroke="#3D231B" stroke-width="1.8"/>
+  <line x1="68" y1="128" x2="84" y2="128" stroke="#3D231B" stroke-width="1.8"/>
+
+  <!-- Gable attic vent -->
+  <rect x="75" y="72" width="10" height="14" rx="5" fill="#5C392E" stroke="#3D231B" stroke-width="2"/>
+
+  <!-- Front door & step -->
+  <rect x="142" y="118" width="34" height="64" rx="3" fill="#9B643D" stroke="#3D231B" stroke-width="2.8"/>
+  <rect x="147" y="124" width="24" height="58" rx="2" fill="#AD734A" stroke="#3D231B" stroke-width="1.8"/>
+  <line x1="159" y1="124" x2="159" y2="182" stroke="#3D231B" stroke-width="1.8"/>
+  <circle cx="154" cy="154" r="2.2" fill="#FFC233"/>
+  <circle cx="164" cy="154" r="2.2" fill="#FFC233"/>
+  <polygon points="136,182 182,182 186,190 132,190" fill="#D5CBB8" stroke="#3D231B" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Front window -->
+  <rect x="194" y="118" width="32" height="30" rx="3" fill="#7D5236" stroke="#3D231B" stroke-width="2.6"/>
+  <rect x="198" y="122" width="24" height="22" rx="1.5" fill="#FFE27A" stroke="#3D231B" stroke-width="1.8"/>
+  <line x1="210" y1="122" x2="210" y2="144" stroke="#3D231B" stroke-width="1.8"/>
+  <line x1="198" y1="133" x2="222" y2="133" stroke="#3D231B" stroke-width="1.8"/>
+
+  <!-- Roof eaves shadow -->
+  <polygon points="124,96 242,96 242,104 124,104" fill="#3D231B" opacity="0.14"/>
+
+  <!-- Terracotta tiled roof -->
+  <polygon points="80,44 214,34 256,96 120,104" fill="#E46048" stroke="#3D231B" stroke-width="3.4" stroke-linejoin="round"/>
+  <!-- Tile ridge lines -->
+  <line x1="106" y1="42" x2="146" y2="102" stroke="#B83B28" stroke-width="2.4"/>
+  <line x1="132" y1="40" x2="173" y2="100" stroke="#B83B28" stroke-width="2.4"/>
+  <line x1="158" y1="38" x2="200" y2="98" stroke="#B83B28" stroke-width="2.4"/>
+  <line x1="184" y1="36" x2="227" y2="97" stroke="#B83B28" stroke-width="2.4"/>
+  <!-- Horizontal tile curves -->
+  <path d="M94 64 L228 54" stroke="#F07C65" stroke-width="2.2" opacity="0.7"/>
+  <path d="M106 82 L242 74" stroke="#C74734" stroke-width="2.2" opacity="0.65"/>
+
+  <!-- Left gable roof overhang -->
+  <path d="M24 102 L80 44 L124 104 L115 110 L80 58 L32 108 Z" fill="#C74734" stroke="#3D231B" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- Front bush under window -->
+  <path d="M196 184 C196 172, 208 166, 218 172 C226 168, 236 174, 234 184 Z" fill="#6BB838" stroke="#3D231B" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="212" cy="178" r="2" fill="#FFE066"/>
+</svg>

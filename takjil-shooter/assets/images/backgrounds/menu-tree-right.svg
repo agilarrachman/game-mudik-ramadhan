@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" fill="none">
+  <!-- Contact shadow -->
+  <ellipse cx="120" cy="238" rx="76" ry="12" fill="#3E6E1E" opacity="0.28"/>
+
+  <!-- Back bushes -->
+  <path d="M42 234 C36 216, 54 204, 68 212 C80 200, 100 208, 102 224 L102 234 Z" fill="#4E942A" stroke="#3D231B" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M136 234 C138 212, 158 202, 174 210 C188 202, 204 214, 198 234 Z" fill="#4E942A" stroke="#3D231B" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Trunk & roots -->
+  <path d="M106 134 L104 204 C102 218, 94 228, 82 236 L160 236 C148 228, 138 218, 136 204 L134 134 Z" fill="#8C5835" stroke="#3D231B" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M106 164 L78 136 L88 128 L112 152 Z" fill="#8C5835" stroke="#3D231B" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M134 166 L164 138 L154 130 L128 154 Z" fill="#8C5835" stroke="#3D231B" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M114 146 C113 176, 111 204, 104 226" stroke="#A67048" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+  <path d="M128 144 C129 174, 130 204, 138 228" stroke="#6B3F22" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+
+  <!-- Main leafy canopy -->
+  <path d="M56 148 C30 150, 18 126, 32 106 C18 84, 34 56, 58 56 C66 30, 96 18, 122 28 C148 16, 180 28, 188 54 C214 58, 224 88, 208 108 C220 128, 204 150, 178 146 C162 156, 138 156, 120 148 C100 158, 74 156, 56 148 Z" fill="#5BA830" stroke="#3D231B" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <!-- Canopy upper sunlit puffs -->
+  <path d="M40 106 C28 86, 40 62, 62 62 C70 38, 98 26, 122 34 C146 22, 176 34, 182 58 C204 62, 212 88, 196 104 C180 96, 160 98, 146 106 C130 94, 104 94, 88 106 C72 96, 54 98, 40 106 Z" fill="#7BC943"/>
+  <path d="M72 134 C64 114, 82 96, 104 102 C116 88, 140 90, 150 106 C168 104, 182 120, 172 136 C158 146, 138 144, 122 138 C104 146, 82 146, 72 134 Z" fill="#6BB838" stroke="#3D231B" stroke-width="2.6" stroke-linejoin="round"/>
+  <ellipse cx="92" cy="52" rx="16" ry="9" fill="#94DB58" opacity="0.65"/>
+  <ellipse cx="148" cy="54" rx="18" ry="10" fill="#94DB58" opacity="0.7"/>
+  <ellipse cx="122" cy="112" rx="14" ry="7" fill="#88D24E" opacity="0.6"/>
+
+  <!-- Front small bush -->
+  <path d="M44 238 C42 224, 56 214, 68 220 C76 210, 94 214, 96 228 C104 228, 106 234, 102 238 Z" fill="#6BB838" stroke="#3D231B" stroke-width="2.8" stroke-linejoin="round"/>
+  <circle cx="68" cy="230" r="2.2" fill="#FFE066"/>
+  <circle cx="80" cy="233" r="2" fill="#FFF8EC"/>
+</svg>

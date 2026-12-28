@@ -111,6 +111,7 @@ body {
     opacity: 0;
     transform: scale(0.86) translateY(16px);
   }
+
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -512,9 +513,12 @@ body {
 }
 
 @keyframes buntingSway {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0) scaleY(1);
   }
+
   50% {
     transform: translateY(2px) scaleY(1.03);
   }
@@ -522,10 +526,9 @@ body {
 
 .decor-village {
   inset: auto 0 0 0;
-  height: 36vh;
-  display: flex;
-  align-items: flex-end;
+  height: clamp(160px, 28vh, 290px);
   pointer-events: none;
+  overflow: visible;
 }
 
 .village-ground-img {
@@ -534,55 +537,67 @@ body {
   right: 0;
   bottom: 0;
   width: 100%;
-  height: clamp(140px, 21vh, 220px);
-  object-fit: cover;
-  object-position: top center;
+  height: clamp(110px, 18vh, 200px);
+  object-fit: fill;
   display: block;
 }
 
-.village-tree {
+.village-obj {
   position: absolute;
-  bottom: clamp(18px, 3vh, 36px);
-  width: clamp(130px, 11.5vw, 215px);
   height: auto;
   display: block;
+  object-fit: contain;
 }
 
+/* Left-anchored village cluster: tree, house, warung, gerobak */
 .village-tree-left {
-  left: -8px;
+  left: clamp(4px, 1vw, 18px);
+  bottom: clamp(24px, 4.4vh, 52px);
+  width: clamp(92px, 11.5vw, 195px);
+  z-index: 1;
 }
 
+.village-house {
+  left: clamp(54px, 6.8vw, 130px);
+  bottom: clamp(18px, 3.4vh, 40px);
+  width: clamp(112px, 13.8vw, 235px);
+  z-index: 2;
+}
+
+.village-warung {
+  left: clamp(132px, 15.8vw, 295px);
+  bottom: clamp(22px, 4vh, 48px);
+  width: clamp(86px, 10.4vw, 175px);
+  z-index: 2;
+}
+
+.village-gerobak {
+  left: clamp(178px, 21vw, 390px);
+  bottom: clamp(6px, 1.4vh, 16px);
+  width: clamp(72px, 8.6vw, 145px);
+  z-index: 3;
+}
+
+/* Right-anchored village cluster: tree, mosque, bedug */
 .village-tree-right {
-  right: -8px;
+  right: clamp(4px, 1vw, 18px);
+  bottom: clamp(24px, 4.4vh, 52px);
+  width: clamp(92px, 11.5vw, 195px);
+  z-index: 1;
 }
 
-.village-cluster {
-  position: absolute;
-  bottom: 0;
-  height: auto;
-  display: block;
+.village-mosque {
+  right: clamp(38px, 4.8vw, 95px);
+  bottom: clamp(16px, 3vh, 36px);
+  width: clamp(134px, 16.8vw, 285px);
+  z-index: 2;
 }
 
-.village-cluster-left {
-  right: calc(50% + 230px + 75px);
-  width: clamp(320px, 24vw, 440px);
-}
-
-.village-cluster-right {
-  left: calc(50% + 230px + 75px);
-  width: clamp(290px, 21vw, 390px);
-}
-
-.village-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-  object-position: bottom center;
-}
-
-.village-portrait {
-  display: none;
+.village-bedug {
+  right: clamp(146px, 19vw, 355px);
+  bottom: clamp(10px, 2.2vh, 28px);
+  width: clamp(84px, 10.4vw, 175px);
+  z-index: 3;
 }
 
 .string-bulb {
@@ -597,10 +612,13 @@ body {
 }
 
 @keyframes torchFlicker {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.95;
     transform: scaleY(1);
   }
+
   50% {
     opacity: 0.72;
     transform: scaleY(0.88);
@@ -612,20 +630,35 @@ body {
   animation: winFlicker 3.8s ease-in-out infinite;
 }
 
-.win-d1 { animation-delay: -0.4s; }
-.win-d2 { animation-delay: -1.5s; }
-.win-d3 { animation-delay: -2.6s; }
-.win-d4 { animation-delay: -3.2s; }
+.win-d1 {
+  animation-delay: -0.4s;
+}
+
+.win-d2 {
+  animation-delay: -1.5s;
+}
+
+.win-d3 {
+  animation-delay: -2.6s;
+}
+
+.win-d4 {
+  animation-delay: -3.2s;
+}
 
 @keyframes winFlicker {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.92;
     filter: drop-shadow(0 0 6px rgba(255, 226, 122, 0.7));
   }
+
   45% {
     opacity: 0.45;
     filter: none;
   }
+
   55% {
     opacity: 0.98;
     filter: drop-shadow(0 0 8px rgba(255, 226, 122, 0.85));
@@ -650,9 +683,12 @@ body {
 }
 
 @keyframes lanternSway {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: rotate(-3.5deg);
   }
+
   50% {
     transform: rotate(3.5deg);
   }
@@ -681,10 +717,13 @@ body {
 }
 
 @keyframes starTwinkle {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.15;
     transform: scale(0.8);
   }
+
   50% {
     opacity: 0.9;
     transform: scale(1.3);
@@ -696,13 +735,16 @@ body {
     opacity: 0;
     transform: rotate(27deg) translateX(0);
   }
+
   3% {
     opacity: 1;
   }
+
   12% {
     opacity: 0;
     transform: rotate(27deg) translateX(320px);
   }
+
   100% {
     opacity: 0;
     transform: rotate(27deg) translateX(320px);
@@ -774,9 +816,12 @@ body {
 }
 
 @keyframes ornamentBob {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0) rotate(-6deg);
   }
+
   50% {
     transform: translateY(-5px) rotate(4deg);
   }
@@ -910,9 +955,12 @@ body {
 }
 
 @keyframes cannonFloat {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0) rotate(-3deg);
   }
+
   50% {
     transform: translateY(-6px) rotate(3deg);
   }
@@ -927,15 +975,56 @@ body {
   animation: ballFloat 2.8s ease-in-out infinite;
 }
 
-.fb-1 { left: 8%; top: 18%; width: 34px; height: 34px; animation-delay: -0.2s; }
-.fb-2 { left: 22%; bottom: 6%; width: 40px; height: 40px; animation-delay: -0.9s; }
-.fb-3 { right: 20%; top: 6%; width: 36px; height: 36px; animation-delay: -1.5s; }
-.fb-4 { right: 6%; top: 34%; width: 42px; height: 42px; animation-delay: -2.1s; }
-.fb-5 { right: 24%; bottom: 4%; width: 32px; height: 32px; animation-delay: -2.6s; }
+.fb-1 {
+  left: 8%;
+  top: 18%;
+  width: 34px;
+  height: 34px;
+  animation-delay: -0.2s;
+}
+
+.fb-2 {
+  left: 22%;
+  bottom: 6%;
+  width: 40px;
+  height: 40px;
+  animation-delay: -0.9s;
+}
+
+.fb-3 {
+  right: 20%;
+  top: 6%;
+  width: 36px;
+  height: 36px;
+  animation-delay: -1.5s;
+}
+
+.fb-4 {
+  right: 6%;
+  top: 34%;
+  width: 42px;
+  height: 42px;
+  animation-delay: -2.1s;
+}
+
+.fb-5 {
+  right: 24%;
+  bottom: 4%;
+  width: 32px;
+  height: 32px;
+  animation-delay: -2.6s;
+}
 
 @keyframes ballFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-7px);
+  }
 }
 
 .menu-actions {
@@ -952,6 +1041,7 @@ body {
     opacity: 0;
     transform: translateY(18px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -963,6 +1053,7 @@ body {
     opacity: 0;
     transform: translateY(-10px) rotate(-1.5deg);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) rotate(-1.5deg);
@@ -974,6 +1065,7 @@ body {
     opacity: 0;
     transform: translateY(-36px) scale(0.9);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -1005,10 +1097,12 @@ body {
     opacity: 0.78;
     transform: scale(1);
   }
+
   75% {
     opacity: 0;
     transform: scale(1.04, 1.16);
   }
+
   100% {
     opacity: 0;
     transform: scale(1.04, 1.16);
@@ -1114,26 +1208,92 @@ body {
   color: var(--ui-brown-deep);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
+  .village-tree-left {
+    left: 4px;
+    width: clamp(68px, 10.5vw, 118px);
+  }
+
+  .village-house {
+    left: clamp(40px, 5.8vw, 76px);
+    width: clamp(82px, 12.5vw, 142px);
+  }
+
+  .village-warung {
+    left: clamp(96px, 14vw, 172px);
+    width: clamp(62px, 9.5vw, 108px);
+  }
+
+  .village-gerobak {
+    left: clamp(130px, 19vw, 230px);
+    width: clamp(52px, 7.8vw, 88px);
+  }
+
+  .village-tree-right {
+    right: 4px;
+    width: clamp(68px, 10.5vw, 118px);
+  }
+
+  .village-mosque {
+    right: clamp(28px, 4.2vw, 56px);
+    width: clamp(98px, 15.2vw, 174px);
+  }
+
+  .village-bedug {
+    right: clamp(110px, 16.5vw, 200px);
+    width: clamp(62px, 9.4vw, 108px);
+  }
+}
+
+@media (max-width: 600px) {
   .decor-village {
-    height: auto;
-    max-height: 22vh;
+    height: clamp(110px, 19vh, 170px);
   }
 
-  .village-ground-img,
-  .village-tree,
-  .village-cluster,
-  .village-desktop {
-    display: none;
+  .village-ground-img {
+    height: clamp(78px, 13vh, 120px);
   }
 
-  .village-portrait {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-height: 22vh;
-    object-fit: contain;
-    object-position: bottom center;
+  .village-tree-left {
+    left: 2px;
+    bottom: 18px;
+    width: 62px;
+  }
+
+  .village-house {
+    left: 34px;
+    bottom: 12px;
+    width: 76px;
+  }
+
+  .village-warung {
+    left: 90px;
+    bottom: 16px;
+    width: 56px;
+  }
+
+  .village-gerobak {
+    left: 124px;
+    bottom: 4px;
+    width: 46px;
+  }
+
+  .village-tree-right {
+    right: 2px;
+    bottom: 18px;
+    width: 62px;
+  }
+
+  .village-mosque {
+    right: 26px;
+    bottom: 10px;
+    width: 92px;
+  }
+
+  .village-bedug {
+    right: 106px;
+    bottom: 6px;
+    width: 56px;
   }
 }
 
@@ -1230,6 +1390,7 @@ body {
 }
 
 @media (max-height: 640px) {
+
   .menu-lantern,
   .menu-stage-mascot {
     display: none;
@@ -1416,12 +1577,21 @@ body {
 }
 
 @keyframes swapPop {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.16); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.16);
+  }
+
+  100% {
+    transform: scale(1);
+  }
 }
 
-@media (orientation: portrait), (max-width: 640px) {
+@media (orientation: portrait),
+(max-width: 640px) {
   .hud-top-left {
     top: max(10px, env(safe-area-inset-top));
     left: max(10px, calc(env(safe-area-inset-left) + 6px));
@@ -1535,6 +1705,7 @@ body {
     opacity: 0;
     transform: translateY(16px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -1930,7 +2101,8 @@ body {
   min-width: 180px;
 }
 
-@media (max-width: 640px), (orientation: portrait) {
+@media (max-width: 640px),
+(orientation: portrait) {
   .howto-modal-overlay {
     padding:
       max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
@@ -2042,6 +2214,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .route-intro,
   .menu-lantern,
   .menu-star,

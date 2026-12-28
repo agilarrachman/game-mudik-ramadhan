@@ -84,7 +84,7 @@ export const GAME_CONFIG = {
 
   hud: {
     desktopSideBreakpoint: 1120,
-    mobileTopReserve: 74,
-    mobileBottomReserve: 84,
+    mobileTopReserve: 112,
+    mobileBottomReserve: 136,
   },
 };

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 190" fill="none">
+  <!-- Contact shadow -->
+  <ellipse cx="105" cy="170" rx="88" ry="12" fill="#3E6E1E" opacity="0.28"/>
+
+  <!-- Back wooden posts -->
+  <rect x="44" y="68" width="8" height="72" fill="#6B3F22" stroke="#3D231B" stroke-width="2.4"/>
+  <rect x="158" y="68" width="8" height="72" fill="#6B3F22" stroke="#3D231B" stroke-width="2.4"/>
+
+  <!-- Raised wooden platform -->
+  <polygon points="28,154 44,140 166,140 182,154" fill="#D4BA98" stroke="#3D231B" stroke-width="2.8" stroke-linejoin="round"/>
+  <rect x="28" y="154" width="154" height="12" rx="2" fill="#B09472" stroke="#3D231B" stroke-width="2.8"/>
+
+  <!-- Bedug X-frame stand -->
+  <line x1="78" y1="120" x2="104" y2="148" stroke="#3D231B" stroke-width="7" stroke-linecap="round"/>
+  <line x1="78" y1="120" x2="104" y2="148" stroke="#784A2A" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="132" y1="120" x2="106" y2="148" stroke="#3D231B" stroke-width="7" stroke-linecap="round"/>
+  <line x1="132" y1="120" x2="106" y2="148" stroke="#784A2A" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Bedug drum body -->
+  <path d="M68 88 C68 88, 122 82, 136 90 C148 98, 148 124, 136 132 C122 140, 68 134, 68 134 Z" fill="#9B643D" stroke="#3D231B" stroke-width="3"/>
+  <!-- Drum straps -->
+  <path d="M84 87 C88 104, 88 118, 84 135" stroke="#5C392E" stroke-width="3"/>
+  <path d="M116 86 C120 104, 120 118, 116 135" stroke="#5C392E" stroke-width="3"/>
+  <!-- Cream drumhead -->
+  <ellipse cx="68" cy="111" rx="16" ry="23" fill="#FAF0DF" stroke="#3D231B" stroke-width="3"/>
+  <ellipse cx="68" cy="111" rx="10" ry="15" fill="#EAD6B9"/>
+
+  <!-- Beater sticks resting -->
+  <line x1="48" y1="146" x2="62" y2="122" stroke="#3D231B" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="48" y1="146" x2="62" y2="122" stroke="#BA8156" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="63" cy="120" r="4" fill="#FAF0DF" stroke="#3D231B" stroke-width="2"/>
+
+  <!-- Front wooden posts -->
+  <rect x="34" y="68" width="9" height="86" fill="#8C5835" stroke="#3D231B" stroke-width="2.6"/>
+  <rect x="167" y="68" width="9" height="86" fill="#8C5835" stroke="#3D231B" stroke-width="2.6"/>
+
+  <!-- Terracotta hip roof -->
+  <polygon points="18,70 105,28 192,70" fill="#E46048" stroke="#3D231B" stroke-width="3.2" stroke-linejoin="round"/>
+  <polygon points="54,70 105,28 156,70" fill="#F07C65" stroke="#3D231B" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Tile lines -->
+  <line x1="68" y1="50" x2="38" y2="70" stroke="#B83B28" stroke-width="2"/>
+  <line x1="142" y1="50" x2="172" y2="70" stroke="#B83B28" stroke-width="2"/>
+  <line x1="88" y1="52" x2="76" y2="70" stroke="#C74734" stroke-width="2"/>
+  <line x1="122" y1="52" x2="134" y2="70" stroke="#C74734" stroke-width="2"/>
+  <!-- Roof top cap -->
+  <circle cx="105" cy="26" r="5" fill="#FFC233" stroke="#3D231B" stroke-width="2.4"/>
+</svg>
