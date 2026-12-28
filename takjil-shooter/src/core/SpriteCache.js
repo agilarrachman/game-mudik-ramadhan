@@ -54,21 +54,18 @@ export class SpriteCache {
         src: 'assets/images/tunnels/bridge.svg',
         width: 180,
         height: 96,
-        shadow: { color: 'rgba(72, 42, 30, 0.28)', blur: 10, offsetX: 6, offsetY: 8 },
       },
       {
         key: 'tunnel_pendopo',
         src: 'assets/images/tunnels/pendopo.svg',
         width: 180,
         height: 100,
-        shadow: { color: 'rgba(72, 42, 30, 0.28)', blur: 10, offsetX: 6, offsetY: 8 },
       },
       {
         key: 'tunnel_gapura',
         src: 'assets/images/tunnels/gapura.svg',
         width: 180,
         height: 100,
-        shadow: { color: 'rgba(72, 42, 30, 0.28)', blur: 10, offsetX: 6, offsetY: 8 },
       },
       {
         key: 'particle_crescent',
