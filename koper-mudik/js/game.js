@@ -1,42 +1,41 @@
 "use strict";
-/* ============ ITEM ART — 20 PNG assets, illustration only, no text on pieces ============
-   Each merge item is a transparent PNG in assets/ (256x256).
-   Mapping: *_01 = Level 1 ... *_04 = Level 4 (gold/final). */
+/* ============ ITEM ART — uploaded PNG assets, illustration only, no text on pieces ============
+   5 chains x 4 levels. Index 0..3 = Level 1..4. Transparent PNGs shown whole
+   with object-fit:contain inside the board cell. (Unchanged merge assets.) */
 var ART = {
 bedug:[
- '<img src="assets/bedug_01.png" alt="" draggable="false">',
- '<img src="assets/bedug_02.png" alt="" draggable="false">',
- '<img src="assets/bedug_03.png" alt="" draggable="false">',
- '<img src="assets/bedug_04.png" alt="" draggable="false">'
+ '<img src="assets/bedug_01.png" alt="Bedug tingkat 1" draggable="false">',
+ '<img src="assets/bedug_02.png" alt="Bedug tingkat 2" draggable="false">',
+ '<img src="assets/bedug_03.png" alt="Bedug tingkat 3" draggable="false">',
+ '<img src="assets/bedug_04.png" alt="Bedug tingkat 4" draggable="false">'
 ],
 ketupat:[
- '<img src="assets/ketupat_01.png" alt="" draggable="false">',
- '<img src="assets/ketupat_02.png" alt="" draggable="false">',
- '<img src="assets/ketupat_03.png" alt="" draggable="false">',
- '<img src="assets/ketupat_04.png" alt="" draggable="false">'
+ '<img src="assets/ketupat_01.png" alt="Ketupat tingkat 1" draggable="false">',
+ '<img src="assets/ketupat_02.png" alt="Ketupat tingkat 2" draggable="false">',
+ '<img src="assets/ketupat_03.png" alt="Ketupat tingkat 3" draggable="false">',
+ '<img src="assets/ketupat_04.png" alt="Ketupat tingkat 4" draggable="false">'
 ],
 vehicle:[
- '<img src="assets/mobil_mudik_01.png" alt="" draggable="false">',
- '<img src="assets/mobil_mudik_02.png" alt="" draggable="false">',
- '<img src="assets/mobil_mudik_03.png" alt="" draggable="false">',
- '<img src="assets/mobil_mudik_04.png" alt="" draggable="false">'
+ '<img src="assets/mobil_mudik_01.png" alt="Mobil Mudik tingkat 1" draggable="false">',
+ '<img src="assets/mobil_mudik_02.png" alt="Mobil Mudik tingkat 2" draggable="false">',
+ '<img src="assets/mobil_mudik_03.png" alt="Mobil Mudik tingkat 3" draggable="false">',
+ '<img src="assets/mobil_mudik_04.png" alt="Mobil Mudik tingkat 4" draggable="false">'
 ],
 outfit:[
- '<img src="assets/outfit_lebaran_01.png" alt="" draggable="false">',
- '<img src="assets/outfit_lebaran_02.png" alt="" draggable="false">',
- '<img src="assets/outfit_lebaran_03.png" alt="" draggable="false">',
- '<img src="assets/outfit_lebaran_04.png" alt="" draggable="false">'
+ '<img src="assets/outfit_lebaran_01.png" alt="Baju Lebaran tingkat 1" draggable="false">',
+ '<img src="assets/outfit_lebaran_02.png" alt="Baju Lebaran tingkat 2" draggable="false">',
+ '<img src="assets/outfit_lebaran_03.png" alt="Baju Lebaran tingkat 3" draggable="false">',
+ '<img src="assets/outfit_lebaran_04.png" alt="Baju Lebaran tingkat 4" draggable="false">'
 ],
 cookies:[
- '<img src="assets/kue_lebaran_01.png" alt="" draggable="false">',
- '<img src="assets/kue_lebaran_02.png" alt="" draggable="false">',
- '<img src="assets/kue_lebaran_03.png" alt="" draggable="false">',
- '<img src="assets/kue_lebaran_04.png" alt="" draggable="false">'
+ '<img src="assets/kue_lebaran_01.png" alt="Kue Lebaran tingkat 1" draggable="false">',
+ '<img src="assets/kue_lebaran_02.png" alt="Kue Lebaran tingkat 2" draggable="false">',
+ '<img src="assets/kue_lebaran_03.png" alt="Kue Lebaran tingkat 3" draggable="false">',
+ '<img src="assets/kue_lebaran_04.png" alt="Kue Lebaran tingkat 4" draggable="false">'
 ]
 };
-var COIN_SVG = '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#f5b921" stroke="#d99a06" stroke-width="3"/><path d="M20 10 l2.4 4.9 5.4.8-3.9 3.8.9 5.4L20 22.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z" fill="#ffe98a"/></svg>';
-var SUITCASE_SVG = '<svg id="suitcaseArt" viewBox="0 0 160 120"><path d="M58 16 q4-12 22-12 t22 12" fill="none" stroke="#8a5a2b" stroke-width="9" stroke-linecap="round"/><rect x="14" y="18" width="132" height="92" rx="18" fill="#43a854"/><rect x="14" y="18" width="132" height="92" rx="18" fill="none" stroke="#2f7a3c" stroke-width="3"/><path d="M14 44 h132 M14 86 h132" stroke="#2f7a3c" stroke-width="3" opacity=".55"/><path d="M30 18 v92 M130 18 v92" stroke="#f5b921" stroke-width="9" opacity=".9"/><rect x="24" y="52" width="12" height="18" rx="4" fill="#f5b921" stroke="#d99a06" stroke-width="2"/><rect x="124" y="52" width="12" height="18" rx="4" fill="#f5b921" stroke="#d99a06" stroke-width="2"/><path d="M14 36 q0-18 18-18 l6 14-14 8z M146 36 q0-18-18-18 l-6 14 14 8z M14 92 q0 18 18 18 l6-14-14-8z M146 92 q0 18-18 18 l-6-14 14-8z" fill="#f7c65c"/><path d="M96 34 a13 13 0 1 0 6 22 a10.5 10.5 0 1 1-6-22z" fill="#f5b921"/><path d="M52 92 q4-14 12-16 q2-8 8-8 t6 8 q8 2 12 16z" fill="#f7c65c"/><path d="M108 66 l1.8 3.7 4 .6-2.9 2.9.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.9 4-.6z" fill="#fde68a"/><g transform="translate(6,38) scale(.52)"><path d="M50 26 L78 50 L50 80 L22 50 Z" fill="#7ed491" stroke="#2f7d3c" stroke-width="4"/><path d="M34 38 L66 64 M66 38 L34 64" stroke="#3e9e4f" stroke-width="5"/></g></svg>';
-var GAMEOVER_SVG = '<svg viewBox="0 0 200 130"><ellipse cx="100" cy="118" rx="62" ry="7" fill="rgba(90,60,10,.15)"/><g><rect x="52" y="34" width="96" height="76" rx="14" fill="#43a854" stroke="#2f7a3c" stroke-width="3"/><path d="M76 34 q4-14 24-14 t24 14" fill="none" stroke="#8a5a2b" stroke-width="8" stroke-linecap="round"/><path d="M122 52 a11 11 0 1 0 5 19 a9 9 0 1 1-5-19z" fill="#f5b921"/><g transform="translate(58,52) scale(.5)"><path d="M50 26 L78 50 L50 80 L22 50 Z" fill="#7ed491" stroke="#2f7d3c" stroke-width="4"/><path d="M34 38 L66 64 M66 38 L34 64" stroke="#3e9e4f" stroke-width="5"/></g><circle cx="128" cy="88" r="9" fill="#f5b921" stroke="#d99a06" stroke-width="2.5"/><path d="M128 82 l1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.5z" fill="#ffe98a"/></g><path d="M28 22 l2 5 5 2-5 2-2 5-2-5-5-2 5-2z M172 14 l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#f5b921"/></svg>';
+var COIN_IMG = '<img src="assets/ui-coin.png" alt="" draggable="false">';
+var SUITCASE_IMG = '<img id="suitcaseArt" src="assets/ui-suitcase.png" alt="Koper Mudik Lebaran hijau" draggable="false">';
 
 var CHAINS = [
   {id:'bedug',   name:'Bedug'},
@@ -81,8 +80,7 @@ var sfx = {
 /* ============ DOM ============ */
 var boardEl = document.getElementById('board');
 var ghost = document.getElementById('dragGhost');
-document.getElementById('suitcaseBtn').innerHTML = SUITCASE_SVG;
-document.getElementById('goArt').innerHTML = GAMEOVER_SVG;
+document.getElementById('suitcaseBtn').innerHTML = SUITCASE_IMG;
 var toastTimer = null;
 function toast(msg){
   var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
@@ -120,7 +118,8 @@ function renderBoard(popUid, mergeUid){
           cell.appendChild(dots);
         }
         if(popUid && it.uid===popUid) cell.classList.add('pop');
-        if(mergeUid && it.uid===mergeUid) cell.classList.add('merge-fx');
+        if(mergeUid && it.uid===mergeUid){ cell.classList.add('merge-fx');
+          setTimeout(function(){ cell.classList.remove('merge-fx'); }, 460); }
       }
       boardEl.appendChild(cell);
     })(i);
@@ -147,7 +146,7 @@ function sparksAt(cellIdx, chars){
   });
 }
 
-/* ============ GAME LOGIC ============ */
+/* ============ GAME LOGIC (unchanged) ============ */
 function emptyCells(){ var r=[]; for(var i=0;i<NCELL;i++) if(!state.board[i]) r.push(i); return r; }
 function hasPossibleMerge(){
   var seen = {};
@@ -183,7 +182,7 @@ function openSuitcase(){
   sfx.pop();
   renderAll(it.uid);
   sparksAt(idx, ['✨','🎉','⭐']);
-  document.getElementById('suitDesc').textContent = 'Ada bahan baru di papan! Cari gambar yang sama, lalu seret untuk menggabungkannya.';
+  document.getElementById('suitDesc').textContent = 'Bahan baru masuk papan!';
   checkGameOver();
 }
 function doMerge(srcIdx, dstIdx){
@@ -211,7 +210,7 @@ function tapFinal(idx){
     cell.classList.remove('wobble'); void cell.offsetWidth; cell.classList.add('wobble');
     var br = boardEl.getBoundingClientRect(), cr = cell.getBoundingClientRect();
     for(var c=0;c<3;c++){
-      var f = document.createElement('span'); f.className='float-coin'; f.innerHTML = COIN_SVG;
+      var f = document.createElement('span'); f.className='float-coin'; f.innerHTML = COIN_IMG;
       var sz = 24+Math.random()*8;
       f.style.width = sz+'px'; f.style.height = sz+'px';
       f.style.left = (cr.left-br.left+cr.width/2-sz/2+(Math.random()*36-18))+'px';
@@ -243,7 +242,7 @@ function tapFinal(idx){
   }
 }
 
-/* ============ DRAG & TAP ============ */
+/* ============ DRAG & TAP (unchanged) ============ */
 var drag = null;
 function sameItem(a,b){ return a && b && a.chain===b.chain && a.lvl===b.lvl; }
 function cellFromPoint(x,y){
@@ -302,12 +301,31 @@ boardEl.addEventListener('pointerup', function(ev){
 });
 boardEl.addEventListener('pointercancel', function(){ drag=null; ghost.style.display='none'; renderAll(); });
 
+/* ============ SCREENS: home <-> board ============ */
+var started = false;
+function startGame(){
+  started = true;
+  document.getElementById('screenHome').hidden = true;
+  document.getElementById('screenGame').hidden = false;
+  window.scrollTo(0,0);
+  renderAll();
+  sfx.pop();
+}
+function goHome(){
+  document.getElementById('screenGame').hidden = true;
+  document.getElementById('screenHome').hidden = false;
+  window.scrollTo(0,0);
+  sfx.pop();
+}
+document.getElementById('btnStart').addEventListener('click', startGame);
+document.getElementById('btnHome').addEventListener('click', goHome);
+
 /* ============ BUTTONS / OVERLAYS ============ */
 document.getElementById('openBtn').addEventListener('click', openSuitcase);
 document.getElementById('suitcaseBtn').addEventListener('click', openSuitcase);
 document.getElementById('btnSound').addEventListener('click', function(){
   soundOn = !soundOn;
-  this.textContent = soundOn ? '🔊' : '🔇';
+  this.classList.toggle('muted', !soundOn);
   if(soundOn) sfx.pop();
   toast(soundOn ? '🔊 Suara menyala' : '🔇 Suara mati');
 });
@@ -315,16 +333,22 @@ function openOv(id){ document.getElementById(id).classList.add('show'); }
 function closeOv(id){ document.getElementById(id).classList.remove('show'); }
 document.getElementById('btnRestart').addEventListener('click', function(){ openOv('ovRestart'); });
 document.getElementById('btnGuide').addEventListener('click', function(){ openOv('ovGuide'); });
+document.getElementById('btnHow').addEventListener('click', function(){ openOv('ovGuide'); });
+document.getElementById('guideStartBtn').addEventListener('click', function(){
+  closeOv('ovGuide');
+  if(!started) startGame();
+});
 function restart(){
   state = freshState(); uid = 1;
   seedBoard();
   closeOv('ovRestart'); closeOv('ovOver');
-  document.getElementById('suitDesc').textContent = 'Ketuk kopernya — satu bahan acak melompat ke papan!';
+  document.getElementById('suitDesc').textContent = 'Ketuk untuk bahan acak!';
   renderAll();
   toast('🌙 Permainan baru dimulai! Selamat menggabungkan!');
 }
 document.getElementById('btnRestartYes').addEventListener('click', restart);
 document.getElementById('btnPlayAgain').addEventListener('click', restart);
+document.getElementById('btnGoHome').addEventListener('click', function(){ closeOv('ovOver'); goHome(); });
 Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function(b){
   b.addEventListener('click', function(){ closeOv(b.dataset.close); });
 });
@@ -342,4 +366,3 @@ function seedBoard(){
 }
 seedBoard();
 renderAll();
-openOv('ovGuide');
