@@ -1,4 +1,4 @@
-import { BALL_RADIUS } from '../config/ballConfig.js';
+import { BALL_METRICS } from '../config/ballConfig.js';
 
 export const BALL_STATES = {
   NORMAL: 'normal',
@@ -44,6 +44,6 @@ export class Ball {
     this.y = posScratch.y + posScratch.ty * behindStart;
     this.tx = posScratch.tx;
     this.ty = posScratch.ty;
-    this.covered = path.isUnderTunnel(this.distance, BALL_RADIUS);
+    this.covered = path.isUnderTunnel(this.distance, BALL_METRICS.radius);
   }
 }

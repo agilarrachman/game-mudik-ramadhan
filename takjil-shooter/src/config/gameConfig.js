@@ -87,4 +87,17 @@ export const GAME_CONFIG = {
     mobileTopReserve: 112,
     mobileBottomReserve: 136,
   },
+
+  layout: {
+    isPortrait: false,
+    boardWidth: 800,
+    boardHeight: 1000,
+    xScale: 1,
+    yScale: 1,
+    ballScale: 1,
+    pathScale: 1,
+    cannonScale: 1,
+    cannonX: 400,
+    cannonY: 555,
+  },
 };

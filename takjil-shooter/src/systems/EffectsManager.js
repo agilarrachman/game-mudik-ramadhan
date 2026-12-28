@@ -1,5 +1,5 @@
 import { GAME_CONFIG } from '../config/gameConfig.js';
-import { BALL_SPACING, BALL_TYPE_MAP } from '../config/ballConfig.js';
+import { BALL_METRICS, BALL_TYPE_MAP } from '../config/ballConfig.js';
 import { POWERUP_CONFIG } from '../config/powerUpConfig.js';
 import { UI_TOKENS } from '../ui/uiTokens.js';
 
@@ -197,7 +197,7 @@ export class EffectsManager {
       r.x = x;
       r.y = y;
       r.color = POWERUP_CONFIG.bomb.color;
-      r.maxRadius = POWERUP_CONFIG.bomb.radiusInBalls * BALL_SPACING * 0.8;
+      r.maxRadius = POWERUP_CONFIG.bomb.radiusInBalls * BALL_METRICS.spacing * 0.8;
       r.life = 0;
       r.maxLife = POWERUP_CONFIG.bomb.explosionDuration;
       r.isExplosion = true;

@@ -1,4 +1,4 @@
-import { BALL_SPACING } from '../config/ballConfig.js';
+import { BALL_METRICS } from '../config/ballConfig.js';
 import { POWERUP_CONFIG, SPECIAL_BALL_TYPES } from '../config/powerUpConfig.js';
 import { BALL_STATES } from './Ball.js';
 
@@ -17,7 +17,7 @@ export class SpecialBallExecutor {
       }
 
       case SPECIAL_BALL_TYPES.BOMB: {
-        const radiusDist = POWERUP_CONFIG.bomb.radiusInBalls * BALL_SPACING;
+        const radiusDist = POWERUP_CONFIG.bomb.radiusInBalls * BALL_METRICS.spacing;
         const centerDist = ball.distance;
         const toRemoveIndices = [];
         const bombedBalls = [];

@@ -1,4 +1,4 @@
-import { STANDARD_BALL_TYPES, BALL_SPACING } from '../config/ballConfig.js';
+import { STANDARD_BALL_TYPES, BALL_METRICS } from '../config/ballConfig.js';
 import { POWERUP_CONFIG } from '../config/powerUpConfig.js';
 import { Ball } from './Ball.js';
 
@@ -123,7 +123,7 @@ export class BallSpawner {
     for (let i = 0; i < count; i++) {
       const type = this._pickStandardType(activeColorCount);
       // Bola terdepan mulai tepat di belakang pintu masuk (jarak negatif), lalu masuk perlahan ke jalur
-      const distance = (i - count) * BALL_SPACING;
+      const distance = (i - count) * BALL_METRICS.spacing;
       const ball = new Ball(type, distance, null);
       chain.balls.push(ball);
     }
@@ -137,7 +137,7 @@ export class BallSpawner {
     if (this.spawnTimer < spawnInterval) return;
 
     const backBall = chain.balls[0];
-    if (!backBall || backBall.distance >= BALL_SPACING - 0.5) {
+    if (!backBall || backBall.distance >= BALL_METRICS.spacing - 0.5) {
       this.spawnTimer -= spawnInterval;
 
       let specialType = null;
@@ -156,7 +156,7 @@ export class BallSpawner {
 
       const ballType = this._pickStandardType(activeColorCount);
 
-      const dist = backBall ? Math.max(0, backBall.distance - BALL_SPACING) : 0;
+      const dist = backBall ? Math.max(0, backBall.distance - BALL_METRICS.spacing) : 0;
       const ball = new Ball(ballType, dist, specialType);
       chain.balls.unshift(ball);
       ball.updatePosition(chain.path, chain.posScratch);

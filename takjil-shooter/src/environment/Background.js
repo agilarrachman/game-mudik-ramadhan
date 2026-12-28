@@ -1,3 +1,4 @@
+import { GAME_CONFIG } from '../config/gameConfig.js';
 import { BOARD_PATH_CONFIG } from '../config/pathConfig.js';
 
 const BOARD_SVG_SRCS = {
@@ -179,10 +180,11 @@ export class Background {
     ctx.strokeStyle = PAL.grassTuft;
     ctx.lineWidth = 2;
     ctx.lineCap = 'round';
+    const boardMaxY = (GAME_CONFIG.layout.boardHeight - 28) * scale;
     for (const [rx, ry] of tufts) {
       const x = w * rx;
       const y = h * ry;
-      if (h >= w && y > offsetY + 30 * scale && y < offsetY + 972 * scale) continue;
+      if (h >= w && y > offsetY + 30 * scale && y < offsetY + boardMaxY) continue;
       ctx.beginPath();
       ctx.moveTo(x - 5, y + 3);
       ctx.lineTo(x - 8, y - 4);
@@ -201,7 +203,7 @@ export class Background {
     for (const [rx, ry, col] of flowers) {
       const x = w * rx;
       const y = h * ry;
-      if (h >= w && y > offsetY + 30 * scale && y < offsetY + 972 * scale) continue;
+      if (h >= w && y > offsetY + 30 * scale && y < offsetY + boardMaxY) continue;
       ctx.fillStyle = col;
       ctx.strokeStyle = PAL.outline;
       ctx.lineWidth = 1.4;
@@ -217,7 +219,7 @@ export class Background {
     for (const [rx, ry, sx, sy] of stones) {
       const x = w * rx;
       const y = h * ry;
-      if (h >= w && y > offsetY + 30 * scale && y < offsetY + 972 * scale) continue;
+      if (h >= w && y > offsetY + 30 * scale && y < offsetY + boardMaxY) continue;
       ctx.fillStyle = '#B8AE9E';
       ctx.strokeStyle = PAL.outline;
       ctx.lineWidth = 1.8;
@@ -251,11 +253,12 @@ export class Background {
       }
     } else {
       // Portrait: only small grass tufts & a few flowers in spacious inner meadow (no bush mounds)
+      const ys = GAME_CONFIG.layout.yScale;
       const innerAccents = [
-        { bx: 300, by: 410, type: 'flower', col: '#FFE066' },
-        { bx: 495, by: 645, type: 'flower', col: '#FFF8EC' },
-        { bx: 465, by: 705, type: 'tuft' },
-        { bx: 285, by: 540, type: 'tuft' },
+        { bx: 300, by: 410 * ys, type: 'flower', col: '#FFE066' },
+        { bx: 495, by: 645 * ys, type: 'flower', col: '#FFF8EC' },
+        { bx: 465, by: 705 * ys, type: 'tuft' },
+        { bx: 285, by: 540 * ys, type: 'tuft' },
       ];
       for (const a of innerAccents) {
         const ax = offsetX + a.bx * scale;
@@ -351,7 +354,7 @@ export class Background {
     const assets = this.svgAssets;
     const hudTop = 62;
     const trackTop = offsetY + 42 * scale;
-    const trackBot = offsetY + 962 * scale;
+    const trackBot = offsetY + (GAME_CONFIG.layout.boardHeight - 38) * scale;
     const topSpace = Math.max(0, trackTop - hudTop);
     const botSpace = Math.max(0, viewH - trackBot);
     const boardRight = offsetX + BOARD_PATH_CONFIG.boardWidth * scale;
@@ -424,27 +427,31 @@ export class Background {
   }
 
   _drawCannonCourtyard(ctx) {
-    const cx = BOARD_PATH_CONFIG.cannon.x;
-    const cy = BOARD_PATH_CONFIG.cannon.y;
+    const cx = GAME_CONFIG.layout.cannonX;
+    const cy = GAME_CONFIG.layout.cannonY;
+    const cs = GAME_CONFIG.layout.cannonScale;
 
     ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(cs, cs);
+
     // Soft bottom-right contact shadow
     ctx.fillStyle = 'rgba(72, 42, 30, 0.24)';
     ctx.beginPath();
-    ctx.arc(cx + 5, cy + 7, 64, 0, Math.PI * 2);
+    ctx.arc(5, 7, 64, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = PAL.cream;
     ctx.strokeStyle = PAL.wood;
     ctx.lineWidth = 3.5;
     ctx.beginPath();
-    ctx.arc(cx, cy, 62, 0, Math.PI * 2);
+    ctx.arc(0, 0, 62, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = PAL.creamLight;
     ctx.beginPath();
-    ctx.arc(cx, cy, 46, 0, Math.PI * 2);
+    ctx.arc(0, 0, 46, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }

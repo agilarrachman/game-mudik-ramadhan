@@ -19,6 +19,20 @@ export class Path {
     this._buildTunnels();
   }
 
+  rebuild(xScale = 1, yScale = 1) {
+    if (Math.abs(xScale - 1) < 0.001 && Math.abs(yScale - 1) < 0.001) {
+      this.waypoints = BOARD_PATH_CONFIG.waypoints;
+    } else {
+      const cx = BOARD_PATH_CONFIG.boardWidth * 0.5;
+      this.waypoints = BOARD_PATH_CONFIG.waypoints.map((wp) => ({
+        x: cx + (wp.x - cx) * xScale,
+        y: wp.y * yScale,
+      }));
+    }
+    this._buildLookupTable();
+    this._buildTunnels();
+  }
+
   _catmullRom(p0, p1, p2, p3, t) {
     const t2 = t * t;
     const t3 = t2 * t;
@@ -133,7 +147,7 @@ export class Path {
   }
 
   getGateDistance() {
-    return this.totalLength - GAME_CONFIG.path.gateOffset;
+    return this.totalLength - GAME_CONFIG.path.gateOffset * GAME_CONFIG.layout.pathScale;
   }
 
   getGateVisualDistance() {
@@ -171,7 +185,10 @@ export class Path {
   }
 
   draw(ctx) {
-    const { borderWidth, width, grooveWidth } = GAME_CONFIG.path;
+    const ps = GAME_CONFIG.layout.pathScale;
+    const borderWidth = GAME_CONFIG.path.borderWidth * ps;
+    const width = GAME_CONFIG.path.width * ps;
+    const grooveWidth = GAME_CONFIG.path.grooveWidth * ps;
     const { outline, pathEdge, pathFill, pathGroove } = GAME_CONFIG.palette;
 
     ctx.save();
@@ -280,7 +297,10 @@ export class Path {
       const py = this.ys[i] + ny * (edgeOffset + jitter);
 
       if (this.isNearPath(px, py, minSafe)) continue;
-      if (Math.hypot(px - BOARD_PATH_CONFIG.cannon.x, py - BOARD_PATH_CONFIG.cannon.y) < 76) {
+      if (
+        Math.hypot(px - GAME_CONFIG.layout.cannonX, py - GAME_CONFIG.layout.cannonY) <
+        76 * GAME_CONFIG.layout.cannonScale
+      ) {
         continue;
       }
 
@@ -301,10 +321,12 @@ export class Path {
     const startX = this.xs[0];
     const startY = this.ys[0];
     const angle = Math.atan2(this.tys[0], this.txs[0]);
+    const ps = GAME_CONFIG.layout.pathScale;
 
     ctx.save();
     ctx.translate(startX, startY);
     ctx.rotate(angle);
+    ctx.scale(ps, ps);
 
     // Recessed dark stone spawn pit integrated into ground
     ctx.fillStyle = '#241B18';
@@ -332,13 +354,14 @@ export class Path {
   }
 
   drawTunnels(ctx, spriteCache) {
+    const ps = GAME_CONFIG.layout.pathScale;
     for (let i = 0; i < this.tunnels.length; i++) {
       const t = this.tunnels[i];
       const sprite = spriteCache.get(`tunnel_${t.type}`);
       if (!sprite) continue;
 
-      const drawWidth = Math.max(sprite.width, t.length + 24);
-      const drawHeight = sprite.height;
+      const drawWidth = Math.max(sprite.width * ps, t.length + 24 * ps);
+      const drawHeight = sprite.height * ps;
       const pad = sprite.pad || 0;
       const padX = pad * (drawWidth / sprite.width);
       const padY = pad * (drawHeight / sprite.height);
