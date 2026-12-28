@@ -17,7 +17,6 @@ export class StorageManager {
       const val = window.localStorage.getItem(key);
       if (val !== null) return val;
     } catch {
-      // Fallback to in-memory map when storage is unavailable
     }
     return this.memoryFallback.has(key) ? this.memoryFallback.get(key) : null;
   }
@@ -28,7 +27,6 @@ export class StorageManager {
     try {
       window.localStorage.setItem(key, str);
     } catch {
-      // Ignore storage quota / privacy mode errors
     }
   }
 

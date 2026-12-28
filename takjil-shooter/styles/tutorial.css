@@ -1,0 +1,124 @@
+.tutorial {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tutorial.hidden,
+.tutorial-ring[hidden] {
+  display: none;
+}
+
+.tutorial-dim,
+.tutorial-trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tutorial-dim > rect {
+  fill: rgba(20, 12, 8, 0.65);
+}
+
+.tutorial-trail path {
+  fill: none;
+  stroke: #FFF1D6;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 1 14;
+}
+
+.tutorial-ring {
+  position: absolute;
+  border: 4px dashed #F6C453;
+  border-radius: 50%;
+  outline: 2px solid #3D231B;
+  animation: tutorial-pulse 1.2s ease-in-out infinite;
+}
+
+.tutorial-pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+.tutorial-pointer svg {
+  position: absolute;
+  top: -6px;
+  left: -18px;
+  width: 54px;
+  height: 54px;
+  fill: #FFF1D6;
+  stroke: #3D231B;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.tutorial-pointer.is-pressed::before {
+  content: "";
+  position: absolute;
+  top: -22px;
+  left: -22px;
+  width: 38px;
+  height: 38px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+}
+
+.tutorial-pointer.is-hidden {
+  visibility: hidden;
+}
+
+.tutorial-caption {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: min(330px, calc(100% - 16px));
+  padding: 8px 14px 8px 8px;
+  border: 3px solid #3D231B;
+  border-radius: 18px;
+  background: #FFF1D6;
+  color: #3D231B;
+  font: 700 0.95rem/1.25 "Baloo 2", sans-serif;
+}
+
+.tutorial-caption b {
+  padding: 2px 8px;
+  border: 2px solid #3D231B;
+  border-radius: 20px;
+  background: #F6C453;
+}
+
+.tutorial-skip {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 16px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 3px solid #3D231B;
+  border-radius: 22px;
+  background: #FFF1D6;
+  color: #3D231B;
+  font: 800 1rem "Baloo 2", sans-serif;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+@keyframes tutorial-pulse {
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-ring {
+    animation: none;
+  }
+}

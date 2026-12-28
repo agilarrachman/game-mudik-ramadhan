@@ -29,6 +29,10 @@ export class InputManager {
     this._bindEvents();
   }
 
+  get wasDragged() {
+    return this._touchMoved;
+  }
+
   setTransform(
     scale,
     offsetX,

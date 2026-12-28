@@ -33,6 +33,7 @@ import { GameOverScreen } from '../ui/GameOverScreen.js';
 import { SettingsMenu } from '../ui/SettingsMenu.js';
 import { HowToPlay } from '../ui/HowToPlay.js';
 import { CatalogScreen } from '../ui/CatalogScreen.js';
+import { Tutorial } from '../ui/Tutorial.js';
 
 export class Game {
   constructor() {
@@ -121,7 +122,9 @@ export class Game {
   _performSwap() {
     if (this.sceneManager.current !== SCENES.PLAYING) return;
     if (this.endless.isGameOverAnimating || this.routeIntro.active) return;
+    if (this.tutorial.active && this.tutorial.step !== 'swap') return;
     this.cannon.swap();
+    if (this.tutorial.active) this.tutorial.handleSwap();
     this.hud.triggerSwapFeedback();
     this.audio.playClick();
   }
@@ -255,6 +258,8 @@ export class Game {
       },
     });
 
+    this.tutorial = new Tutorial(this, { onFinish: () => this._finishTutorial() });
+
     this.catalogScreen = new CatalogScreen(this.uiLayer, {
       onBack: () => {
         this.audio.playClick();
@@ -289,11 +294,13 @@ export class Game {
         return;
       }
       if (this.endless.isGameOverAnimating) return;
+      if (this.tutorial.active && !this.tutorial.canShoot()) return;
       this.cannon.aimAt(x, y);
       const isDouble = this.powerUps.hasDoubleShot();
       if (this.cannon.shoot(this.projectiles, this.chain, this.effects, isDouble)) {
         if (isDouble) this.powerUps.consumeDoubleShot();
         this.audio.playShoot();
+        if (this.tutorial.active) this.tutorial.handleShot();
       }
     };
 
@@ -321,6 +328,12 @@ export class Game {
     };
 
     this.chain.onMatch = (matchedBalls, isChainReaction) => {
+      if (this.tutorial.active) {
+        const center = matchedBalls[Math.floor(matchedBalls.length / 2)];
+        this.effects.spawnMatchBurst(center.x, center.y, 1);
+        this.effects.spawnPopup(center.x, center.y - 12, 'Bagus!', '#FFF1D6');
+        return;
+      }
       const pts = this.score.scoreMatch(matchedBalls, isChainReaction);
       if (pts <= 0) return;
 
@@ -370,6 +383,7 @@ export class Game {
     };
 
     this.chain.onPathCleared = () => {
+      if (this.tutorial.active) return;
       const bonus = this.score.scoreClearPath();
       this.effects.spawnPopup(
         this.cannon.x,
@@ -449,7 +463,6 @@ export class Game {
       const timeout = new Promise((resolve) => setTimeout(resolve, 1500));
       await Promise.race([loadFonts, timeout]);
     } catch {
-      // Fallback to system fonts if Google Fonts fails to load
     }
   }
 
@@ -479,11 +492,13 @@ export class Game {
   }
 
   startNewGame() {
+    this.tutorial.cancel();
     this.score.reset();
     this.powerUps.reset();
     this.projectiles.reset();
     this.effects.reset();
     this.endless.startNewRun();
+    this.chain.reset();
     this.cannon.reset(this.chain);
     this.loop.resetTimestamp();
     this.sceneManager.setScene(SCENES.PLAYING);
@@ -494,14 +509,25 @@ export class Game {
 
   _startRouteIntro() {
     this.routeIntro.start(() => {
-      this.audio.playGo();
-      this.effects.spawnPopup(this.cannon.x, this.cannon.y - 84, 'Mulai!', '#F6C453', 1.2);
       this.loop.resetTimestamp();
+      this.tutorial.start();
     });
     this.audio.playRouteReveal(this.routeIntro.travelDuration);
   }
 
+  _finishTutorial() {
+    this.score.reset();
+    this.powerUps.reset();
+    this.projectiles.reset();
+    this.endless.startNewRun();
+    this.cannon.reset(this.chain);
+    this.loop.resetTimestamp();
+    this.audio.playGo();
+    this.effects.spawnPopup(this.cannon.x, this.cannon.y - 84, 'Mulai!', '#F6C453', 1.2);
+  }
+
   returnToMenu() {
+    this.tutorial.cancel();
     this.routeIntro.cancel();
     this.projectiles.reset();
     this.effects.reset();
@@ -599,6 +625,27 @@ export class Game {
       this.boardHeight
     );
     this._renderBackdrop(true);
+    this.tutorial.reseed();
+  }
+
+  _updateTutorial(dt) {
+    this.cannon.update(dt, this.input.pointerX, this.input.pointerY);
+    this.chain.update(dt, 0);
+    this.projectiles.update(
+      dt,
+      this.chain,
+      this.boardWidth,
+      this.boardHeight,
+      (projectile) => {
+        this.audio.playCollision();
+        this.chain.insertFromProjectile(projectile);
+      },
+      (x, y) => this.effects.spawnTrailStar(x, y)
+    );
+    this.tutorial.update(dt);
+    this.gate.update(dt, this.chain.getFrontDistance());
+    this.effects.update(dt);
+    this._updateHud();
   }
 
   update(dt) {
@@ -610,6 +657,11 @@ export class Game {
       this.gate.update(dt, this.chain.getFrontDistance());
       this.effects.update(dt);
       this._updateHud();
+      return;
+    }
+
+    if (this.tutorial.active) {
+      this._updateTutorial(dt);
       return;
     }
 
@@ -673,6 +725,7 @@ export class Game {
     const bgDt = Math.min(0.05, Math.max(0, (now - (this._lastBgTime || now)) * 0.001));
     this._lastBgTime = now;
     this.background.updateAndDraw(bgDt);
+    this.tutorial.render(this.sceneManager.current === SCENES.PLAYING);
 
     const ctx = this.ctx;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
