@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 185" fill="none">
+  <!-- Contact shadow -->
+  <ellipse cx="86" cy="166" rx="64" ry="10" fill="#3E6E1E" opacity="0.28"/>
+
+  <!-- Umbrella pole -->
+  <rect x="82" y="56" width="7" height="58" fill="#8C5835" stroke="#3D231B" stroke-width="2.5"/>
+
+  <!-- Glass display box -->
+  <rect x="48" y="96" width="74" height="30" rx="3" fill="#DDF4FA" stroke="#3D231B" stroke-width="2.6"/>
+  <line x1="85" y1="96" x2="85" y2="126" stroke="#3D231B" stroke-width="2.2"/>
+  <!-- Es / Takjil inside glass -->
+  <rect x="53" y="106" width="27" height="16" rx="2" fill="#FF88A4"/>
+  <circle cx="62" cy="105" r="4" fill="#FFF8EC"/>
+  <circle cx="71" cy="105" r="4" fill="#FFC233"/>
+  <rect x="90" y="105" width="27" height="17" rx="2" fill="#FFC233"/>
+  <circle cx="98" cy="104" r="3.5" fill="#7BC943"/>
+  <circle cx="108" cy="104" r="3.5" fill="#FFF8EC"/>
+
+  <!-- Push handle -->
+  <path d="M40 130 L24 126" stroke="#3D231B" stroke-width="5" stroke-linecap="round"/>
+  <path d="M40 130 L24 126" stroke="#9B643D" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Teal cart body -->
+  <rect x="40" y="124" width="90" height="34" rx="4" fill="#49B5A8" stroke="#3D231B" stroke-width="3"/>
+  <rect x="44" y="128" width="82" height="10" rx="2" fill="#63CCC0"/>
+
+  <!-- Wooden spoked wheels -->
+  <g>
+    <circle cx="62" cy="158" r="13" fill="#8C5835" stroke="#3D231B" stroke-width="3"/>
+    <circle cx="62" cy="158" r="7" fill="#C48858" stroke="#3D231B" stroke-width="2"/>
+    <circle cx="62" cy="158" r="2.5" fill="#3D231B"/>
+  </g>
+  <g>
+    <circle cx="110" cy="158" r="13" fill="#8C5835" stroke="#3D231B" stroke-width="3"/>
+    <circle cx="110" cy="158" r="7" fill="#C48858" stroke="#3D231B" stroke-width="2"/>
+    <circle cx="110" cy="158" r="2.5" fill="#3D231B"/>
+  </g>
+
+  <!-- Striped umbrella canopy -->
+  <path d="M22 64 C28 30, 60 22, 85 22 C110 22, 142 30, 148 64 Z" fill="#FFF2DC" stroke="#3D231B" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Red umbrella panels -->
+  <path d="M22 64 C28 36, 48 25, 68 23 C58 38, 52 52, 50 64 Z" fill="#E4432F" stroke="#3D231B" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M85 22 C96 36, 102 50, 104 64 L126 64 C122 44, 108 28, 85 22 Z" fill="#E4432F" stroke="#3D231B" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Umbrella finial -->
+  <circle cx="85" cy="19" r="4.5" fill="#FFC233" stroke="#3D231B" stroke-width="2.4"/>
+</svg>

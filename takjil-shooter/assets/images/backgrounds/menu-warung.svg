@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 175" fill="none">
+  <!-- Contact shadow -->
+  <ellipse cx="105" cy="156" rx="88" ry="11" fill="#3E6E1E" opacity="0.28"/>
+
+  <!-- Back wooden posts -->
+  <rect x="34" y="64" width="8" height="72" fill="#784A2A" stroke="#3D231B" stroke-width="2.5"/>
+  <rect x="168" y="64" width="8" height="72" fill="#784A2A" stroke="#3D231B" stroke-width="2.5"/>
+
+  <!-- Wooden counter base -->
+  <rect x="28" y="106" width="154" height="46" rx="3" fill="#9B643D" stroke="#3D231B" stroke-width="3"/>
+  <!-- Vertical plank lines -->
+  <line x1="54" y1="112" x2="54" y2="152" stroke="#6B3F22" stroke-width="2"/>
+  <line x1="80" y1="112" x2="80" y2="152" stroke="#6B3F22" stroke-width="2"/>
+  <line x1="106" y1="112" x2="106" y2="152" stroke="#6B3F22" stroke-width="2"/>
+  <line x1="132" y1="112" x2="132" y2="152" stroke="#6B3F22" stroke-width="2"/>
+  <line x1="158" y1="112" x2="158" y2="152" stroke="#6B3F22" stroke-width="2"/>
+
+  <!-- Counter top -->
+  <rect x="22" y="100" width="166" height="12" rx="3" fill="#C48858" stroke="#3D231B" stroke-width="2.8"/>
+
+  <!-- Takjil trays on counter -->
+  <!-- Jar of es/drinks -->
+  <rect x="38" y="78" width="18" height="22" rx="3" fill="#DDF4FA" stroke="#3D231B" stroke-width="2.2"/>
+  <rect x="40" y="86" width="14" height="12" rx="1" fill="#FF88A4"/>
+  <rect x="36" y="75" width="22" height="5" rx="2" fill="#E4432F" stroke="#3D231B" stroke-width="2"/>
+
+  <!-- Tray 1: Nastar / Kurma -->
+  <ellipse cx="86" cy="96" rx="20" ry="6" fill="#E8D4B4" stroke="#3D231B" stroke-width="2.2"/>
+  <circle cx="78" cy="92" r="4" fill="#FFC233" stroke="#3D231B" stroke-width="1.6"/>
+  <circle cx="86" cy="90" r="4" fill="#FFC233" stroke="#3D231B" stroke-width="1.6"/>
+  <circle cx="94" cy="92" r="4" fill="#FFC233" stroke="#3D231B" stroke-width="1.6"/>
+  <circle cx="82" cy="94" r="3.5" fill="#E0980B" stroke="#3D231B" stroke-width="1.5"/>
+
+  <!-- Tray 2: Kue Lapis / Kolak -->
+  <ellipse cx="132" cy="96" rx="20" ry="6" fill="#E8D4B4" stroke="#3D231B" stroke-width="2.2"/>
+  <rect x="120" y="87" width="9" height="8" rx="1.5" fill="#7BC943" stroke="#3D231B" stroke-width="1.6"/>
+  <rect x="130" y="86" width="9" height="9" rx="1.5" fill="#FF6B57" stroke="#3D231B" stroke-width="1.6"/>
+  <rect x="140" y="88" width="8" height="7" rx="1.5" fill="#FFC233" stroke="#3D231B" stroke-width="1.6"/>
+
+  <!-- Front wooden posts -->
+  <rect x="28" y="60" width="9" height="44" fill="#8C5835" stroke="#3D231B" stroke-width="2.6"/>
+  <rect x="173" y="60" width="9" height="44" fill="#8C5835" stroke="#3D231B" stroke-width="2.6"/>
+
+  <!-- Striped Awning Roof -->
+  <polygon points="18,62 42,26 168,26 192,62" fill="#FFF2DC" stroke="#3D231B" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Red stripes -->
+  <polygon points="18,62 42,26 64,26 46,62" fill="#E4432F" stroke="#3D231B" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="74,62 84,26 106,26 102,62" fill="#E4432F" stroke="#3D231B" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="130,62 126,26 148,26 158,62" fill="#E4432F" stroke="#3D231B" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- Scalloped awning valance -->
+  <path d="M18 62 Q30 74 46 62 Q60 74 74 62 Q88 74 102 62 Q116 74 130 62 Q144 74 158 62 Q175 74 192 62 Z" fill="#E4432F" stroke="#3D231B" stroke-width="2.6" stroke-linejoin="round"/>
+</svg>

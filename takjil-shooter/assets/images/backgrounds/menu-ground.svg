@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 220" preserveAspectRatio="none" fill="none">
+  <!-- Back gentle rolling hill -->
+  <path d="M0 68 Q260 20 560 58 T1120 44 Q1300 32 1440 58 L1440 220 L0 220 Z" fill="#A6D84E"/>
+  <!-- Mid smooth meadow -->
+  <path d="M0 92 Q360 44 720 82 T1440 76 L1440 220 L0 220 Z" fill="#8CC83E"/>
+  <!-- Foreground soft contour -->
+  <path d="M0 142 Q420 112 880 138 T1440 126 L1440 220 L0 220 Z" fill="#77B831"/>
+</svg>

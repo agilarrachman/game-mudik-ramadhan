@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 205" fill="none">
+  <!-- Contact shadows -->
+  <ellipse cx="94" cy="176" rx="68" ry="11" fill="#3E6E1E" opacity="0.28"/>
+  <ellipse cx="204" cy="182" rx="46" ry="9" fill="#3E6E1E" opacity="0.26"/>
+
+  <!-- Umbrella pole -->
+  <rect x="88" y="60" width="7" height="60" fill="#8C5835" stroke="#3D231B" stroke-width="2.5"/>
+  <rect x="92" y="60" width="3" height="60" fill="#6B3F22"/>
+
+  <!-- Glass display box with 2-tone reflection -->
+  <rect x="52" y="102" width="78" height="32" rx="3" fill="#CBEBF5" stroke="#3D231B" stroke-width="2.6"/>
+  <rect x="55" y="104" width="72" height="10" fill="#E8F8FC" opacity="0.8"/>
+  <line x1="91" y1="102" x2="91" y2="134" stroke="#3D231B" stroke-width="2.2"/>
+  <!-- Takjil inside glass -->
+  <rect x="57" y="114" width="29" height="16" rx="2" fill="#FF7B9C"/>
+  <rect x="57" y="122" width="29" height="8" rx="1" fill="#E65A7D"/>
+  <circle cx="67" cy="112" r="4" fill="#FFF8EC"/>
+  <circle cx="77" cy="112" r="4" fill="#FFC233"/>
+  <rect x="96" y="113" width="29" height="17" rx="2" fill="#FFC233"/>
+  <rect x="96" y="122" width="29" height="8" rx="1" fill="#E0980B"/>
+  <circle cx="105" cy="111" r="3.5" fill="#7BC943"/>
+  <circle cx="115" cy="111" r="3.5" fill="#FFF8EC"/>
+
+  <!-- Push handle -->
+  <path d="M44 138 L24 133" stroke="#3D231B" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M44 138 L24 133" stroke="#9B643D" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Teal cart body with 3-tone shading -->
+  <rect x="44" y="132" width="94" height="36" rx="4" fill="#3D9C90" stroke="#3D231B" stroke-width="3"/>
+  <rect x="47" y="134" width="88" height="22" rx="2" fill="#49B5A8"/>
+  <rect x="47" y="134" width="88" height="8" rx="2" fill="#6FD4C8"/>
+
+  <!-- Wooden spoked wheels -->
+  <g>
+    <circle cx="66" cy="168" r="14" fill="#784A2A" stroke="#3D231B" stroke-width="3"/>
+    <circle cx="66" cy="168" r="8" fill="#C48858" stroke="#3D231B" stroke-width="2"/>
+    <circle cx="66" cy="168" r="3" fill="#3D231B"/>
+  </g>
+  <g>
+    <circle cx="116" cy="168" r="14" fill="#784A2A" stroke="#3D231B" stroke-width="3"/>
+    <circle cx="116" cy="168" r="8" fill="#C48858" stroke="#3D231B" stroke-width="2"/>
+    <circle cx="116" cy="168" r="3" fill="#3D231B"/>
+  </g>
+
+  <!-- Striped umbrella canopy with 3-tone shading -->
+  <path d="M24 68 C30 32, 64 24, 91 24 C118 24, 152 32, 158 68 Z" fill="#EAD7BA" stroke="#3D231B" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M30 62 C36 36, 66 26, 91 26 C116 26, 146 36, 152 62 Z" fill="#FFF2DC"/>
+  <!-- Red umbrella panels -->
+  <path d="M24 68 C30 38, 52 27, 74 25 C64 40, 56 54, 54 68 Z" fill="#D43A28" stroke="#3D231B" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M91 24 C103 38, 110 52, 112 68 L136 68 C132 46, 116 30, 91 24 Z" fill="#E4432F" stroke="#3D231B" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="91" cy="21" r="4.8" fill="#FFC233" stroke="#3D231B" stroke-width="2.4"/>
+
+  <!-- Villager 1 (pink shirt, facing cart) -->
+  <g>
+    <rect x="155" y="148" width="7" height="16" rx="2" fill="#4A5568" stroke="#3D231B" stroke-width="2.2"/>
+    <rect x="163" y="148" width="7" height="16" rx="2" fill="#4A5568" stroke="#3D231B" stroke-width="2.2"/>
+    <rect x="152" y="122" width="21" height="28" rx="6" fill="#E46B5E" stroke="#3D231B" stroke-width="2.4"/>
+    <circle cx="162" cy="110" r="10" fill="#F2C29B" stroke="#3D231B" stroke-width="2.4"/>
+    <path d="M152 108 C152 98, 170 98, 172 106 C166 104, 158 104, 152 108 Z" fill="#4A3228" stroke="#3D231B" stroke-width="2"/>
+  </g>
+
+  <!-- Villager 2 (blue shirt) -->
+  <g>
+    <rect x="184" y="156" width="7" height="16" rx="2" fill="#3D4C5E" stroke="#3D231B" stroke-width="2.2"/>
+    <rect x="192" y="156" width="7" height="16" rx="2" fill="#3D4C5E" stroke="#3D231B" stroke-width="2.2"/>
+    <rect x="181" y="128" width="21" height="30" rx="6" fill="#4B9CD3" stroke="#3D231B" stroke-width="2.4"/>
+    <circle cx="191" cy="116" r="10" fill="#E8B48A" stroke="#3D231B" stroke-width="2.4"/>
+    <path d="M181 114 C181 103, 201 103, 201 114 C196 110, 186 110, 181 114 Z" fill="#3D231B"/>
+  </g>
+
+  <!-- Villager 3 (orange/hijab) -->
+  <g>
+    <path d="M214 156 L232 156 L234 176 L212 176 Z" fill="#8C6BB1" stroke="#3D231B" stroke-width="2.2" stroke-linejoin="round"/>
+    <rect x="212" y="130" width="22" height="28" rx="6" fill="#F6B93B" stroke="#3D231B" stroke-width="2.4"/>
+    <circle cx="223" cy="118" r="10.5" fill="#784A2A" stroke="#3D231B" stroke-width="2.4"/>
+    <circle cx="221" cy="118" r="6.5" fill="#F2C29B"/>
+  </g>
+</svg>

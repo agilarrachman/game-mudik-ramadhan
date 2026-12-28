@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 290" fill="none">
+  <!-- Contact shadow -->
+  <ellipse cx="166" cy="266" rx="134" ry="15" fill="#3E6E1E" opacity="0.28"/>
+
+  <!-- Minaret (left side of mosque, full height & unclipped) -->
+  <rect x="44" y="96" width="28" height="156" fill="#EAD6B9" stroke="#3D231B" stroke-width="3"/>
+  <!-- Minaret balcony -->
+  <rect x="38" y="88" width="40" height="10" rx="3" fill="#FAF0DF" stroke="#3D231B" stroke-width="2.8"/>
+  <!-- Minaret upper lantern -->
+  <rect x="48" y="64" width="20" height="24" fill="#FAF0DF" stroke="#3D231B" stroke-width="2.6"/>
+  <path d="M53 88 V74 A5 5 0 0 1 63 74 V88 Z" fill="#5C392E"/>
+  <!-- Minaret dome -->
+  <path d="M44 64 C44 46, 72 46, 72 64 Z" fill="#3B9B7B" stroke="#3D231B" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- Minaret crescent finial -->
+  <line x1="58" y1="49" x2="58" y2="38" stroke="#3D231B" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M60 28 A6 6 0 1 0 62 39 A4.5 4.5 0 1 1 60 28 Z" fill="#FFC233" stroke="#3D231B" stroke-width="1.8"/>
+
+  <!-- Small side wings -->
+  <rect x="30" y="168" width="46" height="84" fill="#E6D2B5" stroke="#3D231B" stroke-width="3"/>
+  <rect x="248" y="168" width="46" height="84" fill="#EAD6B9" stroke="#3D231B" stroke-width="3"/>
+  <!-- Side wing domes -->
+  <path d="M36 168 C36 144, 70 144, 70 168 Z" fill="#3B9B7B" stroke="#3D231B" stroke-width="2.8"/>
+  <path d="M254 168 C254 144, 288 144, 288 168 Z" fill="#3B9B7B" stroke="#3D231B" stroke-width="2.8"/>
+  <circle cx="53" cy="146" r="3" fill="#FFC233" stroke="#3D231B" stroke-width="1.6"/>
+  <circle cx="271" cy="146" r="3" fill="#FFC233" stroke="#3D231B" stroke-width="1.6"/>
+
+  <!-- Main mosque body -->
+  <rect x="74" y="146" width="176" height="106" fill="#FAF0DF" stroke="#3D231B" stroke-width="3.2"/>
+  <!-- Roof cornice -->
+  <rect x="68" y="138" width="188" height="10" rx="3" fill="#E6D2B5" stroke="#3D231B" stroke-width="2.8"/>
+
+  <!-- Drum under main dome -->
+  <rect x="108" y="114" width="108" height="24" rx="4" fill="#FAF0DF" stroke="#3D231B" stroke-width="3"/>
+  <!-- Drum clerestory arches -->
+  <path d="M118 138 V126 A5 5 0 0 1 128 126 V138 Z" fill="#6B3F22" stroke="#3D231B" stroke-width="1.8"/>
+  <path d="M138 138 V126 A5 5 0 0 1 148 126 V138 Z" fill="#6B3F22" stroke="#3D231B" stroke-width="1.8"/>
+  <path d="M158 138 V126 A5 5 0 0 1 168 126 V138 Z" fill="#6B3F22" stroke="#3D231B" stroke-width="1.8"/>
+  <path d="M178 138 V126 A5 5 0 0 1 188 126 V138 Z" fill="#6B3F22" stroke="#3D231B" stroke-width="1.8"/>
+  <path d="M198 138 V126 A5 5 0 0 1 208 126 V138 Z" fill="#6B3F22" stroke="#3D231B" stroke-width="1.8"/>
+
+  <!-- Main emerald dome -->
+  <path d="M104 114 C104 54, 220 54, 220 114 Z" fill="#3B9B7B" stroke="#3D231B" stroke-width="3.4" stroke-linejoin="round"/>
+  <!-- Dome highlight & shade -->
+  <path d="M122 106 C122 72, 156 64, 162 66 C144 74, 134 90, 134 106 Z" fill="#62C0A1" opacity="0.6"/>
+  <path d="M188 70 C206 80, 214 98, 214 112 L198 112 C198 94, 192 80, 188 70 Z" fill="#27765C" opacity="0.55"/>
+
+  <!-- Main dome crescent finial -->
+  <polygon points="154,64 162,52 170,64" fill="#FFC233" stroke="#3D231B" stroke-width="2.4" stroke-linejoin="round"/>
+  <line x1="162" y1="52" x2="162" y2="38" stroke="#3D231B" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M165 23 A9 9 0 1 0 168 40 A6.8 6.8 0 1 1 165 23 Z" fill="#FFC233" stroke="#3D231B" stroke-width="2.2"/>
+
+  <!-- Main arched entrance -->
+  <path d="M134 252 V196 Q162 168 190 196 V252 Z" fill="#E6D2B5" stroke="#3D231B" stroke-width="3"/>
+  <path d="M142 252 V200 Q162 178 182 200 V252 Z" fill="#9B643D" stroke="#3D231B" stroke-width="2.4"/>
+  <line x1="162" y1="186" x2="162" y2="252" stroke="#3D231B" stroke-width="2"/>
+  <circle cx="156" cy="224" r="2.2" fill="#FFC233"/>
+  <circle cx="168" cy="224" r="2.2" fill="#FFC233"/>
+
+  <!-- Front steps -->
+  <polygon points="126,252 198,252 204,260 120,260" fill="#D5CBB8" stroke="#3D231B" stroke-width="2.4" stroke-linejoin="round"/>
+  <polygon points="120,260 204,260 210,268 114,268" fill="#C2B6A2" stroke="#3D231B" stroke-width="2.4" stroke-linejoin="round"/>
+
+  <!-- Arched windows -->
+  <path d="M92 224 V198 A10 10 0 0 1 112 198 V224 Z" fill="#FFE27A" stroke="#3D231B" stroke-width="2.6"/>
+  <line x1="102" y1="188" x2="102" y2="224" stroke="#3D231B" stroke-width="1.8"/>
+  <path d="M212 224 V198 A10 10 0 0 1 232 198 V224 Z" fill="#FFE27A" stroke="#3D231B" stroke-width="2.6"/>
+  <line x1="222" y1="188" x2="222" y2="224" stroke="#3D231B" stroke-width="1.8"/>
+
+  <!-- Side wing windows -->
+  <path d="M45 224 V204 A7 7 0 0 1 59 204 V224 Z" fill="#FFE27A" stroke="#3D231B" stroke-width="2.2"/>
+  <path d="M265 224 V204 A7 7 0 0 1 279 204 V224 Z" fill="#FFE27A" stroke="#3D231B" stroke-width="2.2"/>
+
+  <!-- Front bushes flanking steps -->
+  <path d="M74 256 C72 240, 86 232, 98 238 C108 232, 120 242, 116 256 Z" fill="#6BB838" stroke="#3D231B" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M206 256 C204 240, 218 232, 230 238 C240 232, 252 242, 248 256 Z" fill="#6BB838" stroke="#3D231B" stroke-width="2.6" stroke-linejoin="round"/>
+</svg>

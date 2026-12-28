@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 56" fill="none">
+  <!-- Horizontal rails -->
+  <rect x="4" y="18" width="112" height="7" rx="2" fill="#A67048" stroke="#3D231B" stroke-width="2.4"/>
+  <rect x="4" y="34" width="112" height="7" rx="2" fill="#8C5835" stroke="#3D231B" stroke-width="2.4"/>
+  <!-- Vertical posts -->
+  <rect x="12" y="8" width="12" height="44" rx="3" fill="#B0774D" stroke="#3D231B" stroke-width="2.6"/>
+  <rect x="54" y="8" width="12" height="44" rx="3" fill="#B0774D" stroke="#3D231B" stroke-width="2.6"/>
+  <rect x="96" y="8" width="12" height="44" rx="3" fill="#B0774D" stroke="#3D231B" stroke-width="2.6"/>
+</svg>

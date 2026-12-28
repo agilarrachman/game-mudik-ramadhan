@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 205" fill="none">
+  <!-- Contact shadows -->
+  <ellipse cx="125" cy="174" rx="96" ry="13" fill="#3E6E1E" opacity="0.28"/>
+
+  <!-- Back wooden posts -->
+  <rect x="64" y="68" width="8" height="72" fill="#6B3F22" stroke="#3D231B" stroke-width="2.4"/>
+  <rect x="178" y="68" width="8" height="72" fill="#6B3F22" stroke="#3D231B" stroke-width="2.4"/>
+
+  <!-- Raised wooden platform with 2-tone bevel -->
+  <polygon points="48,154 64,140 186,140 202,154" fill="#D4BA98" stroke="#3D231B" stroke-width="2.8" stroke-linejoin="round"/>
+  <rect x="48" y="154" width="154" height="12" rx="2" fill="#A68967" stroke="#3D231B" stroke-width="2.8"/>
+
+  <!-- Bedug X-frame stand -->
+  <line x1="98" y1="120" x2="124" y2="148" stroke="#3D231B" stroke-width="7" stroke-linecap="round"/>
+  <line x1="98" y1="120" x2="124" y2="148" stroke="#784A2A" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="152" y1="120" x2="126" y2="148" stroke="#3D231B" stroke-width="7" stroke-linecap="round"/>
+  <line x1="152" y1="120" x2="126" y2="148" stroke="#784A2A" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Bedug drum body with 3-tone cylindrical shading -->
+  <path d="M88 88 C88 88, 142 82, 156 90 C168 98, 168 124, 156 132 C142 140, 88 134, 88 134 Z" fill="#8C5835" stroke="#3D231B" stroke-width="3"/>
+  <path d="M92 92 C110 89, 140 88, 154 94 C158 98, 158 106, 154 110 C138 106, 108 106, 92 108 Z" fill="#B0774D"/>
+  <path d="M92 122 C112 124, 142 123, 156 118 C162 122, 160 128, 154 131 C140 137, 104 134, 90 132 Z" fill="#6B3F22"/>
+  <!-- Drum straps -->
+  <path d="M104 87 C108 104, 108 118, 104 135" stroke="#4D2D1E" stroke-width="3"/>
+  <path d="M136 86 C140 104, 140 118, 136 135" stroke="#4D2D1E" stroke-width="3"/>
+  <!-- Cream drumhead -->
+  <ellipse cx="88" cy="111" rx="16" ry="23" fill="#FAF0DF" stroke="#3D231B" stroke-width="3"/>
+  <ellipse cx="88" cy="111" rx="10" ry="15" fill="#EAD6B9"/>
+
+  <!-- Beater sticks resting -->
+  <line x1="68" y1="146" x2="82" y2="122" stroke="#3D231B" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="68" y1="146" x2="82" y2="122" stroke="#BA8156" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="83" cy="120" r="4" fill="#FAF0DF" stroke="#3D231B" stroke-width="2"/>
+
+  <!-- Front wooden posts -->
+  <rect x="54" y="68" width="9" height="86" fill="#8C5835" stroke="#3D231B" stroke-width="2.6"/>
+  <rect x="187" y="68" width="9" height="86" fill="#8C5835" stroke="#3D231B" stroke-width="2.6"/>
+
+  <!-- Terracotta hip roof with 3-tone shading -->
+  <polygon points="38,70 125,28 212,70" fill="#C74734" stroke="#3D231B" stroke-width="3.2" stroke-linejoin="round"/>
+  <polygon points="74,70 125,28 176,70" fill="#E46048" stroke="#3D231B" stroke-width="2.6" stroke-linejoin="round"/>
+  <polygon points="94,70 125,34 156,70" fill="#F07C65"/>
+  <!-- Tile lines -->
+  <line x1="88" y1="50" x2="58" y2="70" stroke="#9B3020" stroke-width="2"/>
+  <line x1="162" y1="50" x2="192" y2="70" stroke="#9B3020" stroke-width="2"/>
+  <line x1="108" y1="52" x2="96" y2="70" stroke="#B83B28" stroke-width="2"/>
+  <line x1="142" y1="52" x2="154" y2="70" stroke="#B83B28" stroke-width="2"/>
+  <circle cx="125" cy="26" r="5" fill="#FFC233" stroke="#3D231B" stroke-width="2.4"/>
+
+  <!-- Villager left (green koko + peci) -->
+  <g>
+    <rect x="20" y="160" width="7" height="16" rx="2" fill="#4A5568" stroke="#3D231B" stroke-width="2.2"/>
+    <rect x="28" y="160" width="7" height="16" rx="2" fill="#4A5568" stroke="#3D231B" stroke-width="2.2"/>
+    <rect x="17" y="132" width="21" height="30" rx="6" fill="#6BB838" stroke="#3D231B" stroke-width="2.4"/>
+    <circle cx="27" cy="120" r="10" fill="#F2C29B" stroke="#3D231B" stroke-width="2.4"/>
+    <path d="M18 115 C18 107, 36 107, 36 115 Z" fill="#4A7C7C" stroke="#3D231B" stroke-width="2"/>
+  </g>
+
+  <!-- Villager front-left (orange + white cap) -->
+  <g>
+    <path d="M48 164 L66 164 L67 186 L47 186 Z" fill="#8C6BB1" stroke="#3D231B" stroke-width="2.2" stroke-linejoin="round"/>
+    <rect x="46" y="140" width="22" height="26" rx="6" fill="#E48858" stroke="#3D231B" stroke-width="2.4"/>
+    <circle cx="57" cy="128" r="10" fill="#FAF0DF" stroke="#3D231B" stroke-width="2.4"/>
+    <circle cx="59" cy="128" r="6" fill="#F2C29B"/>
+  </g>
+
+  <!-- Villager right (blue shirt) -->
+  <g>
+    <rect x="212" y="158" width="7" height="16" rx="2" fill="#3D4C5E" stroke="#3D231B" stroke-width="2.2"/>
+    <rect x="220" y="158" width="7" height="16" rx="2" fill="#3D4C5E" stroke="#3D231B" stroke-width="2.2"/>
+    <rect x="209" y="130" width="21" height="30" rx="6" fill="#4B9CD3" stroke="#3D231B" stroke-width="2.4"/>
+    <circle cx="219" cy="118" r="10" fill="#E8B48A" stroke="#3D231B" stroke-width="2.4"/>
+    <path d="M209 116 C209 105, 229 105, 229 116 C224 112, 214 112, 209 116 Z" fill="#3D231B"/>
+  </g>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" fill="none">
+  <!-- Contact shadow -->
+  <ellipse cx="120" cy="238" rx="80" ry="13" fill="#3E6E1E" opacity="0.3"/>
+
+  <!-- Back bushes -->
+  <path d="M40 234 C34 214, 54 202, 72 210 C82 198, 102 204, 104 222 L104 234 Z" fill="#4E942A" stroke="#3D231B" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M138 234 C140 212, 160 202, 176 210 C190 202, 208 214, 200 234 Z" fill="#4E942A" stroke="#3D231B" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Trunk & roots with 3-tone shading -->
+  <path d="M103 132 L100 204 C99 218, 88 229, 76 236 L162 236 C150 229, 140 218, 138 204 L135 132 Z" fill="#8C5835" stroke="#3D231B" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M103 166 L74 136 L86 128 L110 154 Z" fill="#8C5835" stroke="#3D231B" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M135 164 L164 134 L152 126 L128 152 Z" fill="#8C5835" stroke="#3D231B" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Highlight bark -->
+  <path d="M108 144 C107 176, 105 204, 96 228 L106 228 C111 204, 113 176, 114 144 Z" fill="#A67048"/>
+  <!-- Deep bark shadow -->
+  <path d="M126 140 C128 174, 130 204, 142 230 L152 232 C142 216, 138 194, 135 140 Z" fill="#6B3F22"/>
+
+  <!-- Canopy base (darkest shade) -->
+  <path d="M50 148 C24 148, 14 122, 30 100 C18 78, 34 52, 60 54 C70 26, 102 16, 128 26 C154 16, 186 30, 190 56 C216 62, 226 90, 210 112 C222 132, 206 154, 180 150 C164 160, 138 158, 122 150 C102 160, 70 160, 50 148 Z" fill="#4E942A" stroke="#3D231B" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <!-- Mid-tone green mass -->
+  <path d="M46 138 C28 134, 24 114, 38 98 C28 78, 42 56, 66 58 C74 34, 104 24, 128 32 C152 22, 180 34, 184 58 C206 64, 214 88, 200 106 C206 122, 194 138, 174 136 C158 144, 138 142, 122 136 C104 144, 72 146, 46 138 Z" fill="#6BB838"/>
+
+  <!-- Sunlit upper canopy puffs -->
+  <path d="M46 96 C38 78, 50 58, 70 58 C78 36, 104 28, 126 36 C148 26, 174 38, 178 60 C196 64, 204 84, 190 98 C176 88, 158 90, 144 98 C128 86, 104 86, 90 98 C76 88, 58 88, 46 96 Z" fill="#84D14B"/>
+
+  <!-- Foreground center puff with outline & shade -->
+  <path d="M72 134 C64 114, 82 96, 104 102 C116 88, 142 90, 152 106 C170 104, 182 120, 172 136 C158 146, 138 144, 122 138 C104 146, 82 146, 72 134 Z" fill="#6BB838" stroke="#3D231B" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M84 122 C80 110, 94 100, 108 106 C118 96, 138 98, 144 110 C154 110, 162 118, 158 126 C144 122, 124 122, 108 126 C96 122, 88 122, 84 122 Z" fill="#84D14B"/>
+
+  <!-- Top-left sunlit highlights -->
+  <ellipse cx="96" cy="52" rx="18" ry="9" fill="#9CE262" opacity="0.75"/>
+  <ellipse cx="148" cy="56" rx="15" ry="8" fill="#9CE262" opacity="0.7"/>
+
+  <!-- Front small bush with flowers -->
+  <path d="M138 238 C136 224, 150 214, 162 220 C170 210, 188 214, 190 228 C198 228, 202 234, 198 238 Z" fill="#6BB838" stroke="#3D231B" stroke-width="2.8" stroke-linejoin="round"/>
+  <circle cx="164" cy="230" r="2.5" fill="#FFE066"/>
+  <circle cx="176" cy="233" r="2.2" fill="#FFF8EC"/>
+</svg>
