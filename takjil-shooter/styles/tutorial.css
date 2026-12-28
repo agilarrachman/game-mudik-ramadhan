@@ -19,7 +19,7 @@
   height: 100%;
 }
 
-.tutorial-dim > rect {
+.tutorial-dim>rect {
   fill: rgba(20, 12, 8, 0.65);
 }
 
@@ -121,4 +121,8 @@
   .tutorial-ring {
     animation: none;
   }
+}
+
+.howto-panel .howto-actions {
+  margin-top: 14px;
 }
