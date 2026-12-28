@@ -196,7 +196,6 @@ body {
   justify-content: center;
   background: var(--ui-red);
   border: 3px solid #3D231B;
-  box-shadow: none;
   cursor: pointer;
   pointer-events: auto;
   z-index: 10;
@@ -210,7 +209,6 @@ body {
 .panel-close-btn:active {
   background: var(--ui-red-dark);
   transform: scale(0.97);
-  box-shadow: none;
 }
 
 .panel-close-btn svg {
@@ -250,7 +248,6 @@ body {
   background: var(--ui-yellow);
   border: 3px solid #3D231B;
   border-radius: var(--radius-pill);
-  box-shadow: none;
   cursor: pointer;
   pointer-events: auto;
   overflow: visible;
@@ -271,14 +268,12 @@ body {
   background: var(--ui-yellow-dark);
   transform: scale(0.97);
   transition: transform 0.05s ease, background-color 0.05s ease;
-  box-shadow: none;
 }
 
 .arcade-btn:disabled {
   cursor: not-allowed;
   filter: grayscale(0.6) brightness(0.85);
   opacity: 0.72;
-  box-shadow: none;
 }
 
 .arcade-btn.btn-primary,
@@ -291,46 +286,38 @@ body {
 
 .arcade-btn.btn-primary {
   background: var(--ui-green);
-  box-shadow: none;
 }
 
 .arcade-btn.btn-primary:hover:not(:disabled),
 .arcade-btn.btn-primary:active:not(:disabled) {
   background: var(--ui-green-dark);
-  box-shadow: none;
 }
 
 .arcade-btn.btn-secondary {
   background: var(--ui-blue);
-  box-shadow: none;
 }
 
 .arcade-btn.btn-secondary:hover:not(:disabled),
 .arcade-btn.btn-secondary:active:not(:disabled) {
   background: var(--ui-blue-dark);
-  box-shadow: none;
 }
 
 .arcade-btn.btn-danger {
   background: var(--ui-red);
-  box-shadow: none;
 }
 
 .arcade-btn.btn-danger:hover:not(:disabled),
 .arcade-btn.btn-danger:active:not(:disabled) {
   background: var(--ui-red-dark);
-  box-shadow: none;
 }
 
 .arcade-btn.btn-muted {
   background: var(--ui-gray);
-  box-shadow: none;
 }
 
 .arcade-btn.btn-muted:hover:not(:disabled),
 .arcade-btn.btn-muted:active:not(:disabled) {
   background: var(--ui-gray-dark);
-  box-shadow: none;
 }
 
 .arcade-btn.btn-icon {
@@ -1076,7 +1063,6 @@ body {
   background: var(--ui-cream-light);
   border: 2.5px solid #3D231B;
   border-radius: var(--radius-pill);
-  box-shadow: none;
   transition: transform 0.1s ease, background-color 0.1s ease;
 }
 
@@ -2159,4 +2145,111 @@ body {
   .btn-play-hero::after {
     animation: none !important;
   }
+}
+
+.arcade-btn,
+.panel-close-btn,
+.menu-link,
+.tutorial-skip {
+  --lip: var(--ui-yellow-lip);
+  --lip-size: 6px;
+  box-shadow:
+    inset 0 calc(var(--lip-size) * -1) 0 var(--lip),
+    0 3px 0 var(--ui-brown-deep);
+}
+
+.arcade-btn.btn-primary {
+  --lip: var(--ui-green-lip);
+}
+
+.arcade-btn.btn-secondary {
+  --lip: var(--ui-blue-lip);
+}
+
+.arcade-btn.btn-danger,
+.panel-close-btn {
+  --lip: var(--ui-red-lip);
+}
+
+.arcade-btn.btn-muted {
+  --lip: var(--ui-gray-lip);
+}
+
+.menu-link,
+.tutorial-skip {
+  --lip: var(--ui-cream-lip);
+}
+
+.arcade-btn:not(.btn-icon) {
+  padding-bottom: 14px;
+}
+
+.arcade-btn.btn-icon,
+.panel-close-btn {
+  --lip-size: 5px;
+}
+
+.hud-container .arcade-btn.btn-icon,
+.arcade-btn.btn-icon {
+  padding-bottom: 9px;
+}
+
+.arcade-btn:active:not(:disabled),
+.panel-close-btn:active,
+.menu-link:active,
+.tutorial-skip:active {
+  --lip-size: 2px;
+  translate: 0 3px;
+  box-shadow:
+    inset 0 calc(var(--lip-size) * -1) 0 var(--lip),
+    0 0 0 var(--ui-brown-deep);
+}
+
+.menu-overlay .menu-actions {
+  width: min(320px, 100%);
+  margin-inline: auto;
+}
+
+.menu-overlay .arcade-btn.btn-play-hero {
+  min-height: 50px;
+  padding: 4px 24px 10px;
+  font-size: 1.3rem;
+}
+
+.menu-overlay .arcade-btn.btn-menu-sec {
+  --lip-size: 5px;
+  min-height: 40px;
+  padding: 3px 12px 8px;
+  font-size: 0.9rem;
+}
+
+.menu-overlay .menu-link {
+  --lip-size: 4px;
+  height: 38px;
+  min-height: 38px;
+  padding: 2px 12px 6px;
+  font-size: 0.86rem;
+}
+
+.arcade-panel .arcade-btn:not(.btn-icon):not(.btn-play-hero):not(.btn-menu-sec) {
+  --lip-size: 4px;
+  align-self: stretch;
+  width: 100%;
+  min-height: 40px;
+  padding: 3px 18px 7px;
+  font-size: 0.92rem;
+}
+
+.arcade-panel .panel-close-btn {
+  --lip-size: 4px;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  padding-bottom: 4px;
+}
+
+.arcade-panel .panel-close-btn svg {
+  width: 16px;
+  height: 16px;
 }
