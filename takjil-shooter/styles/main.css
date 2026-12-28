@@ -441,6 +441,26 @@ body {
   filter: drop-shadow(0 3px 4px rgba(92, 57, 46, 0.25));
 }
 
+.bunting-svg-mobile {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .bunting-svg {
+    display: none;
+  }
+
+  .bunting-svg-mobile {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .decor-bunting {
+    height: auto;
+  }
+}
+
 @keyframes buntingSway {
 
   0%,
