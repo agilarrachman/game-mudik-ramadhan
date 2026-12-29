@@ -48,16 +48,16 @@ var TOTAL=CATALOG.length;
 /* Linear progression north from the safe zone. unlock = successful extractions needed.
    guard: patrol/chase speeds, detection radius, reaction time (s) before the chase starts. */
 var ROOMS=[
- {id:1,name:'Ruangan Pemula',short:'BASIC',guardName:'Si Penjaga Jahat',glow:0xff6a00,glowCss:'#ff7a1a',rarities:'Basic',floor:0x5db84c,accent:0x2f9e6e,accentCss:'#2f9e6e',zMin:-18,zMax:12,unlock:0,diff:'Mudah ★☆☆☆',guard:{patrol:2.6,chase:7.2,detect:11,reaction:.8,attack:1.7},items:['ketupat','nastar','lantern','giftbox','baju']},
- {id:2,name:'Ruangan Penakluk',short:'RARE',guardName:'Penjaga Sangat Jahat',glow:0x00b7ff,glowCss:'#35c4ff',rarities:'Rare • Golden',floor:0x4a90d9,accent:0x35c4e8,accentCss:'#35c4e8',zMin:-48,zMax:-18,unlock:2,diff:'Sedang ★★☆☆',guard:{patrol:3.2,chase:8.6,detect:15,reaction:.55,attack:1.7},items:['ketupat','nastar','lantern','giftbox','baju']},
- {id:3,name:'Ruangan Sang Legenda',short:'LEGEND',guardName:'Mister Penjaga Sangat Jahat',glow:0xff1e3c,glowCss:'#ff2a3c',rarities:'Legendary • Diamond',floor:0xe8a33d,accent:0xf5a623,accentCss:'#f5a623',zMin:-78,zMax:-48,unlock:5,diff:'Susah ★★★★',guard:{patrol:3.8,chase:10.2,detect:19,reaction:.35,attack:1.8},items:['ketupat','nastar','lantern','giftbox','baju']},
- {id:4,name:'Ruangan Rahasia Mythic',short:'SECRET',guardName:'Ketua Para Penjaga Jahat',glow:0xb46ae0,glowCss:'#b46ae0',rarities:'Secret Eksklusif',floor:0x33254d,accent:0xb46ae0,accentCss:'#b46ae0',zMin:-108,zMax:-78,unlock:15,secret:true,diff:'Mimpi Buruk ★★★★★',guard:{patrol:4.4,chase:11.6,detect:23,reaction:.2,attack:1.9},items:['crescent','mosque','bedug','thr','decor']}
+ {id:1,name:'Ruangan Pemula',short:'BASIC',guardName:'Si Penjaga Jahat',masuk:'Hati-hati, ada Si Penjaga Jahat di sini!',glow:0xff6a00,glowCss:'#ff7a1a',rarities:'Basic',floor:0x5db84c,accent:0x2f9e6e,accentCss:'#2f9e6e',zMin:-18,zMax:12,unlock:0,guard:{patrol:2.6,chase:7.2,detect:11,reaction:.8,attack:1.7},items:['ketupat','nastar','lantern','giftbox','baju']},
+ {id:2,name:'Ruangan Penakluk',short:'RARE',guardName:'Penjaga Sangat Jahat',masuk:'Penjaga di sini larinya lebih kencang. Siap-siap!',glow:0x00b7ff,glowCss:'#35c4ff',rarities:'Rare • Golden',floor:0x4a90d9,accent:0x35c4e8,accentCss:'#35c4e8',zMin:-48,zMax:-18,unlock:2,guard:{patrol:3.2,chase:8.6,detect:15,reaction:.55,attack:1.7},items:['ketupat','nastar','lantern','giftbox','baju']},
+ {id:3,name:'Ruangan Sang Legenda',short:'LEGEND',guardName:'Mister Penjaga Sangat Jahat',masuk:'Penjaga yang ini galak banget. Jangan lengah!',glow:0xff1e3c,glowCss:'#ff2a3c',rarities:'Legendary • Diamond',floor:0xe8a33d,accent:0xf5a623,accentCss:'#f5a623',zMin:-78,zMax:-48,unlock:5,guard:{patrol:3.8,chase:10.2,detect:19,reaction:.35,attack:1.8},items:['ketupat','nastar','lantern','giftbox','baju']},
+ {id:4,name:'Ruangan Rahasia Mythic',short:'SECRET',guardName:'Ketua Para Penjaga Jahat',masuk:'Ini sarang ketua penjaga. Ambil satu, terus lari!',glow:0xb46ae0,glowCss:'#b46ae0',rarities:'Secret Eksklusif',floor:0x33254d,accent:0xb46ae0,accentCss:'#b46ae0',zMin:-108,zMax:-78,unlock:15,secret:true,guard:{patrol:4.4,chase:11.6,detect:23,reaction:.2,attack:1.9},items:['crescent','mosque','bedug','thr','decor']}
 ];
 /* Gate boundaries between zones: z line, half-width of the open gap, room north of it. */
 var BOUNDARIES=[{z:12,gap:6.8,north:1,always:true},{z:-18,gap:5,north:2},{z:-48,gap:5,north:3},{z:-78,gap:5,north:4}];
 function roomAt(z){if(z>12)return 0;for(var i=0;i<ROOMS.length;i++){if(z<=ROOMS[i].zMax&&z>ROOMS[i].zMin)return ROOMS[i].id;}return 4;}
 function isUnlocked(room){if(room.secret)return S.secretRevealed===true;return S.escapes>=room.unlock;}
-function unlockText(room){if(room.secret)return 'Ruangan rahasia masih tersembunyi di dalam bumi — butuh 15 katalog terbuka (kamu: '+discoveredCount()+' / 15).';return 'Pintu ini bisa terbuka kalau kamu berhasil curi '+room.unlock+' barang (barang curian yang sudah kamu amankan: '+S.escapes+').';}
+function unlockText(room){if(room.secret)return 'Kumpulkan '+(15-discoveredCount())+' katalog lagi.';return 'Kurang '+(room.unlock-S.escapes)+' barang lagi!';}
 function catImg(base,mut){return 'assets/catalog/'+base.id+'_'+mut.id+'.png';}
 /* ============ REWARD ROLLS ============ */
 function visualHTML(base,big,mut){
@@ -106,7 +106,7 @@ var SAVE_KEY='stl_save_v1';
 function saveProgress(){
   try{
     var col={};Object.keys(S.collection).forEach(function(k){col[k]=S.collection[k].value;});
-    localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,coins:S.coins,collection:col,counts:S.counts,speedLevel:S.speedLevel,luckLv:S.luckLv,standLv:S.standLv,outfit:S.outfit,steals:S.steals,escapes:S.escapes,caught:S.caught,loops:S.loops,secretRevealed:S.secretRevealed,announced:S.announced,muted:S.muted}));
+    localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,coins:S.coins,collection:col,counts:S.counts,speedLevel:S.speedLevel,luckLv:S.luckLv,standLv:S.standLv,outfit:S.outfit,outfitSet:2,steals:S.steals,escapes:S.escapes,caught:S.caught,loops:S.loops,secretRevealed:S.secretRevealed,announced:S.announced,muted:S.muted}));
   }catch(e){}
 }
 function clearSavedProgress(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
@@ -120,7 +120,8 @@ function loadProgress(){
   S.speedLevel=num(d.speedLevel,1,1,MAX_SPEED_LEVEL);
   S.luckLv=num(d.luckLv,0,0,4);
   S.standLv=num(d.standLv,0,0,1);
-  S.outfit=num(d.outfit,0,0,OUTFITS.length-1);
+  /* simpanan lama punya 4 character dengan urutan lain — arahkan ke padanannya */
+  var of=num(d.outfit,0,0,99);S.outfit=Math.min(d.outfitSet===2?of:([0,3,4,5][of]||0),OUTFITS.length-1);
   S.steals=num(d.steals,0,0,999999);
   S.escapes=num(d.escapes,0,0,999999);
   S.caught=num(d.caught,0,0,999999);
@@ -146,7 +147,7 @@ function refreshSaveInfo(){
   if(!el||!btn)return;
   var has=discoveredCount()>0||S.escapes>0||S.steals>0||S.speedLevel>1||S.luckLv>0||S.standLv>0||S.coins!==150||S.loops>0;
   el.style.display=has?'block':'none';btn.style.display=has?'inline-block':'none';
-  if(has)el.textContent='💾 Progres tersimpan di browser ini: '+discoveredCount()+' / '+TOTAL+' katalog • '+fmt(S.coins)+' koin • Speed Lv '+S.speedLevel+(S.loops>0?' • Putaran ke-'+(S.loops+1):'');
+  if(has)el.textContent='Progres tersimpan: '+discoveredCount()+' / '+TOTAL+' katalog • '+fmt(S.coins)+' koin • Speed Lv '+S.speedLevel+(S.loops>0?' • Putaran ke-'+(S.loops+1):'');
 }
 function showResetConfirm(){var m=document.getElementById('resetModal');if(m)m.classList.add('open');}
 function doResetProgress(){
@@ -176,457 +177,59 @@ function sfx(name){
  if(name==='zap'){tone(1200,0,.08,'sawtooth',.10,2400);tone(800,.06,.14,'sawtooth',.10,200);tone(1560,.14,.2,'square',.12);}
  if(name==='step'){tone(140+Math.random()*40,0,.05,'triangle',.045);}
 }
-/* ============ THREE SETUP ============ */
+/* ============ THREE SETUP ============
+   Semua bentuk 3D dibuat di js/visual/ (kit, characters, guardians, collectibles,
+   world, fx). File ini hanya memakai hasilnya dan mengatur aturan permainan. */
 var BOUND_Z=12;
-var scene,camera,renderer,clock;
-var player,bots=[],items=[],stands=[],decorGroup,guardians=[],gateBarriers={},animDeco=[];
-var secretGroup=null,secretCover=null;
+var V=window.V3,FX=V.fx,W=V.world;
+V.BASE_IDS=BASES.map(function(b){return b.id;});
+var OUTFITS=V.OUTFITS;
+var scene,camera,renderer;
+var player,bots=[],items=[],stands=[],guardians=[],flyers=[];
+var secretGroup=null,secretCover=null,guideArrow=null;
 var reveal={active:false,t:0,shown:false,lastRoar:0};
 var camYaw=0;
-var rainbowFx=[];
 var keys={},joyVec={x:0,y:0};
-var stepTimer=0;
 var playerPos;
-function mat(c,r,m){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.75:r,metalness:m||0});}
-function box(w,h,d,c,x,y,z){var ms=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));ms.position.set(x||0,y||0,z||0);ms.castShadow=true;ms.receiveShadow=true;return ms;}
-function cyl(rt,rb,h,c,x,y,z,seg){var ms=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||14),mat(c));ms.position.set(x||0,y||0,z||0);ms.castShadow=true;return ms;}
-function sph(r,c,x,y,z){var ms=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),mat(c));ms.position.set(x||0,y||0,z||0);ms.castShadow=true;return ms;}
-function makeLabel(text,accentCss,w){
-  var cv=document.createElement('canvas');cv.width=1024;cv.height=200;var cx=cv.getContext('2d');
-  cx.fillStyle='rgba(24,20,14,.78)';cx.beginPath();
-  var r=60;cx.moveTo(r,14);cx.lineTo(1024-r,14);cx.quadraticCurveTo(1010,14,1010,r);cx.lineTo(1010,200-r);cx.quadraticCurveTo(1010,186,1024-r,186);cx.lineTo(r,186);cx.quadraticCurveTo(14,186,14,200-r);cx.lineTo(14,r);cx.quadraticCurveTo(14,14,r,14);cx.fill();
-  cx.strokeStyle=accentCss;cx.lineWidth=12;cx.stroke();
-  cx.fillStyle='#ffffff';cx.font='700 74px Fredoka, Nunito, sans-serif';cx.textAlign='center';cx.textBaseline='middle';
-  cx.fillText(text,512,104,980);
-  var tex=new THREE.CanvasTexture(cv);
-  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));
-  sp.scale.set(w||11,(w||11)*0.195,1);
-  return sp;
-}
-/* ===== Bondee-style chibi avatar: big round head, soft clay proportions, outfit styles ===== */
-var OUTFITS=[
- {name:'Koko Biru',shirt:0x2f7fe0,pants:0x2b3a55,hair:'peci',hairColor:0x1c1c22,acc:null,shoe:0xffffff},
- {name:'Hijab Pink',shirt:0x3d3d47,pants:0x33333d,hair:'hijab',hairColor:0xf2a3b8,acc:null,shoe:0xffffff,longDress:true},
- {name:'Puffer Hitam',shirt:0x23242a,pants:0x2a2d34,hair:'cap',hairColor:0x14151a,acc:'skate',shoe:0x1c1c22},
- {name:'Koko Hijau Emas',shirt:0x1da851,pants:0x3a2c14,hair:'peci',hairColor:0x1c1c22,acc:null,shoe:0xffffff}
-];
-function capsule(r,len,c,x,y,z){var ms=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,6,14),mat(c,.55));ms.position.set(x||0,y||0,z||0);ms.castShadow=true;return ms;}
-function makeAvatar(shirt,pants,skin,style){
-  style=style||{hair:'peci',hairColor:0x1c1c22,acc:null,shoe:0xffffff};
-  var g=new THREE.Group();
-  function leg(sx){
-    var lg=new THREE.Group();lg.position.set(sx,1.04,0);
-    var th=cyl(.17,.16,.44,pants,0,-.2,0,10);lg.add(th);
-    var sh=cyl(.145,.135,.42,(style&&style.longDress)?pants:skin,0,-.6,0,10);lg.add(sh);
-    var sock=cyl(.15,.15,.14,0xffffff,0,-.78,0,10);lg.add(sock);
-    var shoe=box(.32,.15,.5,style.shoe||0xffffff,0,-.9,.07);lg.add(shoe);
-    var sole=box(.34,.06,.54,0x2b2118,0,-.99,.07);lg.add(sole);
-    g.add(lg);return lg;
-  }
-  var legL=leg(-.22),legR=leg(.22);
-  var body=capsule(.5,.42,shirt,0,1.66,0);
-  var hem=cyl(.51,.53,.16,shirt,0,1.14,0,14);
-  var collar=new THREE.Mesh(new THREE.TorusGeometry(.24,.07,8,18),mat(0xffffff,.6));collar.position.set(0,2.22,.18);collar.rotation.x=1.1;
-  var btn1=sph(.05,0xffc93c,0,1.98,.5),btn2=sph(.05,0xffc93c,0,1.76,.53),btn3=sph(.05,0xffc93c,0,1.54,.53);
-  function arm(sx){
-    var ag=new THREE.Group();ag.position.set(sx,2.06,0);
-    var a=capsule(.155,.5,shirt,0,-.36,0);ag.add(a);
-    var hand=sph(.15,skin,0,-.78,0);ag.add(hand);
-    g.add(ag);return ag;
-  }
-  var armL=arm(-.6),armR=arm(.6);
-  var head=sph(.57,skin,0,2.74,0);head.material=mat(skin,.5);
-  var earL=sph(.13,skin,-.57,2.74,0),earR=sph(.13,skin,.57,2.74,0);
-  var eyeM=new THREE.MeshStandardMaterial({color:0x1c1c22,roughness:.12,metalness:.1});
-  var e1=new THREE.Mesh(new THREE.SphereGeometry(.078,12,10),eyeM);e1.position.set(-.2,2.82,.5);
-  var e2=e1.clone();e2.position.x=.2;
-  var sp1=sph(.026,0xffffff,-.17,2.86,.56),sp2=sph(.026,0xffffff,.23,2.86,.56);
-  sp1.material=new THREE.MeshBasicMaterial({color:0xffffff});sp2.material=sp1.material;
-  var browL=box(.17,.04,.03,0x4a3423,-.2,3.0,.53),browR=box(.17,.04,.03,0x4a3423,.2,3.0,.53);
-  var nose=sph(.05,skin,0,2.7,.56);nose.material=mat(0xf2b98a,.5);
-  var mouth=new THREE.Mesh(new THREE.TorusGeometry(.09,.022,8,14,Math.PI),mat(0xb3543f,.5));mouth.position.set(0,2.56,.54);mouth.rotation.z=Math.PI;
-  var cheekM=new THREE.MeshStandardMaterial({color:0xff9db0,roughness:.8,transparent:true,opacity:.6});
-  var ch1=new THREE.Mesh(new THREE.SphereGeometry(.095,10,8),cheekM);ch1.position.set(-.35,2.6,.44);ch1.scale.set(1,.7,.4);
-  var ch2=ch1.clone();ch2.position.x=.35;
-  g.add(body,hem,collar,btn1,btn2,btn3,head,earL,earR,e1,e2,sp1,sp2,browL,browR,nose,mouth,ch1,ch2);
-  var hc=style.hairColor||0x1c1c22;
-  if(style.hair==='peci'){var peci=cyl(.4,.48,.36,0x1c1c22,0,3.26,0,14);peci.rotation.x=.04;g.add(peci);}
-  else if(style.hair==='bun'){var capH=sph(.585,hc,0,2.86,-.05);capH.scale.set(1,.78,1);g.add(capH);var bun=sph(.25,hc,0,3.42,-.12);g.add(bun);var fringe=sph(.5,hc,0,3.02,.22);fringe.scale.set(1,.5,.6);g.add(fringe);}
-  else if(style.hair==='cap'){var capT=sph(.59,0x14151a,0,2.98,0);capT.scale.set(1,.55,1);g.add(capT);var brim=box(.6,.06,.38,0x14151a,0,2.99,.58);g.add(brim);var capB=sph(.09,0xffffff,0,3.14,.5);g.add(capB);}
-  else if(style.hair==='hijab'){
-    /* Hijab pink seperti referensi: kain membungkus kepala (celah wajah terbuka di depan +Z),
-       ciput putih mengintip di dahi, kain jatuh di samping pipi & menutup dada,
-       manset pink di pergelangan tangan, bulu mata lentik. */
-    var hijabM=new THREE.MeshStandardMaterial({color:hc,roughness:.65,side:THREE.DoubleSide});
-    var wrap=new THREE.Mesh(new THREE.SphereGeometry(.66,26,18,Math.PI/2+.72,Math.PI*2-1.44),hijabM);
-    wrap.position.set(0,2.8,-.03);wrap.scale.set(1,1.05,1);wrap.castShadow=true;g.add(wrap);
-    var ciput=new THREE.Mesh(new THREE.SphereGeometry(.6,22,10,0,Math.PI*2,0,1.12),mat(0xffffff,.6));
-    ciput.position.set(0,2.78,.02);ciput.castShadow=true;g.add(ciput);
-    var fallL=sph(.3,hc,-.47,2.4,.04);fallL.scale.set(.55,1.3,.95);fallL.material=hijabM;g.add(fallL);
-    var fallR=sph(.3,hc,.47,2.4,.04);fallR.scale.set(.55,1.3,.95);fallR.material=hijabM;g.add(fallR);
-    var drape=new THREE.Mesh(new THREE.CylinderGeometry(.37,.68,.82,20,1,true),hijabM);
-    drape.position.set(0,2.0,.02);drape.castShadow=true;g.add(drape);
-    var cuffL=cyl(.175,.185,.15,hc,0,-.68,0,12);armL.add(cuffL);
-    var cuffR=cyl(.175,.185,.15,hc,0,-.68,0,12);armR.add(cuffR);
-    var lashL=box(.09,.025,.025,0x1c1c22,-.285,2.9,.52);lashL.rotation.z=.55;g.add(lashL);
-    var lashR=box(.09,.025,.025,0x1c1c22,.285,2.9,.52);lashR.rotation.z=-.55;g.add(lashR);
-  }
-  if(style.acc==='backpack'){var bp=box(.64,.8,.3,0xd92b2b,0,1.72,-.52);g.add(bp);var pocket=box(.4,.34,.08,0x2f7fe0,0,1.55,-.7);g.add(pocket);var roll=cyl(.11,.11,.6,0xffc93c,0,2.2,-.52,10);roll.rotation.z=Math.PI/2;g.add(roll);}
-  if(style.acc==='skate'){var board=box(.3,.07,.9,0xff5d8f,.78,1.1,.1);board.rotation.z=.5;g.add(board);var w1=sph(.07,0x35c4e8,.68,.82,.32),w2=sph(.07,0x35c4e8,.9,1.36,-.12);g.add(w1,w2);}
-  g.userData={legL:legL,legR:legR,armL:armL,armR:armR,body:body};
-  return g;
-}
-var _woodTex=null;
-function woodTexture(){
-  if(_woodTex)return _woodTex;
-  var cv=document.createElement('canvas');cv.width=256;cv.height=256;var cx=cv.getContext('2d');
-  cx.fillStyle='#e2a85c';cx.fillRect(0,0,256,256);
-  for(var i=0;i<40;i++){var x=(i*41)%256;cx.strokeStyle='rgba(150,95,40,'+(0.05+((i*13)%10)/55)+')';cx.lineWidth=1+((i*7)%2);cx.beginPath();cx.moveTo(x,0);
-    for(var y=0;y<=256;y+=32)cx.lineTo(x+Math.sin(y*.05+i)*3,y);cx.stroke();}
-  for(var k=0;k<3;k++){var kx=40+k*80,ky=50+k*70;cx.strokeStyle='rgba(150,95,40,.22)';cx.beginPath();cx.ellipse(kx,ky,5,9,0,0,Math.PI*2);cx.stroke();}
-  var grad=cx.createLinearGradient(0,0,256,0);grad.addColorStop(0,'rgba(255,240,200,.34)');grad.addColorStop(.45,'rgba(255,255,255,0)');grad.addColorStop(1,'rgba(120,70,20,.13)');cx.fillStyle=grad;cx.fillRect(0,0,256,256);
-  _woodTex=new THREE.CanvasTexture(cv);return _woodTex;
-}
-function makeMonster(room){
-  /* Empat skin penjaga berbeda, tetap gaya clay 3D Steal the Lebaran:
-     1 Basic  = Si Penjaga Jahat — golem batu bersayap kelelawar cokelat, glow ORANYE (karakter lama).
-     2 Rare   = Penjaga Sangat Jahat (foto 1) — naga batu abu-abu: tanduk bulan sabit raksasa,
-                moncong panjang bergigi, ekor panjang berujung sabit, TANPA sayap, glow BIRU CYAN.
-     3 Legend = Mister Penjaga Sangat Jahat (foto 2) — iblis lava merah-hitam super kekar,
-                EMPAT lengan, tanduk banteng, glow MERAH.
-     4 Secret = Ketua Para Penjaga Jahat (foto 3) — raja iblis merah ramping & tinggi,
-                tanduk emas menjulang, sayap pita tipis panjang, tombak trisula api, glow UNGU. */
-  var variant=room?room.id:1;
-  var PAL={
-    1:{rock:0x2e2e36,rockD:0x1d1d24,rockL:0x55555f,lava:0xff7a1a,lavaEm:0xff5a00,eye:0xffa02e,eyeEm:0xff7a00,wing:0xa85a1e,wingD:0x6e3a10,glow:0xff6a00},
-    2:{rock:0x5c5c66,rockD:0x3a3a42,rockL:0x8a8a94,lava:0x35c4ff,lavaEm:0x0099ff,eye:0x9be8ff,eyeEm:0x00b7ff,wing:0x4a6a7a,wingD:0x2e4a56,glow:0x00b7ff},
-    3:{rock:0x4a1a1e,rockD:0x260d10,rockL:0x7a3438,lava:0xff2a3c,lavaEm:0xff0a22,eye:0xff5a3c,eyeEm:0xff1800,wing:0x5a161c,wingD:0x38090d,glow:0xff1e3c},
-    4:{rock:0x6e1220,rockD:0x3d0a18,rockL:0xa83a4a,lava:0xc99aff,lavaEm:0x9b30ff,eye:0xffe98a,eyeEm:0xffb700,wing:0x7a1030,wingD:0x4a081c,glow:0xb46ae0}
-  };
-  var P=PAL[variant]||PAL[1];
-  var g=new THREE.Group();
-  var rockM=new THREE.MeshStandardMaterial({color:P.rock,roughness:.95,flatShading:true});
-  var rockD=new THREE.MeshStandardMaterial({color:P.rockD,roughness:1,flatShading:true});
-  var rockL=new THREE.MeshStandardMaterial({color:P.rockL,roughness:.9,flatShading:true});
-  var lavaM=new THREE.MeshStandardMaterial({color:P.lava,emissive:P.lavaEm,emissiveIntensity:1.6,roughness:.4});
-  var wingM=new THREE.MeshStandardMaterial({color:P.wing,roughness:.85,side:THREE.DoubleSide});
-  var wingD=new THREE.MeshStandardMaterial({color:P.wingD,roughness:.9,side:THREE.DoubleSide});
-  var goldM=new THREE.MeshStandardMaterial({color:0xffb627,roughness:.3,metalness:.7,emissive:0x8a5a00,emissiveIntensity:.45});
-  function rock(r,c,x,y,z,sx,sy,sz){var ms=new THREE.Mesh(new THREE.IcosahedronGeometry(r,0),c||rockM);ms.position.set(x||0,y||0,z||0);ms.scale.set(sx||1,sy||1,sz||1);ms.castShadow=true;g.add(ms);return ms;}
-  function makeLeg(sx){
-    var lg=new THREE.Group();lg.position.set(sx,1.55,0);
-    var thigh=new THREE.Mesh(new THREE.IcosahedronGeometry(.34,0),rockM);thigh.position.set(0,-.3,0);thigh.scale.set(1,1.25,.95);thigh.castShadow=true;lg.add(thigh);
-    var shin=new THREE.Mesh(new THREE.IcosahedronGeometry(.24,0),rockD);shin.position.set(0,-.95,.03);shin.scale.set(.85,1.5,.8);shin.castShadow=true;lg.add(shin);
-    var foot=new THREE.Mesh(new THREE.IcosahedronGeometry(.26,0),rockD);foot.position.set(0,-1.5,.12);foot.scale.set(1,.5,1.5);lg.add(foot);
-    [-.16,0,.16].forEach(function(cx2){var claw=new THREE.Mesh(new THREE.ConeGeometry(.06,.3,6),rockL);claw.rotation.x=Math.PI/2.3;claw.position.set(cx2,-1.52,.42);lg.add(claw);});
-    g.add(lg);return lg;
-  }
-  var legL=makeLeg(-.34),legR=makeLeg(.34);
-  var tail1=new THREE.Mesh(new THREE.ConeGeometry(.13,.7,6),rockD);tail1.position.set(0,1.35,-.62);tail1.rotation.x=-1.9;g.add(tail1);
-  var tail2=new THREE.Mesh(new THREE.ConeGeometry(.09,.6,6),rockD);tail2.position.set(0,1.0,-.95);tail2.rotation.x=-2.5;g.add(tail2);
-  if(variant===2){ /* foto 1: ekor panjang bersegmen berujung sabit besar */
-    [[1.3,-1.2,.15,.8],[1.15,-1.75,.12,.75],[1.35,-2.25,.09,.7]].forEach(function(ts){var seg=new THREE.Mesh(new THREE.ConeGeometry(ts[2],ts[3],6),rockD);seg.position.set(0,ts[0],ts[1]);seg.rotation.x=-2.3;g.add(seg);});
-    var blade=new THREE.Mesh(new THREE.ConeGeometry(.3,1.1,6),rockL);blade.scale.set(1,1,.26);blade.position.set(0,1.75,-2.6);blade.rotation.x=-2.1;g.add(blade);
-    var bladeEdge=new THREE.Mesh(new THREE.BoxGeometry(.05,.85,.05),lavaM);bladeEdge.position.set(0,1.8,-2.78);bladeEdge.rotation.x=-2.1;g.add(bladeEdge);
-  }
-  if(variant===4){ /* foto 3: ekor cambuk tipis panjang berujung emas */
-    [[1.15,-1.2,.05,1.0],[.95,-1.95,.04,.95],[1.2,-2.6,.03,.8]].forEach(function(ts){var seg=new THREE.Mesh(new THREE.ConeGeometry(ts[2],ts[3],6),rockD);seg.position.set(0,ts[0],ts[1]);seg.rotation.x=-2.4;g.add(seg);});
-    var whipTip=new THREE.Mesh(new THREE.ConeGeometry(.07,.45,6),goldM);whipTip.position.set(0,1.55,-3.0);whipTip.rotation.x=-2.4;g.add(whipTip);
-  }
-  rock(.52,rockD,0,1.72,0,1.15,.8,1);
-  rock(.62,rockM,0,2.35,.02,1.05,1.05,.9);
-  var chest=rock(.78,rockM,0,3.05,.02,1.25,1.0,1.0);
-  if(variant===3)chest.scale.set(1.5,1.12,1.18); /* foto 2: dada super kekar */
-  if(variant===4)chest.scale.set(.8,1.32,.82);   /* foto 3: badan ramping menjulang */
-  if(variant===2)chest.scale.set(1.12,1.02,1.05);
-  var core=new THREE.Mesh(new THREE.IcosahedronGeometry(.17,0),lavaM);core.position.set(0,2.95,.68);g.add(core);
-  [[0,2.6,.6,.05,.5],[.18,3.3,.62,.04,.34],[-.2,3.25,.6,.04,.3],[.3,2.45,.5,.035,.3],[-.3,2.5,.52,.035,.26]].forEach(function(cr){
-    var crack=new THREE.Mesh(new THREE.BoxGeometry(cr[3],cr[4],.03),lavaM);crack.position.set(cr[0],cr[1],cr[2]);crack.rotation.z=cr[0]*1.4;g.add(crack);});
-  rock(.42,rockD,-.86,3.42,0);rock(.42,rockD,.86,3.42,0);
-  [-.3,0,.3].forEach(function(bx,i){var sp=new THREE.Mesh(new THREE.ConeGeometry(.11,.55-i*.08,6),rockL);sp.position.set(bx,3.62,-.42);sp.rotation.x=-.5;g.add(sp);});
-  function makeWing(side){
-    var wg=new THREE.Group();wg.position.set(side*.5,3.55,-.3);
-    var shape=new THREE.Shape();
-    shape.moveTo(0,0);shape.lineTo(1.05,.95);shape.lineTo(1.35,.25);shape.lineTo(2.05,.8);shape.lineTo(2.2,-.05);shape.lineTo(1.6,-.3);shape.lineTo(1.5,-.8);shape.lineTo(.95,-.35);shape.lineTo(.6,-.85);shape.lineTo(.15,-.3);shape.lineTo(0,0);
-    var mem=new THREE.Mesh(new THREE.ShapeGeometry(shape),wingM);mem.castShadow=true;wg.add(mem);
-    var mem2=new THREE.Mesh(new THREE.ShapeGeometry(shape),wingD);mem2.position.z=-.012;mem2.scale.setScalar(.97);wg.add(mem2);
-    [[1.05,.95],[2.05,.8]].forEach(function(pt){var bone=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,Math.hypot(pt[0],pt[1]),6),rockD);bone.position.set(pt[0]/2,pt[1]/2,0);bone.rotation.z=Math.atan2(pt[1],pt[0])-Math.PI/2;wg.add(bone);});
-    var tip=new THREE.Mesh(new THREE.ConeGeometry(.07,.34,6),rockL);tip.position.set(2.2,.12,0);tip.rotation.z=-1.2;wg.add(tip);
-    wg.scale.x=side;wg.rotation.y=side*.25;
-    g.add(wg);return wg;
-  }
-  var wingL=null,wingR=null;
-  if(variant===1){wingL=makeWing(-1);wingR=makeWing(1);} /* sayap kelelawar cokelat (karakter lama) */
-  if(variant===4){wingL=makeWing(-1);wingR=makeWing(1);wingL.scale.set(.6,1.65,1);wingR.scale.set(.6,1.65,1);} /* foto 3: sayap pita tipis memanjang */
-  function makeArm(sx){
-    var ag=new THREE.Group();ag.position.set(sx,3.35,0);
-    var up=new THREE.Mesh(new THREE.IcosahedronGeometry(.3,0),rockM);up.position.set(sx*.18,-.42,0);up.scale.set(.9,1.5,.9);up.castShadow=true;ag.add(up);
-    var fo=new THREE.Mesh(new THREE.IcosahedronGeometry(.36,0),rockD);fo.position.set(sx*.3,-1.12,.05);fo.scale.set(1,1.25,1);fo.castShadow=true;ag.add(fo);
-    var hand=new THREE.Mesh(new THREE.IcosahedronGeometry(.3,0),rockM);hand.position.set(sx*.34,-1.62,.1);hand.scale.set(1.15,.8,1.15);ag.add(hand);
-    [-.2,-.07,.07,.2].forEach(function(cx2){
-      var claw=new THREE.Mesh(new THREE.ConeGeometry(.055,.42,6),rockL);claw.position.set(sx*.34+cx2,-1.95,.16);claw.rotation.x=.5;ag.add(claw);
-      var tipF=new THREE.Mesh(new THREE.ConeGeometry(.028,.16,6),lavaM);tipF.position.set(sx*.34+cx2,-2.12,.26);tipF.rotation.x=.5;ag.add(tipF);});
-    g.add(ag);return ag;
-  }
-  var armL=makeArm(-1),armR=makeArm(1);
-  armL.rotation.z=.18;armR.rotation.z=-.18;
-  if(variant===3){ /* foto 2: sepasang lengan kedua terangkat di belakang bahu */
-    var armL2=makeArm(-1),armR2=makeArm(1);
-    armL2.position.set(-1.0,4.0,-.35);armR2.position.set(1.0,4.0,-.35);
-    armL2.rotation.z=2.45;armR2.rotation.z=-2.45;armL2.scale.setScalar(.8);armR2.scale.setScalar(.8);
-  }
-  if(variant===2){ /* foto 1: deretan duri punggung bergerigi (tanpa sayap) */
-    [.3,.9,1.5].forEach(function(by,bi){var bs=new THREE.Mesh(new THREE.ConeGeometry(.13,.6-bi*.08,6),rockL);bs.position.set(0,3.55-by*.5,-.52-bi*.1);bs.rotation.x=-.6;g.add(bs);});
-  }
-  if(variant===4){ /* foto 3: tombak trisula api di tangan kanan */
-    var spear=new THREE.Group();spear.position.set(1.4,2.7,.25);spear.rotation.z=.3;
-    var pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,4.6,8),rockD);spear.add(pole);
-    [-.16,0,.16].forEach(function(px,pi){var prong=new THREE.Mesh(new THREE.ConeGeometry(.055,pi===1?.95:.7,6),lavaM);prong.position.set(px,2.35+(pi===1?.3:.15),0);spear.add(prong);});
-    var sbase=new THREE.Mesh(new THREE.ConeGeometry(.06,.5,6),goldM);sbase.rotation.x=Math.PI;sbase.position.set(0,-2.5,0);spear.add(sbase);
-    g.add(spear);armR.rotation.z=-.55;
-  }
-  rock(.5,rockM,0,4.05,.05,1,1.05,.95);
-  rock(.36,rockD,0,3.78,.14,1.05,.6,1);
-  rock(.4,rockD,0,4.22,.3,1.15,.42,.7);
-  var eyeM2=new THREE.MeshStandardMaterial({color:P.eye,emissive:P.eyeEm,emissiveIntensity:2.2});
-  var fangM=new THREE.MeshStandardMaterial({color:0xf5ead2,roughness:.5});
-  [-.17,.17].forEach(function(ex){var eye=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),eyeM2);eye.position.set(ex,4.08,.44);eye.scale.set(1.25,.8,.6);g.add(eye);
-    var fang=new THREE.Mesh(new THREE.ConeGeometry(.04,.16,6),fangM);fang.position.set(ex*.7,3.86,.42);fang.rotation.x=Math.PI;g.add(fang);});
-  var mouthGlow=new THREE.Mesh(new THREE.BoxGeometry(.3,.045,.03),lavaM);mouthGlow.position.set(0,3.9,.46);g.add(mouthGlow);
-  if(variant===2){ /* foto 1: moncong naga panjang + rahang bergigi */
-    rock(.3,rockD,0,3.98,.62,1.25,.62,1.7);
-    rock(.24,rockM,0,3.74,.55,1.1,.4,1.5);
-    for(var ti=-2;ti<=2;ti++){var tooth=new THREE.Mesh(new THREE.ConeGeometry(.035,.15,5),fangM);tooth.position.set(ti*.11,3.84,.95);tooth.rotation.x=Math.PI;g.add(tooth);}
-    var noseHorn=new THREE.Mesh(new THREE.ConeGeometry(.06,.3,6),rockL);noseHorn.position.set(0,4.2,.78);noseHorn.rotation.x=.7;g.add(noseHorn);
-  }
-  if(variant===4){ /* foto 3: jambul api di kepala */
-    var crest=new THREE.Mesh(new THREE.ConeGeometry(.09,.55,6),lavaM);crest.position.set(0,4.62,-.15);crest.rotation.x=-.35;g.add(crest);
-  }
-  function horn(side){
-    var hg=new THREE.Group();hg.position.set(side*.42,4.42,-.02);
-    var hm=variant===4?goldM:rockD;
-    if(variant===2){ /* foto 1: tanduk bulan sabit raksasa menyapu ke atas */
-      var h1=new THREE.Mesh(new THREE.ConeGeometry(.16,1.15,7),hm);h1.rotation.z=side*-1.15;h1.position.set(side*.34,.3,0);hg.add(h1);
-      var h2=new THREE.Mesh(new THREE.ConeGeometry(.1,.85,7),hm);h2.rotation.z=side*-1.95;h2.position.set(side*.78,.62,0);hg.add(h2);
-      var h3=new THREE.Mesh(new THREE.ConeGeometry(.06,.5,7),hm);h3.rotation.z=side*-2.5;h3.position.set(side*1.02,.95,0);hg.add(h3);
-    }else if(variant===4){ /* foto 3: tanduk emas menjulang ke atas */
-      var h1=new THREE.Mesh(new THREE.ConeGeometry(.13,1.25,7),hm);h1.rotation.z=side*-.18;h1.position.set(side*.1,.5,0);hg.add(h1);
-      var tipH=new THREE.Mesh(new THREE.ConeGeometry(.06,.5,7),lavaM);tipH.rotation.z=side*-.18;tipH.position.set(side*.21,1.22,0);hg.add(tipH);
-    }else if(variant===3){ /* foto 2: tanduk banteng tebal menukik ke depan */
-      var h1=new THREE.Mesh(new THREE.ConeGeometry(.15,.95,7),hm);h1.rotation.z=side*-1.35;h1.rotation.x=.5;h1.position.set(side*.3,.18,.15);hg.add(h1);
-      var h2=new THREE.Mesh(new THREE.ConeGeometry(.09,.6,7),hm);h2.rotation.z=side*-2.1;h2.rotation.x=.7;h2.position.set(side*.62,.42,.3);hg.add(h2);
-    }else{
-      var h1=new THREE.Mesh(new THREE.ConeGeometry(.11,.62,7),hm);h1.rotation.z=side*-.8;h1.position.set(side*.16,.14,0);hg.add(h1);
-      var h2=new THREE.Mesh(new THREE.ConeGeometry(.07,.45,7),hm);h2.rotation.z=side*-1.5;h2.position.set(side*.4,.34,0);hg.add(h2);
-    }
-    g.add(hg);return hg;
-  }
-  horn(-1);horn(1);
-  var backHorn=new THREE.Mesh(new THREE.ConeGeometry(.09,.5,7),rockD);backHorn.position.set(0,4.5,-.3);backHorn.rotation.x=-.7;g.add(backHorn);
-  var glow=new THREE.PointLight(P.glow,variant===4?1.2:.9,9,1.8);glow.position.set(0,3.4,1);g.add(glow);
-  var bang=new THREE.Group();bang.position.set(0,4.95,0);
-  var bangT=box(.16,1.15,.16,0xef3b3b,0,.55,0);var bangTxt=box(.95,.5,.06,0xef3b3b,0,1.05,0);
-  bang.add(bangT,bangTxt);bang.visible=false;g.add(bang);
-  g.userData={legL:legL,legR:legR,armL:armL,armR:armR,bang:bang,body:chest,wingL:wingL,wingR:wingR};
-  return g;
-}
-function makeItemMesh(base){
-  var g=new THREE.Group();var c=base.color;
-  function add(m){g.add(m);return m;}
-  switch(base.id){
-    case 'ketupat':{var k=new THREE.Mesh(new THREE.OctahedronGeometry(.55),mat(0x3da33f,.55));k.scale.y=1.25;k.castShadow=true;add(k);
-      var band=box(.62,.2,.62,0x7ed957,0,.05,0);band.rotation.y=Math.PI/4;add(band);var band2=box(.5,.18,.5,0x7ed957,0,-.28,0);band2.rotation.y=Math.PI/4;add(band2);
-      add(cyl(.03,.05,.5,0x2f7a3d,0,.85,0,6));var db1=box(.16,1.05,.06,0x7ed957,0,0,.5);db1.rotation.z=.62;add(db1);var db2=box(.16,1.05,.06,0x2f7a3d,0,0,.51);db2.rotation.z=-.62;add(db2);var lf=box(.3,.45,.04,0x7ed957,-.14,1.02,0);lf.rotation.z=.5;add(lf);var lf2=box(.3,.45,.04,0x7ed957,.14,1.02,0);lf2.rotation.z=-.5;add(lf2);break;}
-    case 'lantern':{var glass=cyl(.3,.3,.6,0x0e7ac3,0,0,0,6);glass.material=new THREE.MeshStandardMaterial({color:0x0e7ac3,roughness:.25,emissive:0x0a4d80,emissiveIntensity:.55});add(glass);
-      add(cyl(.4,.44,.14,0xd9a441,0,.4,0,6));add(cyl(.44,.4,.14,0xd9a441,0,-.4,0,6));
-      var dome=sph(.3,0xd9a441,0,.55,0);dome.scale.y=.8;add(dome);
-      var gl2=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),new THREE.MeshStandardMaterial({color:0xbfe3ff,emissive:0x7ec8ff,emissiveIntensity:1.1}));add(gl2);break;}
-    case 'crescent':{var t=new THREE.Mesh(new THREE.TorusGeometry(.45,.16,10,22,Math.PI*1.45),new THREE.MeshStandardMaterial({color:0xffc93c,roughness:.3,metalness:.55,emissive:0x664d00,emissiveIntensity:.5}));t.castShadow=true;t.rotation.z=.8;add(t);
-      var st=sph(.13,0xffe98a,.42,.42,0);st.material=new THREE.MeshStandardMaterial({color:0xffe98a,emissive:0xffc93c,emissiveIntensity:.8});add(st);break;}
-    case 'mosque':{add(box(1.0,.6,.8,0xe8f4f2,0,-.1,0));var dome2=sph(.42,0x2f9e8f,0,.42,0);dome2.scale.y=.85;add(dome2);add(cyl(.05,.05,.4,0xffc93c,0,.85,0,8));
-      add(cyl(.09,.11,.95,0xe8f4f2,-.62,.15,0,8));add(cyl(.09,.11,.95,0xe8f4f2,.62,.15,0,8));var mt1=new THREE.Mesh(new THREE.ConeGeometry(.15,.3,8),mat(0x2f9e8f));mt1.position.set(-.62,.78,0);add(mt1);var mt2=mt1.clone();mt2.position.x=.62;add(mt2);add(box(.3,.42,.06,0x0e5a50,0,-.28,.41));break;}
-    case 'bedug':{var b=cyl(.34,.34,1.05,0xa06a35,0,0,0,14);b.rotation.z=Math.PI/2;add(b);var s1=cyl(.36,.36,.06,0xe8d9b0,-.55,0,0,14);s1.rotation.z=Math.PI/2;add(s1);var s2=cyl(.36,.36,.06,0xe8d9b0,.55,0,0,14);s2.rotation.z=Math.PI/2;add(s2);[-.3,0,.3].forEach(function(rx){var rr=new THREE.Mesh(new THREE.TorusGeometry(.35,.028,8,18),mat(0x6b4226,.8));rr.position.x=rx;rr.rotation.y=Math.PI/2;add(rr);});break;}
-    case 'nastar':{var n=sph(.42,0xf08c1e,0,0,0);n.scale.y=.74;n.material=new THREE.MeshStandardMaterial({color:0xf08c1e,roughness:.32});add(n);add(cyl(.43,.44,.09,0xe8c98f,0,-.24,0,16));
-      [[-.16,.26,.1],[.14,.27,-.14],[0,.3,.16],[.2,.24,.12],[-.02,.28,-.2]].forEach(function(sp){var strip=box(.2,.035,.06,0xffe9a8,sp[0],sp[1],sp[2]);strip.rotation.y=sp[0]*4;strip.rotation.z=.15;add(strip);});var plate=cyl(.52,.46,.06,0xffc93c,0,-.3,0,18);plate.material=new THREE.MeshStandardMaterial({color:0xffc93c,roughness:.3,metalness:.6});add(plate);var jewel=sph(.09,0xef3b3b,0,.36,0);jewel.material=new THREE.MeshStandardMaterial({color:0xef3b3b,roughness:.2,emissive:0x7a0d0d,emissiveIntensity:.5});add(jewel);break;}
-    case 'kastengel':{for(var ki2=0;ki2<3;ki2++){add(box(.88,.17,.3,0xf5a623,0,-.2+ki2*.19,(ki2%2? .05:-.05)));}[[ -.28,.32],[0,.34],[.28,.32],[-.14,.3],[.14,.3]].forEach(function(gp){var gr=box(.16,.045,.07,0xffe98a,gp[0],gp[1],0);gr.rotation.y=gp[0]*3;add(gr);});var kplate=cyl(.55,.48,.05,0xfdf6e3,0,-.34,0,16);add(kplate);break;}
-    case 'putrisalju':{var pm=mat(0xffffff,.95);[[-.22,.02,.5],[.2,.06,-.4],[0,.24,.1]].forEach(function(cp){var cr=new THREE.Mesh(new THREE.TorusGeometry(.21,.095,10,18,Math.PI*1.35),pm);cr.position.set(cp[0],cp[1],cp[2]*.3);cr.rotation.set(.5,cp[2],.7);cr.castShadow=true;add(cr);});add(cyl(.55,.48,.05,0xe8d9b0,0,-.22,0,16));break;}
-    case 'lidahkucing':{for(var fi=-2;fi<=2;fi++){var fo=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.5,4,10),mat(fi%2?0xe5b96e:0xd9a05b,.6));fo.position.set(fi*.17,.05+Math.abs(fi)*-.015,0);fo.rotation.z=fi*.28;fo.castShadow=true;add(fo);}var rib=sph(.13,0xef3b3b,0,-.42,0);rib.scale.set(1.6,.6,1);add(rib);break;}
-    case 'giftbox':{add(box(.78,.6,.78,0x2fae4e,0,-.05,0));add(box(.84,.17,.84,0x27963f,0,.3,0));add(box(.17,.78,.85,0xffb627,0,0,0));add(box(.85,.78,.17,0xffb627,0,0,0));var bow=sph(.15,0xffb627,0,.5,0);bow.scale.set(1.5,.6,1);add(bow);var bow2=sph(.11,0xffb627,.16,.52,0);bow2.scale.set(1.2,.55,1);add(bow2);break;}
-    case 'thr':{var e=box(.64,.86,.1,0x2fbf71,0,0,0);add(e);var coin=cyl(.17,.17,.05,0xffc93c,0,.48,0,18);coin.material=new THREE.MeshStandardMaterial({color:0xffc93c,roughness:.25,metalness:.7});add(coin);var cm=new THREE.Mesh(new THREE.TorusGeometry(.11,.035,8,16,Math.PI*1.4),new THREE.MeshStandardMaterial({color:0xffc93c,roughness:.3,metalness:.6}));cm.position.set(0,-.08,.07);cm.rotation.z=.8;add(cm);break;}
-    case 'baju':{add(box(.8,.85,.34,0x1d2c5e,0,0,0));var a1=box(.24,.6,.3,0x1d2c5e,-.52,.08,0);a1.rotation.z=.35;add(a1);var a2=box(.24,.6,.3,0x1d2c5e,.52,.08,0);a2.rotation.z=-.35;add(a2);add(box(.1,.55,.36,0x16224a,0,.08,0));var bt=sph(.045,0xd9a441,0,.22,.19);add(bt);var bt2=sph(.045,0xd9a441,0,.02,.19);add(bt2);var bt3=sph(.045,0xd9a441,0,-.18,.19);add(bt3);var colr=box(.34,.14,.36,0x16224a,0,.48,0);add(colr);add(box(.22,.2,.03,0x2c447e,-.24,.18,.19));break;}
-    case 'sarong':{var s=cyl(.3,.36,.85,0x7a4de0,0,0,0,14);add(s);[.3,.02,-.26].forEach(function(by){var band=new THREE.Mesh(new THREE.TorusGeometry(.335,.028,8,20),new THREE.MeshStandardMaterial({color:0xffc93c,roughness:.35,metalness:.5}));band.rotation.x=Math.PI/2;band.position.y=by;add(band);});var rollT=cyl(.14,.14,.1,0x5b34b8,0,.48,0,12);add(rollT);break;}
-    case 'prayer':{var cone=new THREE.Mesh(new THREE.ConeGeometry(.5,1.0,16),mat(0xf6f1e7,.9));cone.castShadow=true;add(cone);var face=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),mat(0x2b2118,.6));face.position.set(0,.18,.4);face.scale.set(1,1.25,.5);add(face);var lace=new THREE.Mesh(new THREE.TorusGeometry(.5,.035,8,22),mat(0xffffff,.9));lace.rotation.x=Math.PI/2;lace.position.y=-.48;add(lace);var saj=cyl(.13,.13,.72,0x9b4de0,.1,-.5,.42,12);saj.rotation.z=Math.PI/2;add(saj);break;}
-    case 'decor':{var cres=new THREE.Mesh(new THREE.TorusGeometry(.34,.09,10,20,Math.PI*1.45),new THREE.MeshStandardMaterial({color:0xffc93c,roughness:.3,metalness:.55,emissive:0x664d00,emissiveIntensity:.5}));cres.position.set(-.18,.32,.02);cres.rotation.z=.8;add(cres);[.35,-.3,.05].forEach(function(lxp,li2){var bulb=sph(.055,[0xff5d8f,0x35c4e8,0xffc93c][li2%3],-.3+lxp,.62-li2*.06,.05);bulb.material=new THREE.MeshStandardMaterial({color:0xffffff,emissive:[0xff5d8f,0x35c4e8,0xffc93c][li2%3],emissiveIntensity:1});add(bulb);});var shape=new THREE.Shape();for(var i=0;i<10;i++){var ang=i*Math.PI/5-Math.PI/2;var rad=i%2===0?.5:.22;var px=Math.cos(ang)*rad,py=Math.sin(ang)*rad;if(i===0)shape.moveTo(px,py);else shape.lineTo(px,py);}shape.closePath();
-      var star=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.14,bevelEnabled:false}),new THREE.MeshStandardMaterial({color:0xff7ab6,roughness:.4,emissive:0x8a2050,emissiveIntensity:.5}));star.castShadow=true;add(star);break;}
-    default:{add(sph(.42,c,0,0,0));}
-  }
-  return g;
-}
-function applyMutation(group,mut){
-  if(!mut||mut.id==='basic')return;
-  group.traverse(function(o){
-    if(o.isMesh&&o.material&&o.material.color){
-      if(mut.tint==='rainbow'){o.material=o.material.clone();o.material.color.setHSL(Math.random(),.85,.6);o.userData.rainbow=true;o.userData.hueOff=Math.random();}
-      else if(typeof mut.tint==='number'){o.material=o.material.clone();o.material.color.set(mut.tint);if(mut.id==='golden'){o.material.metalness=.75;o.material.roughness=.25;}if(mut.id==='diamond'){o.material.transparent=true;o.material.opacity=.82;o.material.roughness=.1;o.material.metalness=.2;}if(mut.id==='neon'){o.material.emissive=new THREE.Color(mut.tint);o.material.emissiveIntensity=.9;}if(mut.id==='galaxy'){o.material.emissive=new THREE.Color(0x6a4de0);o.material.emissiveIntensity=.35;}}
-    }
-  });
-  /* Aura geometry: the mutation is a visible 3D transformation, not just a tint */
-  function spark(r,c,x,y,z,em){var s=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),new THREE.MeshStandardMaterial({color:0xffffff,emissive:em||c,emissiveIntensity:1.2}));s.position.set(x,y,z);group.add(s);return s;}
-  if(mut.id==='golden'){for(var gi=0;gi<6;gi++){var ga=gi/6*Math.PI*2;spark(.05,0xffc93c,Math.cos(ga)*.62,.1+((gi*37)%50)/100,Math.sin(ga)*.62);}}
-  if(mut.id==='diamond'){for(var di=0;di<3;di++){var cry=new THREE.Mesh(new THREE.ConeGeometry(.13,.42,4),new THREE.MeshStandardMaterial({color:0xbfefff,roughness:.08,metalness:.25,transparent:true,opacity:.9,emissive:0x2a7ea6,emissiveIntensity:.5}));cry.position.set(-.25+di*.25,.62,(di%2?.14:-.1));group.add(cry);}spark(.05,0xbfefff,.4,.3,.3);spark(.04,0xbfefff,-.42,.05,-.2);}
-  if(mut.id==='rainbow'){if(rainbowFx.length>60)rainbowFx.splice(0,20);rainbowFx.push(group);var rb=new THREE.Mesh(new THREE.TorusGeometry(.68,.045,8,26),new THREE.MeshBasicMaterial({color:0xff5d8f}));rb.rotation.x=Math.PI/2;rb.position.y=-.42;rb.userData.rainbowRing=true;group.add(rb);rainbowFx.push(rb);}
-  if(mut.id==='neon'){var nr=new THREE.Mesh(new THREE.TorusGeometry(.7,.05,8,26),new THREE.MeshStandardMaterial({color:0x39ff88,emissive:0x39ff88,emissiveIntensity:1.6}));nr.rotation.x=Math.PI/2;nr.position.y=-.42;group.add(nr);spark(.05,0x39ff88,.55,.35,0);}
-  if(mut.id==='galaxy'){for(var si2=0;si2<9;si2++){var sa=si2/9*Math.PI*2;spark(.032,0xffffff,Math.cos(sa)*.66,-.2+((si2*53)%90)/100,Math.sin(sa)*.66,si2%3?0xcfb8ff:0xffffff);}}
-  if(mut.id==='celestial'){var halo=new THREE.Mesh(new THREE.TorusGeometry(.34,.05,8,24),new THREE.MeshStandardMaterial({color:0xffd76a,roughness:.25,metalness:.7,emissive:0xcc8f00,emissiveIntensity:.9}));halo.rotation.x=Math.PI/2.4;halo.position.y=.78;group.add(halo);for(var ci=0;ci<5;ci++){var ca=ci/5*Math.PI*2;spark(.045,0xffe98a,Math.cos(ca)*.6,.3+((ci*29)%40)/100,Math.sin(ca)*.6);}}
-}
-/* ============ WORLD ============ */
+/* Keadaan gerak yang dihaluskan: kecepatan pemain, arah hadap, dan kamera */
+var vel={x:0,z:0},faceY=0,playerTurn=0;
+var cam={yaw:0,fx:0,fz:22,h:6.4,d:12,fov:50,shake:0,intro:0,px:0,py:0,pz:0,tx:0,ty:2.4,tz:22,snap:true};
+var caughtFx=null; /* urutan tertangkap: pusing → layar menutup → kembali ke Zona Aman */
+var carryMesh=null,carryT=0,carryFrom=null,carryStartZ=0;
 function buildWorld(){
-  scene=new THREE.Scene();scene.background=new THREE.Color(0x8fd0f7);scene.fog=new THREE.Fog(0x8fd0f7,110,340);
-  camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,500);
-  renderer=new THREE.WebGLRenderer({antialias:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  if('outputColorSpace' in renderer&&THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.3,420);
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+  renderer.setPixelRatio(perf.cap());renderer.setSize(innerWidth,innerHeight);
+  renderer.shadowMap.enabled=true;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1;
   document.getElementById('game').appendChild(renderer.domElement);
+  var pm=new THREE.PMREMGenerator(renderer),envTex=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;pm.dispose();
+  scene.environment=envTex;scene.environmentIntensity=.5;
   /* Ruangan Rahasia Mythic dibangun di grup TERSEMBUNYI — wujudnya tidak terlihat sama sekali
      sampai reveal katalog ke-15. Yang terlihat pemain hanya tebing raksasa di utara Sang Legenda. */
   secretGroup=new THREE.Group();secretGroup.visible=false;scene.add(secretGroup);
-  camera.position.set(0,9.5,40);
-  scene.add(new THREE.HemisphereLight(0xcfe8ff,0x5da24a,1.05));
-  scene.add(new THREE.AmbientLight(0xffffff,.25));
-  var sun=new THREE.DirectionalLight(0xfff2cf,1.7);sun.position.set(26,42,-40);sun.castShadow=true;
-  sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-95;sun.shadow.camera.right=95;sun.shadow.camera.top=140;sun.shadow.camera.bottom=-140;sun.shadow.camera.far=340;
-  scene.add(sun);
-  /* Safe zone ground (south) */
-  var safe=new THREE.Mesh(new THREE.PlaneGeometry(96,20),mat(0x35b8a6,1));safe.rotation.x=-Math.PI/2;safe.position.set(0,0,22);safe.receiveShadow=true;scene.add(safe);
-  var plaza=new THREE.Mesh(new THREE.PlaneGeometry(20,12),mat(0xf2d492,1));plaza.rotation.x=-Math.PI/2;plaza.position.set(0,.01,22);plaza.receiveShadow=true;scene.add(plaza);
-  /* Room floors */
+  secretCover=new THREE.Group();scene.add(secretCover);
+  W.build(scene,secretGroup,secretCover,ROOMS,BOUNDARIES);
+  FX.init(renderer,scene,envTex);
+  /* Etalase koleksi di Zona Aman */
+  W.standPos.forEach(function(p,i){var g=new THREE.Group(),m=V.standMesh(i===0);g.add(m);g.position.set(p[0],.04,p[1]);g.scale.setScalar(p[2]);scene.add(g);stands.push({group:g,item:null,slot:i});});
+  /* Pemain + bot */
+  player=V.makeHuman(OUTFITS[0]);playerPos=new THREE.Vector3(0,0,22);player.position.copy(playerPos);player.rotation.y=0;scene.add(player);
+  [{x:4.4,z:17.4,o:1},{x:-7.4,z:16.6,o:4}].forEach(function(d,i){var b=V.makeHuman(OUTFITS[d.o],true);b.position.set(d.x,0,d.z);b.rotation.y=i?.5:-.25;b.userData.ai={t:Math.random()*3+1,target:new THREE.Vector3(d.x,0,d.z),carry:null,phase:'idle',v:0,face:i?.5:-.25};scene.add(b);bots.push(b);});
+  /* Penjaga: satu per ruangan — berpatroli di ruangannya, mengejar pencuri sampai gerbang Zona Aman */
   ROOMS.forEach(function(room){
-    var par=room.id===4?secretGroup:scene;
-    var depth=room.zMax-room.zMin,cz=(room.zMax+room.zMin)/2;
-    var fl=new THREE.Mesh(new THREE.PlaneGeometry(96,depth),mat(room.floor,1));fl.rotation.x=-Math.PI/2;fl.position.set(0,0,cz);fl.receiveShadow=true;par.add(fl);
-    var pl=new THREE.PointLight(room.accent,room.id>=4?.85:.55,34,1.6);pl.position.set(0,6.5,cz);par.add(pl);
-  });
-  var path=new THREE.Mesh(new THREE.PlaneGeometry(6,140),mat(0xd9905f,1));path.rotation.x=-Math.PI/2;path.position.set(0,.012,-37);path.receiveShadow=true;scene.add(path);
-  /* Safe boundary wall + glowing gate at z = BOUND_Z */
-  var wallM=mat(0xfdf6e3,.8);
-  [-27.4,27.4].forEach(function(x){var w=new THREE.Mesh(new THREE.BoxGeometry(41.2,2.4,.7),wallM);w.position.set(x,1.2,BOUND_Z);w.castShadow=true;w.receiveShadow=true;scene.add(w);});
-  [-6.8,6.8].forEach(function(x){var p=box(1.1,4.4,1.1,0x12b5a5,x,2.2,BOUND_Z);scene.add(p);var cap=sph(.5,0xffc93c,x,4.75,BOUND_Z);cap.material=new THREE.MeshStandardMaterial({color:0xffc93c,emissive:0xcc8f00,emissiveIntensity:.7});});
-  var beam=new THREE.Mesh(new THREE.BoxGeometry(12.6,.55,.6),new THREE.MeshStandardMaterial({color:0x22e6c8,emissive:0x0fbfa8,emissiveIntensity:1.4,transparent:true,opacity:.9}));
-  beam.position.set(0,4.1,BOUND_Z);scene.add(beam);scene.userData.beam=beam;
-  var line=new THREE.Mesh(new THREE.PlaneGeometry(13,.5),new THREE.MeshBasicMaterial({color:0x22e6c8,transparent:true,opacity:.75}));
-  line.rotation.x=-Math.PI/2;line.position.set(0,.03,BOUND_Z);scene.add(line);scene.userData.line=line;
-  var safeLabel=makeLabel('ZONA AMAN','#22e6c8',10);safeLabel.position.set(0,6.1,BOUND_Z);scene.add(safeLabel);
-  /* Room divider walls, gates, labels, lock barriers */
-  BOUNDARIES.slice(1).forEach(function(b){
-    var room=ROOMS[b.north-1];
-    var par=b.north===4?secretGroup:scene;
-    var segW=48-b.gap;
-    [-1,1].forEach(function(sgn){
-      var w=new THREE.Mesh(new THREE.BoxGeometry(segW,3,.7),mat(room.accent,.8));
-      w.position.set(sgn*(b.gap+segW/2),1.5,b.z);w.castShadow=true;w.receiveShadow=true;par.add(w);
-      var post=box(1.1,4.6,1.1,room.accent,sgn*b.gap,2.3,b.z);par.add(post);
-      var orb=sph(.48,room.accent,sgn*b.gap,4.95,b.z);orb.material=new THREE.MeshStandardMaterial({color:room.accent,emissive:room.accent,emissiveIntensity:.55});par.add(orb);
-    });
-    var lbl=makeLabel(room.name.toUpperCase()+'  •  '+room.rarities.toUpperCase(),room.accentCss,13);
-    lbl.position.set(0,6.4,b.z);par.add(lbl);
-    var barrier=new THREE.Mesh(new THREE.PlaneGeometry(b.gap*2,3.1),new THREE.MeshBasicMaterial({color:0xef3b3b,transparent:true,opacity:.32,side:THREE.DoubleSide}));
-    barrier.position.set(0,1.55,b.z);par.add(barrier);gateBarriers[room.id]=barrier;
-  });
-  /* Dinding tebing raksasa menutup utara Ruangan Sang Legenda — Ruangan Rahasia Mythic
-     bersembunyi di dalam bumi di baliknya sampai katalog ke-15 terkumpul. Saat reveal,
-     tebing ini bergetar lalu tenggelam ke dalam bumi. */
-  secretCover=new THREE.Group();
-  var cliff=new THREE.Mesh(new THREE.BoxGeometry(96,7.5,2.6),mat(0x4a4036,.95));cliff.position.set(0,3.75,-79.4);cliff.castShadow=true;cliff.receiveShadow=true;secretCover.add(cliff);
-  var cliffTop=new THREE.Mesh(new THREE.BoxGeometry(96,1.1,3.6),mat(0x5d7a35,.95));cliffTop.position.set(0,7.55,-79.4);cliffTop.castShadow=true;secretCover.add(cliffTop);
-  [[-38,6.2,2.6],[-24,7.4,3.4],[-9,6.4,2.8],[4,7.6,3.8],[18,6.3,2.7],[31,7.2,3.2],[43,6.5,2.5],[-31,3.2,3.0],[12,2.6,3.4],[26,4.0,2.6],[-14,4.4,2.9],[38,2.8,3.1]].forEach(function(bp,i){
-    var bld=new THREE.Mesh(new THREE.IcosahedronGeometry(bp[2]*.42,0),mat(i%3?0x554a3c:0x3e362c,.95));
-    bld.position.set(bp[0],bp[1],-78.6+(i%2?.5:-.3));bld.scale.set(1.4,.8,1);bld.castShadow=true;secretCover.add(bld);
-  });
-  scene.add(secretCover);
-  /* Outer fences */
-  function fenceRun(x1,z1,x2,z2){var dx=x2-x1,dz=z2-z1,len=Math.sqrt(dx*dx+dz*dz),n=Math.floor(len/2.2);for(var i=0;i<=n;i++){var t=i/n;var post=cyl(.07,.07,1.1,0x8a5a2b,x1+dx*t,.55,z1+dz*t,6);scene.add(post);}var rail=box(len,.12,.12,0xa06a35,(x1+x2)/2,.85,(z1+z2)/2);rail.rotation.y=-Math.atan2(dz,dx);scene.add(rail);}
-  fenceRun(-47,-108,47,-108);fenceRun(-47,-108,-47,12);fenceRun(47,-108,47,12);fenceRun(-47,32,-7,32);fenceRun(7,32,47,32);fenceRun(-47,12,-47,32);fenceRun(47,12,47,32);
-  function tree(x,z,s){var g=new THREE.Group();g.add(cyl(.16,.22,1.4,0x8a5a2b,0,.7,0,7));var c1=sph(1.05,0x3f9e4d,0,2.0,0);var c2=sph(.75,0x55b862,.6,1.6,.2);var c3=sph(.7,0x2f8a3e,-.6,1.7,-.15);g.add(c1,c2,c3);g.position.set(x,0,z);g.scale.setScalar(s||1);scene.add(g);}
-  [[-40,-6,1.2],[-18,-10,1],[38,-4,1.25],[44,-30,1],[-44,-52,1.15],[26,22,1.2],[-26,24,1.15],[-24,17,1],[24,28,1.1],[-40,-92,1.1],[42,-122,1.15],[40,-14,1],[-38,-140,1.05]].forEach(function(t){tree(t[0],t[1],t[2]);});
-  /* Per-room decorations */
-  ROOMS.forEach(function(room){
-    var par=room.id===4?secretGroup:scene;
-    var cz=(room.zMax+room.zMin)/2,depth=room.zMax-room.zMin;
-    if(room.id===1){
-      [[-24,-6],[24,-10],[-36,-2],[36,-14]].forEach(function(r){var rock=sph(.8,0x9aa3ad,r[0],.3,r[1]);rock.scale.y=.65;scene.add(rock);});
-      for(var i=0;i<14;i++){var fx=(i*7.9)%76-38,fz=-16+(i*2.3)%24;if(Math.abs(fx)<4)continue;var fl=sph(.16,[0xff5d8f,0xffc93c,0xff7ab6,0xffffff][i%4],fx,.16,fz);fl.scale.y=.7;scene.add(fl);}
-    }
-    if(room.id===2){
-      [-26,-14,14,26].forEach(function(x){[-.3,.35].forEach(function(f){var z=room.zMin+f*depth;
-        scene.add(cyl(.09,.11,3.4,0x6b4226,x,1.7,z,8));
-        var hg=cyl(.34,.34,.55,0x0e7ac3,x,3.6,z,6);hg.material=new THREE.MeshStandardMaterial({color:0x0e7ac3,roughness:.3,emissive:0x0a4d80,emissiveIntensity:.6});scene.add(hg);
-        scene.add(cyl(.4,.42,.1,0xd9a441,x,3.92,z,6));});});
-    }
-    if(room.id===3){
-      [[-34,.25],[32,.55],[-24,.7],[38,.2],[16,.85]].forEach(function(cf){
-        var z=room.zMin+cf[1]*depth;
-        var cry=new THREE.Mesh(new THREE.ConeGeometry(.8,2.6,6),new THREE.MeshStandardMaterial({color:0x7ee8ff,roughness:.15,metalness:.2,emissive:0x1a7ea6,emissiveIntensity:.7,transparent:true,opacity:.92}));
-        cry.position.set(cf[0],1.3,z);cry.castShadow=true;scene.add(cry);
-        var tip=new THREE.Mesh(new THREE.ConeGeometry(.4,1.3,6),cry.material);tip.position.set(cf[0]+1,0.65,z+.6);scene.add(tip);});
-    }
-    if(room.id===4){
-      for(var oi=0;oi<7;oi++){var ox=-33+oi*11,oz=room.zMin+((oi*37)%70)/100*depth+.15*depth;
-        var orb2=new THREE.Mesh(new THREE.SphereGeometry(.55,14,12),new THREE.MeshStandardMaterial({color:0xc99aff,roughness:.3,emissive:0x7a2bd0,emissiveIntensity:.85}));
-        orb2.position.set(ox,3.4,oz);par.add(orb2);animDeco.push({mesh:orb2,baseY:3.4,ph:oi*1.3});}
-    }
-    if(room.id===5){
-      [-38,-13,13,38].forEach(function(x){scene.add(cyl(.7,.85,4.6,0xd9a441,x,2.3,room.zMin+2.5,12));scene.add(cyl(.7,.85,4.6,0xd9a441,x,2.3,room.zMax-2.5,12));
-        var capG=sph(.55,0xffc93c,x,5,room.zMin+2.5);capG.material=new THREE.MeshStandardMaterial({color:0xffc93c,emissive:0xcc8f00,emissiveIntensity:.8});});
-      [[-26,.4],[26,.6]].forEach(function(cf){var z=room.zMin+cf[1]*depth;scene.add(box(1.6,1,1.1,0xb57a3e,cf[0],.5,z));scene.add(box(1.66,.22,1.16,0xffc93c,cf[0],1.05,z));});
-    }
-    if(room.id===4){
-      var portal=new THREE.Mesh(new THREE.TorusGeometry(2.6,.28,10,32),new THREE.MeshStandardMaterial({color:0x8a4de0,roughness:.3,emissive:0x5b21b6,emissiveIntensity:1.1}));
-      portal.position.set(0,3.1,room.zMin+1.6);par.add(portal);animDeco.push({mesh:portal,baseY:3.1,ph:0,spin:true});
-      for(var si=0;si<12;si++){var sx=-42+(si*7.3)%84,sz=room.zMin+((si*29)%80)/100*depth+.1*depth;
-        var star2=sph(.14,0xffffff,sx,4.5+(si%3),sz);star2.material=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xcfb8ff,emissiveIntensity:1.2});par.add(star2);}
-    }
-  });
-  /* Fluffy low-poly clouds + sun glow for a softer high-render sky */
-  var cloudM=mat(0xffffff,1);
-  [[-30,26,-60],[18,30,-110],[-8,28,-20],[34,27,-150],[-38,31,-135],[8,29,6]].forEach(function(cp,ci2){
-    var cg=new THREE.Group();
-    [[0,0,0,2.6],[2.2,.2,.4,1.9],[-2.1,.1,-.3,1.7],[.8,.5,-.6,1.5]].forEach(function(bp){var bs=sph(bp[3],0xffffff,bp[0],bp[1],bp[2]);bs.material=cloudM;bs.scale.y=.55;cg.add(bs);});
-    cg.position.set(cp[0],cp[1],cp[2]);scene.add(cg);animDeco.push({mesh:cg,baseY:cp[1],ph:ci2*1.7,drift:true});
-  });
-  var sunGlow=new THREE.Mesh(new THREE.SphereGeometry(3.4,16,12),new THREE.MeshBasicMaterial({color:0xfff3b0,transparent:true,opacity:.85}));
-  sunGlow.position.set(38,34,-120);scene.add(sunGlow);
-  /* Mosque silhouette far north, beyond the Secret Room */
-  var mosqueG=new THREE.Group();
-  mosqueG.add(box(10,4,6,0xe8f4f2,0,2,0));var md=sph(3.1,0x2f9e8f,0,5.4,0);md.scale.y=.8;mosqueG.add(md);mosqueG.add(cyl(.3,.3,2.6,0xffc93c,0,8.2,0,8));
-  mosqueG.add(cyl(.7,.9,9,0xe8f4f2,-7,4.5,0,10));mosqueG.add(cyl(.7,.9,9,0xe8f4f2,7,4.5,0,10));
-  var mc1=new THREE.Mesh(new THREE.ConeGeometry(1,2,10),mat(0x2f9e8f));mc1.position.set(-7,10,0);var mc2=mc1.clone();mc2.position.x=7;mosqueG.add(mc1,mc2);
-  mosqueG.position.set(0,0,-126);scene.add(mosqueG);
-  /* Plaza Zona Aman dibiarkan bersih: hiasan gantung ketupat & lampion dihapus
-     karena tampilannya terpotong dan tidak menggantung dengan jelas. */
-  decorGroup=new THREE.Group();scene.add(decorGroup);
-  /* Display stands in safe zone */
-  var standPos=[[-7.5,25.5],[-4.5,26.8],[4.5,26.8],[7.5,25.5],[0,28]];
-  standPos.forEach(function(p,i){var st=new THREE.Group();st.add(cyl(.75,.9,.18,0x8a5a2b,0,.09,0,14));st.add(cyl(.16,.2,1.0,0x6b4226,0,.6,0,10));st.add(cyl(.62,.62,.14,0xf5a623,0,1.16,0,14));st.position.set(p[0],0,p[1]);scene.add(st);stands.push({group:st,item:null,slot:i});});
-  /* Player + bots */
-  player=makeAvatar(OUTFITS[0].shirt,OUTFITS[0].pants,0xffd9a0,OUTFITS[0]);playerPos=new THREE.Vector3(0,0,22);player.position.copy(playerPos);player.rotation.y=Math.PI;scene.add(player);
-  var botDefs=[{s:OUTFITS[1].shirt,p:OUTFITS[1].pants,x:-9,z:20,st:OUTFITS[1]},{s:0x23242a,p:0x2a2d34,x:9,z:20,st:OUTFITS[2]}];
-  botDefs.forEach(function(d,i){var b=makeAvatar(d.s,d.p,0xffd9a0,d.st);b.position.set(d.x,0,d.z);b.userData.ai={t:Math.random()*3,target:new THREE.Vector3(d.x,0,d.z),carry:null,phase:'idle',wait:1+i*2};scene.add(b);bots.push(b);});
-  /* Guardians: one Penjaga Jahat (rock monster) per room — patrols its own room, but chases thieves across the whole map to the safe gate */
-  ROOMS.forEach(function(room){
-    var g=makeMonster(room);
-    var band=cyl(.98,1.08,.18,room.accent,0,.32,0,20);g.add(band);
-    var ring=new THREE.Mesh(new THREE.TorusGeometry(1.15,.06,8,28),new THREE.MeshBasicMaterial({color:room.glow||room.accent}));
-    ring.rotation.x=Math.PI/2;ring.position.y=.07;g.add(ring);
-    var lbl=makeLabel(room.guardName.toUpperCase(),room.glowCss||room.accentCss,room.id===4?6.2:(room.guardName.length>20?7.8:6.4));lbl.position.set(0,5.6,0);g.add(lbl);
-    g.scale.setScalar([0.82,1.0,1.28,1.65][room.id-1]||1); /* ukuran berjenjang: Pemula kecil, Penakluk sedang, Sang Legenda besar, Rahasia Mythic RAKSASA */
+    var gm=V.makeGuardian(room.id),g=gm.group;
+    var ring=V.guardRing(room.glow);ring.scale.setScalar([3.4,4.6,6.2,6.8][room.id-1]);g.add(ring);
+    var lbl=V.nameTag(room.guardName,room.glowCss,[3.8,4.8,6.2,6.6][room.id-1]);lbl.position.y=gm.height+.75;g.add(lbl);
+    var bang=V.bang();bang.position.y=gm.height+1.5;bang.scale.setScalar([1.1,1.3,1.6,1.8][room.id-1]);g.add(bang);
     var cz=(room.zMax+room.zMin)/2;
     g.position.set(0,0,cz);(room.id===4?secretGroup:scene).add(g);
-    var pts=[[-32,.3],[30,.62],[0,.85],[-24,.68],[34,.28]].map(function(p){return new THREE.Vector3(p[0],0,room.zMin+p[1]*(room.zMax-room.zMin));});
-    guardians.push({mesh:g,room:room,state:'patrol',idx:0,pts:pts,alertTimer:0,roarTimer:0,home:new THREE.Vector3(0,0,cz)});
+    var pts=[[-32,.3],[30,.62],[0,.85],[-24,.68],[34,.28]].map(function(p){var q={x:p[0],z:room.zMin+p[1]*(room.zMax-room.zMin)};for(var k=0;k<4;k++)W.push(q,1.2);return new THREE.Vector3(q.x,0,q.z);});
+    guardians.push({mesh:g,anim:gm.anim,height:gm.height,ring:ring,bang:bang,lbl:lbl,room:room,state:'patrol',idx:0,pts:pts,alertTimer:0,roarTimer:0,home:new THREE.Vector3(0,0,cz),v:0,face:0,atk:0,free:0,stuck:0,lx:0,lz:cz});
   });
-  /* Stealable items: each room spawns its own pool */
+  /* Barang yang bisa dicuri: tiap ruangan punya stoknya sendiri */
   var spotFrac=[[-30,.3],[-11,.68],[12,.35],[32,.72],[-20,.52]];
   ROOMS.forEach(function(room){
     room.items.forEach(function(bid,i){
@@ -634,70 +237,111 @@ function buildWorld(){
       spawnItem(baseById(bid),f[0],room.zMin+f[1]*(room.zMax-room.zMin),room.id);
     });
   });
-  refreshGates();
-  window.addEventListener('resize',function(){camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<1?74:58;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-  camera.fov=camera.aspect<1?74:58;camera.updateProjectionMatrix();
+  guideArrow=V.guideArrow();guideArrow.visible=false;scene.add(guideArrow);
+  refreshGates(true);
+  window.addEventListener('resize',onResize);onResize();
 }
+function onResize(){camera.aspect=innerWidth/innerHeight;renderer.setPixelRatio(perf.cap());renderer.setSize(innerWidth,innerHeight);camera.updateProjectionMatrix();}
+/* Menjaga permainan tetap mulus: kalau perangkat kewalahan, resolusi 3D turun sedikit demi sedikit
+   (tampilan UI tetap tajam), lalu bayangan digambar selang-seling. */
+var perf={q:1,sum:0,n:0,good:0,frame:0,
+  cap:function(){return Math.max(.6,Math.min(devicePixelRatio||1,1.75)*this.q);},
+  tick:function(raw){
+    this.frame++;if(raw>.25||document.hidden)return;this.sum+=raw;this.n++;if(this.n<50)return;
+    var avg=this.sum/this.n;this.sum=0;this.n=0;
+    if(avg>.0215&&this.q>.55){this.q=Math.max(.55,this.q*(avg>.032?.78:.88));this.good=0;this.apply();}
+    else if(avg<.0175&&this.q<1&&++this.good>=16){this.q=Math.min(1,this.q*1.1);this.good=-30;this.apply();}
+  },
+  apply:function(){renderer.setPixelRatio(this.cap());renderer.setSize(innerWidth,innerHeight);}};
 var itemIdSeq=1;
-function spawnItem(base,x,z,roomId){
-  var par=(roomId===4&&secretGroup)?secretGroup:scene;
-  var g=makeItemMesh(base);g.position.set(x,1.05,z);
-  var ped=cyl(.55,.7,.5,0xfdf6e3,x,.25,z,12);par.add(ped);
-  var ring=new THREE.Mesh(new THREE.TorusGeometry(.85,.05,8,26),new THREE.MeshBasicMaterial({color:0xffc93c}));
-  ring.rotation.x=Math.PI/2;ring.position.set(x,.55,z);par.add(ring);
-  par.add(g);
-  items.push({id:itemIdSeq++,base:base,group:g,ped:ped,ring:ring,x:x,z:z,room:roomId||1,taken:false,bob:Math.random()*6});
+function spawnItem(base,x,z,roomId,pop){
+  var par=(roomId===4&&secretGroup)?secretGroup:scene,q={x:x,z:z};
+  for(var k=0;k<4;k++)W.push(q,1.1); /* geser sedikit kalau titiknya menabrak pohon, kios, atau pilar */
+  x=q.x;z=q.z;
+  var g=V.itemMesh(base.id,roomId===4?'celestial':'basic');g.position.set(x,1.55,z);
+  var ped=V.pedestal(roomId||1);ped.position.set(x,0,z);
+  var ring=V.beacon(roomId||1);ring.position.set(x,.1,z);
+  par.add(ped,ring,g);
+  items.push({id:itemIdSeq++,base:base,group:g,ped:ped,ring:ring,x:x,z:z,room:roomId||1,taken:false,bob:Math.random()*6,pop:pop?0:1,near:0});
 }
 function respawnLater(base,roomId){
   var room=ROOMS[(roomId||1)-1]||ROOMS[0];
   var delay=room.id===4?12000:4000; /* Secret Room stock is deliberately scarce */
-  setTimeout(function(){if(!scene)return;var x=Math.random()*80-40,z=room.zMin+3+Math.random()*(room.zMax-room.zMin-6);if(Math.abs(x)<3.5)x+=6;spawnItem(base,x,z,room.id);},delay);
+  setTimeout(function(){if(!scene)return;var x=0,z=0;
+    for(var k=0;k<14;k++){x=Math.random()*80-40;z=room.zMin+3+Math.random()*(room.zMax-room.zMin-6);if(Math.abs(x)<3.5)x+=6;
+      if(W.free(x,z,1.5)&&items.every(function(it){return Math.hypot(it.x-x,it.z-z)>5;}))break;}
+    spawnItem(base,x,z,room.id,true);},delay);
 }
-function refreshGates(){
-  ROOMS.forEach(function(room){var b=gateBarriers[room.id];if(b)b.visible=!isUnlocked(room);});
+function refreshGates(instant){
+  ROOMS.forEach(function(room){var g=W.gates[room.id];if(g)g.setLocked(!isUnlocked(room),instant);});
 }
 /* ============ UI HELPERS ============ */
 function $(id){return document.getElementById(id);}
-var toastTimer=null;
-function toast(msg,ms){var t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display='none';},ms||2600);}
+function setHTML(el,h){if(el&&el._h!==h){el._h=h;el.innerHTML=h;}}
+/* Emoji di awal pesan diganti ikon 3D yang dirender dari model game. */
+var TOAST_IC={'😱':'!guard','💥':'!guard','🔓':'+gate','🎉':'+giftbox','🎁':'+coin','🔄':'trophy','🪨':'lock','🔒':'lock','🚪':'gate','⚡':'+bolt','🧒':'me','🗑️':'bin','🏃':'shoe','🎓':'ketupat','⏭':'shoe'};
+var toastTimer=null,lastChaser=1;
+function toast(msg,ms){
+  var t=$('toast'),ic='ketupat',cls='';
+  Object.keys(TOAST_IC).some(function(e){if(msg.indexOf(e)!==0)return false;ic=TOAST_IC[e];msg=msg.slice(e.length).trim();return true;});
+  if(ic[0]==='!'){cls='bad';ic=ic.slice(1);}else if(ic[0]==='+'){cls='good';ic=ic.slice(1);}
+  msg=msg.replace(/🪙/g,'koin').replace(/✨\s?/g,'');
+  var src=ic==='guard'?FX.guard(lastChaser):(ic==='me'?FX.portrait(S.outfit):FX.icon(ic));
+  t.className='';t.innerHTML='<i><img src="'+src+'" alt=""></i><span></span>';t.lastChild.textContent=msg;void t.offsetWidth;t.className='on '+cls;
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.className=cls;},ms||2600);
+}
 function anyChase(){return guardians.some(function(g){return g.state==='chase'||g.state==='alert';});}
+var coinShown=null,coinTimer=0;
+/* Angka koin menghitung naik/turun, bukan melompat */
+function tickCoins(dt){
+  if(coinShown===null)coinShown=S.coins;
+  if(coinShown!==S.coins){var d=S.coins-coinShown,s=Math.max(1,Math.abs(d)*(1-Math.exp(-7*dt)));coinShown=Math.abs(d)<=s?S.coins:coinShown+(d>0?s:-s);$('coins').textContent=fmt(Math.round(coinShown));}
+}
+function bump(id){var e=$(id);if(!e)return;e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');}
+var lastCoins=null;
 function updateHUD(){
-  $('coins').textContent=S.coins;
+  if(coinShown===null){coinShown=S.coins;$('coins').textContent=fmt(S.coins);}
+  if(lastCoins!==null&&S.coins>lastCoins)bump('coinPill');lastCoins=S.coins;
   $('colProg').textContent=discoveredCount()+' / '+TOTAL;
   $('speedPill').textContent='Lv '+S.speedLevel+' • ×'+speedMult().toFixed(2).replace(/0+$/,'').replace(/\.$/,'.0');
   $('playerLv').textContent=playerLevel();
-  var ds=$('dockSpeedSub');if(ds)ds.textContent=S.speedLevel>=MAX_SPEED_LEVEL?'Lv MAX':'Lv '+S.speedLevel+(S.coins>=speedCost(S.speedLevel)?' • BISA BELI! '+fmt(speedCost(S.speedLevel))+' koin':' • berikutnya '+fmt(speedCost(S.speedLevel))+' koin');
-  var dc=$('dockColSub');if(dc)dc.textContent=discoveredCount()+' / '+TOTAL+' • Basic–Secret';
+  $('badge').style.setProperty('--p',Math.max((S.escapes%3)/3,(discoveredCount()%5)/5).toFixed(3));
+  var ds=$('dockSpeedSub'),can=S.speedLevel<MAX_SPEED_LEVEL&&S.coins>=speedCost(S.speedLevel);
+  if(ds)ds.textContent=S.speedLevel>=MAX_SPEED_LEVEL?'Lv MAX':(can?'Bisa beli! ':'Lv '+S.speedLevel+' • ')+fmt(speedCost(S.speedLevel));
+  var dc=$('dockColSub');if(dc)dc.textContent=discoveredCount()+' / '+TOTAL+' item';
   var dof=$('dockOutfitSub');if(dof)dof.textContent=OUTFITS[S.outfit].name;
-  var sb=$('btnSpeed');if(sb)sb.classList.toggle('attention',S.speedLevel<3&&S.coins>=speedCost(S.speedLevel));
+  var sb=$('btnSpeed');if(sb)sb.classList.toggle('attention',can);
+  var ub=$('btnUpg');if(ub)ub.classList.toggle('attention',UPGS.some(function(u){return u.lv()<u.max&&S.coins>=u.cost();}));
   var cb=$('carryBar'),ab=$('btnAction');
-  if(S.extracted){cb.className='hud on ready';cb.innerHTML=thumbHTML(S.extracted.base)+'<span>AMAN! '+S.extracted.base.name+' sedang dibuka otomatis…</span>';ab.innerHTML='AMBIL';ab.classList.remove('open');}
-  else if(S.carrying){cb.className='hud on';cb.innerHTML=thumbHTML(S.carrying.base)+'<span>Membawa '+S.carrying.base.name+' dari '+ROOMS[S.carrying.room-1].name+' — lari ke zona aman!</span>';ab.innerHTML='KABUR!';ab.classList.remove('open');}
-  else{cb.className='hud';cb.innerHTML='';ab.innerHTML='AMBIL';ab.classList.remove('open');}
+  if(S.extracted){cb.className='hud on ready';setHTML(cb,'<i>'+FX.img(S.extracted.base.id)+'</i><div><b>'+S.extracted.base.name+' aman!</b><small>Hadiahnya lagi dibuka…</small></div>');ab.innerHTML='AMBIL';}
+  else if(S.carrying){cb.className='hud on';setHTML(cb,'<i>'+FX.img(S.carrying.base.id)+'</i><div><b>Bawa '+S.carrying.base.name+'</b><small>Cepat balik ke Zona Aman!</small><i class="cp"><u id="carryProg"></u></i></div>');ab.innerHTML='KABUR!';}
+  else{cb.className='hud';ab.innerHTML='AMBIL';}
   updateRoomUI();
   saveProgress();
 }
 function updateRoomUI(){
-  var pill=$('roomPill');
-  if(S.currentRoom===0){pill.textContent='🏠 Zona Aman';}
-  else{var room=ROOMS[S.currentRoom-1];pill.textContent='🚪 '+room.name+' • '+room.rarities;}
-  pill.classList.toggle('danger',anyChase());
-  var dots=$('roomDots');dots.innerHTML='';
-  ROOMS.forEach(function(room){
-    if(room.secret&&!S.secretRevealed)return; /* titik ruangan rahasia pun belum kelihatan sebelum reveal */
-    var d=document.createElement('span');d.className='dot'+(isUnlocked(room)?' open':'')+(S.currentRoom===room.id?' cur':'');d.title=room.name;dots.appendChild(d);
+  var pill=$('roomPill'),room=S.currentRoom?ROOMS[S.currentRoom-1]:null;
+  setHTML(pill,room?'<b>'+room.name+'</b><small>'+room.rarities+'</small>':'<b>Zona Aman</b><small>Penjaga nggak bisa masuk</small>');
+  pill.setAttribute('data-z',S.currentRoom);
+  var ch=anyChase();pill.classList.toggle('danger',ch);document.body.classList.toggle('chased',ch);
+  var h='<span class="dot safe z0'+(S.currentRoom===0?' cur':'')+'">'+FX.img('home')+'</span>';
+  ROOMS.forEach(function(r){
+    if(r.secret&&!S.secretRevealed)return; /* titik ruangan rahasia pun belum kelihatan sebelum reveal */
+    var un=isUnlocked(r);
+    h+='<i class="lnk'+(un?' open':'')+'"></i><span class="dot z'+(un?r.id+' open':'x')+(S.currentRoom===r.id?' cur':'')+'" title="'+r.name+'">'+(un?r.id:FX.img('lock'))+'</span>';
   });
+  setHTML($('roomDots'),h);
 }
 function refreshStands(){
   var owned=Object.keys(S.collection).map(function(k){return S.collection[k];}).sort(function(a,b){return b.value-a.value;});
   stands.forEach(function(st,i){
+    var want=(i===0||S.standLv>0)?owned[i]:null,key=want?want.base.id+'_'+want.mut.id:'';
+    if(st.key===key)return;st.key=key;
     if(st.item){st.group.remove(st.item);st.item=null;}
-    var want=owned[i];
-    if(want&&(i===0||S.standLv>0)){var m=makeItemMesh(want.base);applyMutation(m,want.mut);m.position.set(0,1.85,0);m.scale.setScalar(1.15);st.group.add(m);st.item=m;}
+    if(want){var m=V.itemMesh(want.base.id,want.mut.id);m.position.set(0,2.2,0);st.pop=0;st.group.add(m);st.item=m;}
   });
 }
 /* ============ GAME ACTIONS ============ */
-var carryMesh=null;
 function nearestItem(){var best=null,bd=2.6;items.forEach(function(it){if(it.taken)return;var d=Math.hypot(playerPos.x-it.x,playerPos.z-it.z);if(d<bd){bd=d;best=it;}});return best;}
 /* Tombol AMBIL menempel di sebelah kanan avatar pemain: posisinya mengikuti
    proyeksi posisi avatar di layar (sama seperti panah tutorial), jadi selalu
@@ -705,38 +349,44 @@ function nearestItem(){var best=null,bd=2.6;items.forEach(function(it){if(it.tak
    sudah dekat dengan item yang bisa dicuri; selain itu tombol disembunyikan. */
 function updateActionButton(){
   var ab=$('btnAction');if(!ab)return;
-  var show=S.started&&!S.carrying&&!S.extracted&&!!nearestItem();
-  ab.classList.toggle('show',show);
-  ab.disabled=!show;
+  var show=S.started&&!S.carrying&&!S.extracted&&!caughtFx&&!!nearestItem();
+  if(show!==ab._show){ab._show=show;ab.classList.toggle('show',show);ab.disabled=!show;}
   if(show){
-    var pt=tutProject(playerPos.x,1.7,playerPos.z);
+    var pt=tutProject(playerPos.x,2.1,playerPos.z);
     if(pt){
-      var half=(ab.offsetWidth||84)/2;
-      var bx=Math.max(half+6,Math.min(innerWidth-half-6,pt.x+half+44));
+      var half=(ab._w||(ab._w=ab.offsetWidth)||84)/2;
+      var bx=Math.max(half+6,Math.min(innerWidth-half-6,pt.x+half+52));
       var by=Math.max(half+64,Math.min(innerHeight-half-10,pt.y));
-      ab.style.left=bx+'px';ab.style.top=by+'px';
+      ab.style.transform='translate('+bx.toFixed(1)+'px,'+by.toFixed(1)+'px)';
     }
   }
 }
 function guardianOf(roomId){for(var i=0;i<guardians.length;i++)if(guardians[i].room.id===roomId)return guardians[i];return null;}
 function resetGuardians(){
-  guardians.forEach(function(g){if(g.state==='chase'||g.state==='alert')g.state='return';g.mesh.userData.bang.visible=false;});
+  guardians.forEach(function(g){if(g.state==='chase'||g.state==='alert')g.state='return';g.bang.visible=false;});
   $('chaseBanner').classList.remove('on');
 }
+function showChase(room){
+  lastChaser=room.id;$('chaseImg').src=FX.guard(room.id);
+  $('chaseText').textContent=room.guardName+' ngejar kamu!';
+  $('chaseBanner').classList.add('on');
+}
+function dropCarry(){if(carryMesh){scene.remove(carryMesh);carryMesh=null;}}
 function doAction(){
   ac();
-  if(S.carrying||S.extracted)return;
+  if(S.carrying||S.extracted||caughtFx)return;
   var it=nearestItem();if(!it)return;
   it.taken=true;[it.group,it.ped,it.ring].forEach(function(o){if(o.parent)o.parent.remove(o);});
   items=items.filter(function(x){return x!==it;});
   S.carrying={base:it.base,room:it.room};S.steals++;
-  carryMesh=makeItemMesh(it.base);carryMesh.scale.setScalar(1.1);scene.add(carryMesh);
+  carryMesh=V.itemMesh(it.base.id,it.room===4?'celestial':'basic');scene.add(carryMesh);
+  /* barang melompat dari alasnya ke atas kepala pemain */
+  carryT=0;carryFrom=it.group.position.clone();carryStartZ=playerPos.z;carryMesh.position.copy(carryFrom);
+  player.userData.rig.pickup();FX.sparkle(it.x,1.6,it.z,V.RARC[it.room][0],16,3.6);FX.ring(it.x,it.z,V.RARC[it.room][0],14,4);cam.shake=Math.max(cam.shake,.28);
   var gd=guardianOf(it.room);
-  if(gd){gd.state='alert';gd.alertTimer=gd.room.guard.reaction;gd.mesh.userData.bang.visible=true;}
+  if(gd){gd.state='alert';gd.alertTimer=gd.room.guard.reaction;gd.bang.visible=true;}
   sfx('pickup');sfx('roar');
-  $('chaseText').textContent=ROOMS[it.room-1].guardName.toUpperCase()+' MENGEJARMU! Lari ke zona aman!';
-  $('chaseBanner').classList.add('on');
-  toast('😱 KETAHUAN! '+ROOMS[it.room-1].guardName+' mengejarmu — KABUR!',2200);
+  showChase(ROOMS[it.room-1]);
   nagSpeed(9000);
   respawnLater(it.base,it.room);
   updateHUD();
@@ -747,7 +397,7 @@ function checkUnlocks(){
     if(room.secret)return; /* Ruangan Rahasia Mythic punya reveal khususnya sendiri di bawah */
     if(isUnlocked(room)&&!S.announced[room.id]){S.announced[room.id]=true;newly.push(room);}
   });
-  if(newly.length){refreshGates();sfx('fanfare');toast('🔓 RUANGAN BARU TERBUKA: '+newly.map(function(r){return r.name;}).join(', ')+'!',3600);}
+  if(newly.length){refreshGates();cam.shake=Math.max(cam.shake,.45);sfx('fanfare');toast('🔓 '+newly.map(function(r){return r.name;}).join(' dan ')+' sudah terbuka!',3600);}
   if(!S.secretRevealed&&!S.secretRevealing&&discoveredCount()>=15)startSecretReveal();
 }
 /* ===== REVEAL RUANGAN RAHASIA MYTHIC =====
@@ -763,68 +413,90 @@ function updateSecretReveal(dt){
   if(!reveal.active)return;
   reveal.t+=dt;
   if(reveal.t-reveal.lastRoar>.55){reveal.lastRoar=reveal.t;sfx('roar');}
+  cam.shake=Math.max(cam.shake,reveal.t<1.3?.85:.4*Math.max(0,1-(reveal.t-1.3)/2));
   if(secretCover&&!reveal.shown){secretCover.position.x=(Math.random()-.5)*.4;secretCover.position.z=(Math.random()-.5)*.25;}
+  if(Math.random()<.5)FX.rocks((Math.random()-.5)*30,-77,2);
   if(reveal.t>=1.3&&!reveal.shown){reveal.shown=true;if(secretGroup)secretGroup.visible=true;}
-  if(reveal.shown&&secretCover){var p=Math.min(1,(reveal.t-1.3)/1.8);secretCover.position.y=-p*9;secretCover.position.x=(Math.random()-.5)*.3*(1-p);secretCover.position.z=0;}
+  if(reveal.shown&&secretCover){var p=Math.min(1,(reveal.t-1.3)/1.8);p=p*p*(3-2*p);secretCover.position.y=-p*13;secretCover.position.x=(Math.random()-.5)*.3*(1-p);secretCover.position.z=0;}
   if(reveal.t>=3.4){
     reveal.active=false;S.secretRevealing=false;S.secretRevealed=true;S.announced[4]=true;
     if(secretCover)secretCover.visible=false;
     var sa=$('secretAlert');if(sa)sa.classList.remove('on');
     sfx('fanfare');refreshGates();updateHUD();
-    toast('🔓 RUANGAN RAHASIA MYTHIC TERBUKA! 5 katalog spesial Celestial menanti di balik tebing — dijaga Ketua Para Penjaga Jahat yang RAKSASA!',4800);
+    toast('🔓 Tebingnya terbelah! Di dalam ada 5 barang langka, tapi yang jaga ketuanya langsung.',4800);
   }
 }
 function onExtracted(){
   S.extracted=S.carrying;S.carrying=null;S.escapes++;
-  if(carryMesh){scene.remove(carryMesh);carryMesh=null;}
+  if(carryMesh){flyers.push({m:carryMesh,t:0,x:carryMesh.position.x,y:carryMesh.position.y,z:carryMesh.position.z});carryMesh=null;}
   resetGuardians();
-  sfx('safe');toast('🎉 SELAMAT! Barang curian ke-'+S.escapes+' berhasil diamankan! Hadiahmu langsung dibuka otomatis!',3000);
+  player.userData.rig.celebrate(1.5);FX.confetti(playerPos.x,2.6,playerPos.z,80,5.5);FX.sparkle(playerPos.x,4,playerPos.z,0xffe08a,16,4);FX.ring(playerPos.x,playerPos.z,0x7dffe0,18,6);
+  sfx('safe');toast('🎉 Kamu lolos! Yuk lihat dapat apa…',3000);
   nagSpeed(9000);
   checkUnlocks();
   updateHUD();
   /* Tidak ada tombol BUKA lagi: hadiah langsung terbuka begitu pemain sampai Zona Aman. */
-  setTimeout(function(){openOpening();},700);
+  setTimeout(function(){openOpening();},1000);
 }
-function onCaught(){
-  if(carryMesh){scene.remove(carryMesh);carryMesh=null;}
+function onCaught(gd){
+  dropCarry();
   var dropped=S.carrying;S.carrying=null;S.caught++;
   resetGuardians();
+  if(gd){gd.atk=.6;gd.face=Math.atan2(playerPos.x-gd.mesh.position.x,playerPos.z-gd.mesh.position.z);}
   sfx('caught');sfx('drop');
-  if(dropped)spawnItem(dropped.base,playerPos.x,Math.max(ROOMS[dropped.room-1].zMin+2,Math.min(playerPos.z,ROOMS[dropped.room-1].zMax-2)),dropped.room);
-  playerPos.set(0,0,24);
-  toast('💥 TERTANGKAP '+(dropped?ROOMS[dropped.room-1].guardName.toUpperCase():'PENJAGA JAHAT')+'! Barangmu jatuh di '+ (dropped?ROOMS[dropped.room-1].name:'taman') +'. Tidak ada koin untuk barang curian yang gagal dibawa pulang!',3200);
+  if(dropped)spawnItem(dropped.base,playerPos.x,Math.max(ROOMS[dropped.room-1].zMin+2,Math.min(playerPos.z,ROOMS[dropped.room-1].zMax-2)),dropped.room,true);
+  /* Pemain pusing sebentar, layar menutup melingkar, lalu bangun lagi di Zona Aman */
+  caughtFx={t:0,done:false};vel.x=vel.z=0;player.userData.rig.caught(1.25);cam.shake=1;
+  FX.ring(playerPos.x,playerPos.z,0xffffff,20,7);FX.sparkle(playerPos.x,2.4,playerPos.z,0xff8a5a,18,5);
+  toast('💥 Ketangkap '+(dropped?ROOMS[dropped.room-1].guardName:'penjaga')+'! '+(dropped?'Barangnya jatuh, coba ambil lagi.':'Coba lagi, ya.'),3200);
   nagSpeed(8000);
   updateHUD();
+}
+function updateCaught(dt,t){
+  if(!caughtFx)return;caughtFx.t+=dt;var k=caughtFx.t;
+  if(!caughtFx.done){FX.stars(playerPos.x,3.3,playerPos.z,t);
+    if(k>.72)$('iris').classList.add('shut');
+    if(k>1.2){caughtFx.done=true;playerPos.set(0,0,24);vel.x=vel.z=0;faceY=Math.PI;player.rotation.y=Math.PI;camYaw=Math.round(camYaw/(Math.PI*2))*Math.PI*2;cam.snap=true;player.userData.rig.dizzy=0;}}
+  else if(k>1.32){$('iris').classList.remove('shut');caughtFx=null;FX.dust(playerPos.x,playerPos.z,0xfff0d0,8,1.6);}
 }
 /* Opening flow */
 var openingBusy=false;
 function openOpening(){
   if(!S.extracted||openingBusy)return;
-  $('openStage').innerHTML=visualHTML(S.extracted.base,true);$('openStage').className='';
-  $('rarityBig').textContent='';$('rewardName').textContent=S.extracted.base.name;
-  $('rewardMeta').textContent='Dari '+ROOMS[(S.extracted.room||1)-1].name+' — hadiahmu langsung terbuka otomatis!';
+  var room=S.extracted.room||1,st=FX.stage($('openStage'));
+  $('openStage').className='niche n-'+NICHE[room];
+  $('openSheet').className='sheet reward z'+room;
+  $('openTitle').textContent='Buka Hadiah';$('openCrest').src=FX.icon('giftbox');
+  $('rarityBig').textContent='';$('rewardName').textContent='Goyang… goyang…';$('rewardName').className='';
+  $('rewardMeta').innerHTML='<p>Kira-kira isinya apa, ya?</p>';
   $('btnCollect').style.display='none';
+  V.opening.start(st,room).onLand=function(){sfx('drop');};
   $('openModal').classList.add('open');
   doOpenAnimation();
 }
-/* Animasi membuka hadiah berjalan sendiri (tanpa tombol BUKA) begitu modal tampil. */
+/* Animasi membuka hadiah berjalan sendiri (tanpa tombol BUKA) begitu modal tampil:
+   kotak hantaran jatuh, bergoyang makin kencang, lalu tutupnya terlempar (js/visual/opening.js). */
+var NICHE={1:'basic',2:'rare',3:'legendary',4:'secret'},CREST={basic:'ketupat',rare:'lantern',legendary:'crown',secret:'crescent'};
+function metaRow(ic,k,v,cls){return '<div class="kv '+(cls||'')+'">'+FX.img(ic)+'<span>'+k+'</span><span>'+v+'</span></div>';}
 function doOpenAnimation(){
   if(openingBusy||!S.extracted)return;openingBusy=true;ac();
-  var st=$('openStage');st.classList.add('shake');sfx('roar');
-  $('rewardName').textContent='Goyang… goyang… goyang…';
+  var sh=$('openSheet'),st=FX.stage($('openStage')),room=S.extracted.room||1;sh.classList.add('shake');
+  [760,1280,1700].forEach(function(ms){setTimeout(function(){sfx('step');},ms);});
   setTimeout(function(){
-    st.classList.remove('shake');st.classList.add('pop');
     var rw=rollReward(S.extracted.base,S.extracted.room);S.lastReward=rw;
-    st.classList.add('mut-'+rw.mut.id);
-    st.innerHTML=visualHTML(rw.base,true,rw.mut);
-    var rb=$('rarityBig');rb.textContent='★ '+rw.rarity.name.toUpperCase()+' ★';rb.style.color=rw.rarity.color;
-    $('rewardName').textContent=(rw.mut.id==='basic'?'':rw.mut.name+' ')+rw.base.name;
-    $('rewardMeta').textContent='Rarity '+rw.rarity.name+' • Mutasi '+rw.mut.name+' • Nilai '+rw.value+' 🪙'+(S.collection[rw.key]?' • (sudah punya — tetap dapat koin!)':' • ✨ BARU di katalog!');
-    $('coinGain').textContent=rw.value;
-    $('btnCollect').style.display='block';
+    V.opening.reveal(st,rw.base.id,rw.mut.id,rw.rarity.id);
+    $('openStage').className='niche n-'+rw.rarity.id;
+    sh.className='sheet reward pop r-'+rw.rarity.id;
+    $('openTitle').textContent='Hadiah Terbuka!';$('openCrest').src=FX.icon(CREST[rw.rarity.id]);
+    $('rarityBig').textContent=rw.rarity.name;
+    var nm=(rw.mut.id==='basic'?'':rw.mut.name+' ')+rw.base.name;$('rewardName').textContent=nm;$('rewardName').className=nm.length>18?'long':'';
+    var own=!!S.collection[rw.key];
+    $('rewardMeta').innerHTML=metaRow(CREST[rw.rarity.id],'Mutasi',rw.mut.name)+metaRow('coin','Nilai',fmt(rw.value)+' koin')+metaRow('chest','Katalog',own?'Sudah punya':'Barang baru!',own?'':'new');
+    $('coinGain').textContent=fmt(rw.value);
+    $('btnCollect').style.display='';
     if(rw.rarity.id==='legendary'||rw.rarity.id==='secret')sfx('fanfare');else sfx('open');
     openingBusy=false;
-  },1400);
+  },2130);
 }
 $('btnCollect').addEventListener('click',function(){
   var rw=S.lastReward;if(!rw)return;
@@ -832,12 +504,21 @@ $('btnCollect').addEventListener('click',function(){
   if(!S.collection[rw.key])S.collection[rw.key]={base:rw.base,mut:rw.mut,rarity:rw.rarity,value:rw.value};
   S.counts[rw.key]=(S.counts[rw.key]||0)+1;
   S.extracted=null;S.lastReward=null;
+  flyCoins($('btnCollect'),rw.value);
   $('openModal').classList.remove('open');sfx('coin');
-  toast('🎁 +'+rw.value+' 🪙 dari '+ROOMS[rw.room-1].name+'! Koleksi: '+discoveredCount()+' / '+TOTAL,2600);
+  toast('🎁 +'+fmt(rw.value)+' koin! Katalogmu sekarang '+discoveredCount()+' dari '+TOTAL+'.',2600);
   checkUnlocks();
   if(discoveredCount()>=TOTAL){setTimeout(showWinDone,900);}
   refreshStands();updateHUD();
 });
+/* Koin 3D terbang dari tombol ke saldo di pojok layar */
+function flyCoins(from,v){
+  var a=from.getBoundingClientRect(),b=$('coinPill').getBoundingClientRect(),n=Math.min(12,4+Math.floor(v/40)),src=FX.icon('coin');
+  for(var i=0;i<n;i++)(function(i){var e=document.createElement('img');e.src=src;e.className='flycoin';e.alt='';document.body.appendChild(e);
+    var x0=a.left+a.width/2,y0=a.top+a.height/2,mx=x0+(Math.random()-.5)*180,my=y0-40-Math.random()*120,x1=b.left+22,y1=b.top+b.height/2;
+    if(!e.animate){e.remove();return;}
+    e.animate([{transform:'translate('+x0+'px,'+y0+'px) scale(.4)',opacity:0},{transform:'translate('+mx+'px,'+my+'px) scale(1.1)',opacity:1,offset:.35,easing:'cubic-bezier(.5,0,.8,.4)'},{transform:'translate('+x1+'px,'+y1+'px) scale(.6)',opacity:1}],{duration:760,delay:i*45,easing:'cubic-bezier(.2,.8,.3,1)',fill:'both'}).onfinish=function(){e.remove();if(i%3===0)bump('coinPill');};})(i);
+}
 /* ============ GAME SELESAI → LOOPING ============
    Katalog 20/20 lengkap → muncul pemberitahuan GAME SELESAI berisi ringkasan
    putaran. Tombol MAIN LAGI DARI AWAL menjalankan resetRun(): SEMUA progres
@@ -851,29 +532,30 @@ function showWinDone(){
   S.loops++;
   saveProgress();
   $('winStats').innerHTML=
-    '<div class="ws"><b>'+S.coins+' 🪙</b><span>Koin akhir</span></div>'
-   +'<div class="ws"><b>'+S.escapes+'</b><span>Barang Curian</span></div>'
-   +'<div class="ws"><b>'+S.steals+'</b><span>Curian</span></div>'
-   +'<div class="ws"><b>'+S.caught+'×</b><span>Tertangkap</span></div>';
-  $('winLoop').textContent='Putaran ke-'+S.loops+' tuntas! Tekan tombol di bawah untuk mengulang semuanya dari awal — katalog kembali 0 / '+TOTAL+', koin, speed, dan ruangan mulai lagi seperti permainan baru.';
-  $('winDone').classList.add('on');
+    '<div class="ws"><b>'+fmt(S.coins)+'</b><span>Koin akhir</span></div>'
+   +'<div class="ws"><b>'+S.escapes+'</b><span>Barang lolos</span></div>'
+   +'<div class="ws"><b>'+S.steals+'</b><span>Kali mencuri</span></div>'
+   +'<div class="ws"><b>'+S.caught+'×</b><span>Ketangkap</span></div>';
+  $('winLoop').textContent='Mau main lagi? Katalog, koin, speed, dan ruangannya mulai dari nol.';
+  $('winDone').classList.add('on');V.opening.glow(FX.stage($('winStage')),FX.iconMesh('trophy'),'legendary',.98);
+  if(player){player.userData.rig.celebrate(3);FX.confetti(playerPos.x,3,playerPos.z,120,7);}
   sfx('fanfare');setTimeout(function(){sfx('fanfare');},450);
 }
 function resetRun(){
   S.coins=150;S.collection={};S.counts={};S.carrying=null;S.extracted=null;S.lastReward=null;
   S.speedLevel=1;S.luckLv=0;S.standLv=0;S.steals=0;S.escapes=0;S.caught=0;S.currentRoom=0;
   S.announced={1:true};S.secretRevealed=false;S.secretRevealing=false;reveal.active=false;reveal.shown=false;reveal.t=0;
-  if(carryMesh){scene.remove(carryMesh);carryMesh=null;}
+  dropCarry();caughtFx=null;$('iris').classList.remove('shut');
   if(secretGroup)secretGroup.visible=false;
   if(secretCover){secretCover.visible=true;secretCover.position.set(0,0,0);}
   var sa=$('secretAlert');if(sa)sa.classList.remove('on');
   resetGuardians();
-  playerPos.set(0,0,22);if(player){player.position.copy(playerPos);player.rotation.y=Math.PI;}
-  refreshGates();refreshStands();updateHUD();
+  playerPos.set(0,0,22);vel.x=vel.z=0;faceY=S.started?Math.PI:0;cam.snap=true;if(player){player.position.copy(playerPos);player.rotation.y=faceY;}W.setMood(0);
+  refreshGates(true);refreshStands();updateHUD();
 }
 $('btnWinAgain').addEventListener('click',function(){
   $('winDone').classList.remove('on');ac();resetRun();sfx('coin');
-  toast('🔄 PUTARAN KE-'+(S.loops+1)+' DIMULAI! Katalog kembali 0 / '+TOTAL+' — curi lagi dari Ruangan Pemula. Selamat bermain!',3600);
+  toast('🔄 Putaran ke-'+(S.loops+1)+' dimulai! Katalogmu kosong lagi, yuk isi dari Ruangan Pemula.',3600);
 });
 /* ============ CATALOGUE UI ============ */
 var catFilter='all';
@@ -888,49 +570,49 @@ var TIER_SOURCE={
 };
 function tierSource(e){return TIER_SOURCE[e.mut.id]||TIER_SOURCE.basic;}
 function renderCatalog(){
-  $('catTitle').textContent='📖 KATALOG — '+discoveredCount()+' / '+TOTAL+' item • Basic–Secret';
-  $('catProgText').textContent=discoveredCount()+' / '+TOTAL+' ditemukan'+(discoveredCount()>=TOTAL?' • 🏆 TAMAT!':'');
-  $('catProgBar').style.width=(discoveredCount()/TOTAL*100)+'%';
+  var n=discoveredCount();
+  $('catTitle').textContent='Katalog Lebaran';
+  $('catProgText').textContent=n+' / '+TOTAL+' ditemukan'+(n>=TOTAL?' • TAMAT!':(n<15?' • '+(15-n)+' lagi buat buka ruangan rahasia':''));
+  $('catProgBar').style.width=(n/TOTAL*100)+'%';
   var tabs=$('catTabs');tabs.innerHTML='';
   CATS.forEach(function(c){var b=document.createElement('button');b.className='tab'+(catFilter===c.id?' on':'');b.textContent=c.name;b.addEventListener('click',function(){catFilter=c.id;renderCatalog();});tabs.appendChild(b);});
   var grid=$('catGrid');grid.innerHTML='';
-  CATALOG.forEach(function(e){
-    if(catFilter!=='all'&&e.cat!==catFilter)return;
-    var ownedInst=S.collection[e.key];var owned=!!ownedInst;
-    var dispRarity=owned?ownedInst.rarity:e.rarity;
-    var card=document.createElement('div');card.className='card'+(owned?'':' locked');
-    card.innerHTML='<div class="tile mut-'+e.mut.id+'">'+visualHTML(e.base,false,e.mut)+'</div><div class="nm">'+(owned?(e.mut.id==='basic'?'':e.mut.name+' ')+e.base.name:'???')+'</div><span class="tag" style="background:'+(owned?dispRarity.color:'#7a828e')+'">'+(owned?dispRarity.name:'Undiscovered')+'</span><div class="src">📍 '+tierSource(e).room+' ('+tierSource(e).label+')</div>'+(owned&&S.counts[e.key]>1?'<div style="font-size:11px;font-weight:900">× '+S.counts[e.key]+'</div>':'');
+  CATALOG.filter(function(e){return catFilter==='all'||e.cat===catFilter;}).forEach(function(e,i){
+    var inst=S.collection[e.key],owned=!!inst,r=owned?inst.rarity:e.rarity,cnt=S.counts[e.key]||0;
+    var card=document.createElement('button');card.type='button';card.className='card r-'+r.id+(owned?'':' locked');card.style.setProperty('--i',i);
+    card.innerHTML='<span class="tag">'+r.name+'</span><span class="tile">'+visualHTML(e.base,false,e.mut)+(owned&&cnt>1?'<em>×'+cnt+'</em>':'')+'</span><b class="nm">'+(owned?(e.mut.id==='basic'?'':e.mut.name+' ')+e.base.name:'???')+'</b><small class="src">'+tierSource(e).room+'</small>';
+    card.setAttribute('aria-label',owned?(e.mut.name+' '+e.base.name+', '+r.name):'Belum ditemukan, '+r.name+', dari '+tierSource(e).room);
     card.addEventListener('click',function(){showDetail(e,owned);});
     grid.appendChild(card);
   });
 }
 function showDetail(e,owned){
-  var inst=S.collection[e.key];
-  $('detTitle').textContent=owned?((e.mut.id==='basic'?'':e.mut.name+' ')+e.base.name):'??? Belum Ditemukan';
-  $('detEmo').className='detailEmo'+(owned?' mut-'+e.mut.id:'');
-  $('detEmo').innerHTML=owned?visualHTML(e.base,true,e.mut):'<span class="emo-big">❓</span>';
-  $('detRarity').textContent=owned?inst.rarity.name:'—';
-  var src=tierSource(e);
-  $('detRoom').textContent='📍 '+src.room+' ('+src.label+')';
-  $('detMut').textContent=owned?e.mut.name:'—';
-  $('detStatus').textContent=owned?('✅ Dimiliki × '+(S.counts[e.key]||1)):'🔒 Belum ditemukan';
-  $('detValue').textContent=owned?(inst.value+' 🪙'):'—';
-  $('detDesc').textContent=owned?e.base.desc:'Varian '+e.rarity.name+' ini hanya bisa ditemukan di 📍 '+src.room+' (label '+src.label+'). Curi '+e.base.name+' dari ruangan itu, kabur ke zona aman, dan hadiahnya langsung terbuka otomatis untuk menemukan varian ini.';
+  var inst=S.collection[e.key],src=tierSource(e);
+  $('detTitle').textContent=owned?((e.mut.id==='basic'?'':e.mut.name+' ')+e.base.name):'Belum Ditemukan';
+  $('detEmo').className='niche n-'+e.rarity.id+(owned?'':' locked');
   $('detailModal').classList.add('open');
+  if(owned)V.opening.glow(FX.stage($('detEmo')),V.itemMesh(e.base.id,e.mut.id),e.rarity.id,1.12);else FX.setItem(FX.stage($('detEmo')),e.base.id,e.mut.id,{dark:true,spin:.8});
+  $('detRarity').textContent=owned?inst.rarity.name:e.rarity.name;
+  $('detRoom').textContent=src.room+' ('+src.label+')';
+  $('detMut').textContent=owned?e.mut.name:'—';
+  $('detStatus').textContent=owned?('Dimiliki ×'+(S.counts[e.key]||1)):'Belum ditemukan';
+  $('detValue').textContent=owned?(fmt(inst.value)+' koin'):'—';
+  $('detDesc').textContent=owned?e.base.desc:'Curi '+e.base.name+' di '+src.room+' buat dapat yang ini.';
 }
 $('btnCatalog').addEventListener('click',function(){ac();renderCatalog();$('catModal').classList.add('open');});
 $('btnGuide').addEventListener('click',function(){ac();$('guideModal').classList.add('open');});
 /* ============ ROOMS UI ============ */
 function renderRooms(){
-  var list=$('roomsList');list.innerHTML='<p style="font-weight:900;margin-top:0">Barang curian yang berhasil kamu amankan: '+S.escapes+' • Level pemain: '+playerLevel()+'</p>';
+  var list=$('roomsList');list.innerHTML='<div class="sumrow"><span>Barang diamankan <b>'+S.escapes+'</b></span><span>Level pemain <b>'+playerLevel()+'</b></span></div>';
   ROOMS.forEach(function(room){
-    var un=isUnlocked(room);
-    var row=document.createElement('div');row.className='roomrow'+(un?'':' locked');
+    var un=isUnlocked(room),row=document.createElement('div');row.className='roomrow'+(un?'':' locked')+(S.currentRoom===room.id?' here':'');row.classList.add('r-'+NICHE[room.id]);
     if(room.secret&&!S.secretRevealed){
-      row.innerHTML='<div class="swatch" style="background:#3a3630"></div><div class="info"><b>❓ Ruangan Misterius</b><div>Di utara Ruangan Sang Legenda berdiri dinding tebing raksasa. Konon ada ruangan yang tersembunyi di dalam bumi di baliknya…<br>Kumpulkan 15 katalog untuk membukanya. (Kamu: '+discoveredCount()+' / 15)</div></div><span class="st" style="background:#e8e2d4">🪨 TERSEMBUNYI</span>';
+      row.className='roomrow locked mystery r-secret';
+      row.innerHTML='<div class="pic niche n-secret">'+FX.img('lock')+'</div><div class="info"><b>Ruangan Misterius</b><p>Ada tebing besar di ujung Ruangan Sang Legenda. Katanya ada ruangan di baliknya…</p><div class="bar"><i style="width:'+Math.min(100,discoveredCount()/15*100)+'%"></i><span>'+discoveredCount()+' / 15 katalog</span></div></div><span class="st">Tersembunyi</span>';
       list.appendChild(row);return;
     }
-    row.innerHTML='<div class="swatch" style="background:'+room.accentCss+'"></div><div class="info"><b>'+room.name+'</b><div>Rarity: '+room.rarities+'<br>Penjaga: '+room.guardName+' • '+room.diff+' • Kecepatan kejar '+room.guard.chase.toFixed(1)+'<br>Penjaga mengejar sampai gerbang Zona Aman.<br>'+(un?'Sudah bisa dimasuki.':unlockText(room))+'</div></div><span class="st" style="background:'+(un?'#d9f5df':'#f3d7d7')+'">'+(un?'🔓 TERBUKA':'🔒 TERKUNCI')+'</span>';
+    row.innerHTML='<div class="pic niche n-'+NICHE[room.id]+'"><img src="'+FX.guard(room.id)+'" alt="'+room.guardName+'"></div><div class="info"><b>'+room.name+'</b><div class="chips"><span class="tag">'+room.rarities+'</span>'+'</div><p>Dijaga '+room.guardName+', kecepatan lari '+room.guard.chase.toFixed(1)+'.</p>'
+      +(un?'':'<div class="bar"><i style="width:'+Math.min(100,S.escapes/room.unlock*100)+'%"></i><span>'+Math.min(S.escapes,room.unlock)+' / '+room.unlock+' barang diamankan</span></div>')+'</div><span class="st'+(un?' ok':'')+'">'+(un?(S.currentRoom===room.id?'Di sini':'Terbuka'):'Terkunci')+'</span>';
     list.appendChild(row);
   });
 }
@@ -938,88 +620,88 @@ $('btnRooms').addEventListener('click',function(){ac();renderRooms();$('roomsMod
 /* ============ SPEED SHOP ============ */
 function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
 function renderSpeedShop(){
-  $('speedTitle').textContent=S.speedLevel>=MAX_SPEED_LEVEL?'⚡ BELI SPEED — Lv MAX':'⚡ BELI SPEED — Lv '+S.speedLevel+(S.coins>=speedCost(S.speedLevel)?' • BISA BELI! '+fmt(speedCost(S.speedLevel))+' koin':' • berikutnya '+fmt(speedCost(S.speedLevel))+' koin');
-  var body=$('speedBody');
-  var maxed=S.speedLevel>=MAX_SPEED_LEVEL;
-  var cost=maxed?0:speedCost(S.speedLevel);
-  var afford=S.coins>=cost;
-  var curSpeed=(8.6*speedMult());
-  var nextSpeed=(8.6*Math.pow(1.1,S.speedLevel));
-  var html='<div class="kv"><span>🪙 Koin kamu</span><span>'+fmt(S.coins)+'</span></div>'
-    +'<div class="kv"><span>CURRENT SPEED</span><span>Level '+S.speedLevel+'</span></div>'
-    +'<div class="kv"><span>Kecepatan lari sekarang</span><span>'+curSpeed.toFixed(1)+' (×'+speedMult().toFixed(2)+')</span></div>';
-  if(maxed){
-    html+='<div class="kv"><span>Status</span><span>⚡ LEVEL MAKSIMUM</span></div><p style="font-weight:800;line-height:1.5">Kamu sudah di Level '+MAX_SPEED_LEVEL+' — kecepatan tertinggi. Penjaga ruangan jauh tetap berbahaya, jadi tetap hati-hati!</p>';
-  }else{
-    html+='<div class="kv"><span>NEXT UPGRADE</span><span>Level '+(S.speedLevel+1)+'</span></div>'
-      +'<div class="kv"><span>Speed Increase</span><span>+10% → '+nextSpeed.toFixed(1)+'</span></div>'
-      +'<div class="kv"><span>Upgrade Cost</span><span>'+fmt(cost)+' Coins</span></div>'
-      +'<button class="bigbtn" id="btnBuySpeed" style="margin-top:12px" '+(afford?'':'disabled')+'>'+(afford?'UPGRADE SPEED':'KURANG '+fmt(cost-S.coins)+' COINS LAGI')+'</button>'
-      +'<p class="fineprint" style="margin-top:10px">Harga naik 2× tiap level: 100 → 200 → 400 → 800 → 1.600 → 3.200 … Maksimum Level '+MAX_SPEED_LEVEL+'. Upgrade tersimpan otomatis di browser ini, jadi tidak hilang saat reload.</p>';
-  }
-  body.innerHTML=html;
+  var maxed=S.speedLevel>=MAX_SPEED_LEVEL,cost=maxed?0:speedCost(S.speedLevel),afford=S.coins>=cost;
+  var cur=8.6*speedMult(),next=8.6*Math.pow(1.1,S.speedLevel),pips='';
+  $('speedTitle').textContent='Beli Speed';
+  for(var i=1;i<=MAX_SPEED_LEVEL;i++)pips+='<i class="'+(i<=S.speedLevel?'on':(i===S.speedLevel+1?'next':''))+'"></i>';
+  var html='<div class="lvl"><span>Level '+S.speedLevel+'</span><small>maksimum '+MAX_SPEED_LEVEL+'</small></div><div class="pips">'+pips+'</div>'
+    +'<div class="cmp"><div><small>Sekarang</small><b>'+cur.toFixed(1)+'</b><span>×'+speedMult().toFixed(2)+'</span></div>'+(maxed?'':'<em aria-hidden="true"></em><div class="nx"><small>Level '+(S.speedLevel+1)+'</small><b>'+next.toFixed(1)+'</b><span>+10%</span></div>')+'</div>';
+  if(maxed)html+='<p class="fineprint">Ini sudah paling kencang! Tapi tetap hati-hati sama penjaga di ruangan jauh.</p>';
+  else html+='<div class="kv"><span>Koin kamu</span><span>'+fmt(S.coins)+'</span></div>'
+      +'<button class="bigbtn green two" id="btnBuySpeed" '+(afford?'':'disabled')+'><span class="top">'+FX.img('coin')+'<span>'+fmt(cost)+' koin</span></span><b>'+(afford?'UPGRADE':'Kurang '+fmt(cost-S.coins)+' koin')+'</b></button>'
+      +'<p class="fineprint">Harganya naik 2× tiap level.</p>';
+  $('speedBody').innerHTML=html;
   var btn=$('btnBuySpeed');
   if(btn)btn.addEventListener('click',function(){
     if(S.speedLevel>=MAX_SPEED_LEVEL||S.coins<speedCost(S.speedLevel))return;
     S.coins-=speedCost(S.speedLevel);S.speedLevel++;
     sfx('zap');sfx('fanfare');
     var fx=$('flashFx');fx.classList.remove('go');void fx.offsetWidth;fx.classList.add('go');
-    toast('⚡ SPEED LEVEL UP! Sekarang Level '+S.speedLevel+' (×'+speedMult().toFixed(2)+' kecepatan lari)!',3000);
+    var st=$('speedStage')._stage;if(st&&st.op){st.op.poke=0;}
+    FX.sparkle(playerPos.x,2,playerPos.z,0xffd21f,26,5);
+    toast('⚡ Larimu makin kencang! Speed sekarang level '+S.speedLevel+'.',3000);
     renderSpeedShop();updateHUD();
   });
 }
-$('btnSpeed').addEventListener('click',function(){ac();renderSpeedShop();$('speedModal').classList.add('open');});
+function openSpeedShop(){ac();renderSpeedShop();$('speedModal').classList.add('open');var m=FX.iconMesh('shoe');m.rotation.y=-.5;V.opening.glow(FX.stage($('speedStage')),m,'legendary',1.3);}
+$('btnSpeed').addEventListener('click',openSpeedShop);
 /* ============ BASE UPGRADES (luck + display stands) ============ */
 var UPGS=[
- {id:'luck',emo:'🍀',name:'Jimat Keberuntungan',desc:'Peluang rarity naik satu tingkat tiap membuka hadiah.',cost:function(){return 180*(S.luckLv+1);},lv:function(){return S.luckLv;},max:4},
- {id:'stand',emo:'🏆',name:'Etalase Markas Mewah',desc:'Pajang sampai 5 koleksi terbaikmu di zona aman.',cost:function(){return 250;},lv:function(){return S.standLv;},max:1}
+ {id:'luck',ic:'clover',name:'Jimat Keberuntungan',desc:'Lebih gampang dapat hadiah yang langka.',cost:function(){return 180*(S.luckLv+1);},lv:function(){return S.luckLv;},max:4},
+ {id:'stand',ic:'trophy',name:'Etalase Markas Mewah',desc:'Pajang 5 koleksi terbaikmu di Zona Aman.',cost:function(){return 250;},lv:function(){return S.standLv;},max:1}
 ];
 function renderUpgrades(){
-  var list=$('upgList');list.innerHTML='<p style="font-weight:900;margin-top:0">Saldo: '+fmt(S.coins)+' 🪙 • Untuk kecepatan lari, ketuk tombol BELI SPEED di sisi kanan layar.</p>';
+  var list=$('upgList');list.innerHTML='<div class="sumrow"><span>Koin kamu <b>'+fmt(S.coins)+'</b></span></div>';
   UPGS.forEach(function(u){
-    var lv=u.lv(),maxed=lv>=u.max,cost=maxed?0:u.cost();
+    var lv=u.lv(),maxed=lv>=u.max,cost=maxed?0:u.cost(),pips='';for(var i=0;i<u.max;i++)pips+='<i class="'+(i<lv?'on':(i===lv?'next':''))+'"></i>';
     var row=document.createElement('div');row.className='upg';
-    row.innerHTML='<div class="emo">'+u.emo+'</div><div class="info"><b>'+u.name+' • Lv '+lv+'</b><div>'+u.desc+'</div></div>';
-    var btn=document.createElement('button');btn.className='buybtn';btn.textContent=maxed?'MAX':(fmt(cost)+' koin');btn.disabled=maxed||S.coins<cost;
+    row.innerHTML='<div class="pic">'+FX.img(u.ic)+'</div><div class="info"><b>'+u.name+'</b><p>'+u.desc+'</p><div class="pips sm">'+pips+'</div></div>';
+    var btn=document.createElement('button');btn.className='buybtn';btn.innerHTML=maxed?'MAX':FX.img('coin')+fmt(cost);btn.disabled=maxed||S.coins<cost;btn.setAttribute('aria-label',maxed?u.name+' sudah maksimum':'Beli '+u.name+' seharga '+fmt(cost)+' koin');
     btn.addEventListener('click',function(){
-      if(S.coins<u.cost())return;S.coins-=u.cost();
+      if(u.lv()>=u.max||S.coins<u.cost())return;S.coins-=u.cost();
       if(u.id==='luck')S.luckLv++;if(u.id==='stand')S.standLv++;
       sfx('coin');refreshStands();renderUpgrades();updateHUD();
     });
     row.appendChild(btn);list.appendChild(row);
   });
-  var rrow=document.createElement('div');rrow.className='upg';
-  rrow.innerHTML='<div class="emo">🗑️</div><div class="info"><b>Reset Progres</b><div>Hapus semua progres tersimpan di browser ini dan mulai dari nol.</div></div>';
-  var rbtn=document.createElement('button');rbtn.className='buybtn';rbtn.textContent='RESET';rbtn.style.background='#f3d7d7';
+  var rrow=document.createElement('div');rrow.className='upg reset';
+  rrow.innerHTML='<div class="pic">'+FX.img('bin')+'</div><div class="info"><b>Reset Progres</b><p>Hapus semuanya dan mulai dari nol.</p></div>';
+  var rbtn=document.createElement('button');rbtn.className='buybtn red';rbtn.textContent='Reset';
   rbtn.addEventListener('click',function(){showResetConfirm();});
   rrow.appendChild(rbtn);list.appendChild(rrow);
 }
 $('btnUpg').addEventListener('click',function(){ac();renderUpgrades();$('upgModal').classList.add('open');});
 function setOutfit(i){
-  S.outfit=i;var o=OUTFITS[i];
-  var np=makeAvatar(o.shirt,o.pants,0xffd9a0,o);
-  np.position.copy(playerPos);np.rotation.y=player.rotation.y;
-  scene.remove(player);player=np;scene.add(player);
+  S.outfit=i;
+  var np=V.makeHuman(OUTFITS[i]);
+  np.position.copy(player.position);np.rotation.y=player.rotation.y;
+  scene.remove(player);player.traverse(function(o){if(o.isSkinnedMesh){o.geometry.dispose();o.material.dispose();o.skeleton.dispose();}});
+  player=np;scene.add(player);$('badgeImg').src=FX.portrait(i);
+  if(S.started){FX.sparkle(playerPos.x,2,playerPos.z,0xffffff,20,4);player.userData.rig.celebrate(.8);}
 }
 function renderOutfits(){
-  $('outfitTitle').textContent='CHARACTER — '+OUTFITS[S.outfit].name;
-  var list=$('outfitList');list.innerHTML='<p style="font-weight:900;margin-top:0">Pilih gaya character kamu — langsung dipakai &amp; tersimpan di browser ini.</p>';
+  $('outfitTitle').textContent='Pilih Character';
+  $('outfitName').innerHTML='<b>'+OUTFITS[S.outfit].name+'</b><small>'+OUTFITS[S.outfit].tag+'</small>';
+  var list=$('outfitList');list.innerHTML='';
   OUTFITS.forEach(function(o,i){
-    var cur=i===S.outfit;
-    var hex='#'+('000000'+o.shirt.toString(16)).slice(-6);
-    var row=document.createElement('div');row.className='upg';
-    row.innerHTML='<span style="width:38px;height:38px;border-radius:12px;border:3px solid var(--ink);background:'+hex+';flex:none" aria-hidden="true"></span><div class="info"><b>'+o.name+'</b><div>'+(cur?'Sedang dipakai sekarang.':'Ketuk PAKAI untuk memakai gaya ini.')+'</div></div>';
-    var btn=document.createElement('button');btn.className='buybtn';btn.textContent=cur?'DIPAKAI':'PAKAI';btn.disabled=cur;
+    var cur=i===S.outfit,btn=document.createElement('button');btn.type='button';btn.className='ofit'+(cur?' on':'');btn.style.setProperty('--c',V.css(o.shirt));
+    btn.innerHTML='<img src="'+FX.portrait(i)+'" alt=""><b>'+o.name+'</b><small>'+(cur?'Dipakai':'Pakai')+'</small>';btn.setAttribute('aria-pressed',cur);
     btn.addEventListener('click',function(){
+      if(i===S.outfit)return;
       setOutfit(i);sfx('open');saveProgress();renderOutfits();updateHUD();
-      toast('🧒 Character baru: '+o.name+'!',2200);
+      var h=FX.setHuman(FX.stage($('outfitStage')),i);h.userData.rig.wave=false;h.userData.rig.celebrate(1);
+      toast('🧒 Sekarang kamu jadi '+o.name+'!',2200);
     });
-    row.appendChild(btn);list.appendChild(row);
+    list.appendChild(btn);
   });
 }
-$('btnOutfit').addEventListener('click',function(){ac();renderOutfits();$('outfitModal').classList.add('open');});
-$('btnSound').addEventListener('click',function(){S.muted=!S.muted;var w=document.querySelector('#btnSound .snd-waves');if(w)w.style.display=S.muted?'none':'';$('btnSound').style.opacity=S.muted?.55:1;saveProgress();if(!S.muted)sfx('coin');});
+$('btnOutfit').addEventListener('click',function(){ac();renderOutfits();$('outfitModal').classList.add('open');FX.setHuman(FX.stage($('outfitStage')),S.outfit);});
+function paintSound(){$('btnSound').classList.toggle('off',S.muted);$('btnSound').setAttribute('aria-pressed',!S.muted);}
+$('btnSound').addEventListener('click',function(){S.muted=!S.muted;paintSound();saveProgress();if(!S.muted)sfx('coin');});
 document.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',function(){$(b.getAttribute('data-close')).classList.remove('open');});});
+/* Ketuk area gelap di luar jendela atau tekan Esc untuk menutup (kecuali hadiah & konfirmasi) */
+document.querySelectorAll('.modal').forEach(function(m){if(!m.querySelector('[data-close]'))return;m.addEventListener('pointerdown',function(e){if(e.target===m)m.classList.remove('open');});});
+window.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var o=[].slice.call(document.querySelectorAll('.modal.open')).filter(function(m){return m.querySelector('[data-close]');});if(o.length)o[o.length-1].classList.remove('open');});
 $('btnAction').addEventListener('click',doAction);
 var speedAlertTimer=null,speedAlertSeen=false,speedNagAt=0;
 function showSpeedAlert(ms){var a=$('speedAlert');if(!a)return;a.classList.add('on');speedAlertSeen=true;speedNagAt=Date.now();clearTimeout(speedAlertTimer);speedAlertTimer=setTimeout(function(){a.classList.remove('on');},ms||9000);}
@@ -1031,15 +713,17 @@ function showSpeedAlert(ms){var a=$('speedAlert');if(!a)return;a.classList.add('
 function nagSpeed(ms){if(tutActive)return;if(S.speedLevel>=MAX_SPEED_LEVEL)return;if(Date.now()-speedNagAt<15000)return;showSpeedAlert(ms||8000);}
 function hideSpeedAlert(){$('speedAlert').classList.remove('on');clearTimeout(speedAlertTimer);}
 $('speedAlertClose').addEventListener('click',hideSpeedAlert);
-$('btnSpeedAlert').addEventListener('click',function(){hideSpeedAlert();ac();renderSpeedShop();$('speedModal').classList.add('open');});
-$('btnStartSpeed').addEventListener('click',function(){ac();renderSpeedShop();$('speedModal').classList.add('open');});
-$('btnStart').addEventListener('click',function(){ac();S.started=true;$('start').style.display='none';updateHUD();
+$('btnSpeedAlert').addEventListener('click',function(){hideSpeedAlert();openSpeedShop();});
+$('btnStartSpeed').addEventListener('click',openSpeedShop);
+/* Tutup layar awal: kamera meluncur ke belakang pemain dan HUD masuk */
+function enterGame(){ac();S.started=true;cam.intro=1;faceY=Math.PI;document.body.classList.add('playing');$('start').classList.add('gone');setTimeout(function(){$('start').style.display='none';},520);setTimeout(function(){$('hint').classList.add('off');},14000);updateHUD();}
+$('btnStart').addEventListener('click',function(){enterGame();
   if(!tutIsDone()){startTutorial();}
-  else{toast('🏃 Ruangan Pemula ada tepat di depan gerbang. Ambil barang terdekat, lalu kabur!',3400);showSpeedAlert(10000);}});
-$('btnTutReplay').addEventListener('click',function(){ac();S.started=true;$('start').style.display='none';updateHUD();startTutorial();});
+  else{toast('🏃 Masuk ke gerbang depan, ambil satu barang, terus lari balik ke sini!',3400);showSpeedAlert(10000);}});
+$('btnTutReplay').addEventListener('click',function(){enterGame();startTutorial();});
 $('btnResetSave').addEventListener('click',function(){ac();showResetConfirm();});
 $('btnResetNo').addEventListener('click',function(){$('resetModal').classList.remove('open');});
-$('btnResetYes').addEventListener('click',function(){$('resetModal').classList.remove('open');var um=$('upgModal');if(um)um.classList.remove('open');doResetProgress();toast('🗑️ Progres dihapus! Mulai lagi dari nol: 150 koin, katalog 0 / '+TOTAL+'.',3200);});
+$('btnResetYes').addEventListener('click',function(){$('resetModal').classList.remove('open');var um=$('upgModal');if(um)um.classList.remove('open');doResetProgress();toast('🗑️ Progres sudah dihapus. Kamu mulai lagi dengan 150 koin.',3200);});
 /* ===== DOCK: TANPA EXPAND — satu klik langsung membuka pop-out =====
    Dulu tombol dock di HP meng-expand dulu (klik pertama) baru beraksi (klik
    kedua). Sekarang expand dihapus total: handler asli tiap tombol dock di atas
@@ -1047,8 +731,9 @@ $('btnResetYes').addEventListener('click',function(){$('resetModal').classList.r
    pop-out modal-nya masing-masing dalam satu klik, di semua ukuran layar.
    Info label + subjudul tombol tampil sebagai judul pop-out-nya. */
 /* ============ INPUT ============ */
-window.addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;if(e.key===' '||e.key.toLowerCase()==='e'){e.preventDefault();if(S.started)doAction();}});
+window.addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;if((e.key===' '||e.key.toLowerCase()==='e')&&!e.target.closest('button,.modal')){e.preventDefault();if(S.started&&!document.querySelector('.modal.open'))doAction();}});
 window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
+window.addEventListener('blur',function(){keys={};joyVec.x=joyVec.y=0;});
 var dragId=null,lastPX=0;
 /* ===== JOYSTICK TRANSPARAN TAK TERLIHAT DI SELURUH LAYAR (mobile) =====
    Tidak ada tombol joystick & tidak ada tombol kursor lagi. Sentuh & seret di mana pun
@@ -1057,7 +742,7 @@ var dragId=null,lastPX=0;
    Pointer mouse (desktop) tetap menyeret untuk memutar kamera; WASD/panah juga bisa. */
 var joyTouchId=null,joyOX=0,joyOY=0;
 document.addEventListener('pointerdown',function(e){
-  if(e.target.closest('button')||e.target.closest('.modal')||e.target.closest('#start')||e.target.closest('#dock'))return;
+  if(e.target.closest('button,.modal,#start,#dock,#tutDone,#winDone'))return;
   if(e.pointerType==='mouse'){dragId=e.pointerId;lastPX=e.clientX;return;}
   if(S.started&&joyTouchId===null){joyTouchId=e.pointerId;joyOX=e.clientX;joyOY=e.clientY;joyVec.x=0;joyVec.y=0;ac();}
 });
@@ -1078,13 +763,18 @@ function updateBot(b,dt,t){
   var p=b.position;
   if(ai.t<=0){
     if(ai.phase==='idle'){ai.phase='run';ai.target.set(Math.random()*64-32,0,-2-Math.random()*12);ai.t=6+Math.random()*4;}
-    else if(ai.phase==='run'){ai.phase='back';if(!ai.carry&&Math.random()<.8){ai.carry=makeItemMesh(BASES[Math.floor(Math.random()*BASES.length)]);ai.carry.scale.setScalar(.95);b.add(ai.carry);ai.carry.position.set(0,3.7,0);}ai.target.set(Math.random()*16-8,0,22+Math.random()*5);ai.t=7;}
-    else{ai.phase='idle';ai.t=2+Math.random()*3;if(ai.carry){b.remove(ai.carry);ai.carry=null;}}
+    else if(ai.phase==='run'){ai.phase='back';if(!ai.carry&&Math.random()<.8){ai.carry=V.itemMesh(BASES[Math.floor(Math.random()*BASES.length)].id,'basic');ai.carry.scale.setScalar(.01);b.add(ai.carry);b.userData.rig.pickup();}ai.target.set(Math.random()*16-8,0,22+Math.random()*5);ai.t=9;}
+    else{ai.phase='idle';ai.t=2+Math.random()*3;if(ai.carry){b.remove(ai.carry);ai.carry=null;b.userData.rig.celebrate(.9);}}
   }
-  var dx=ai.target.x-p.x,dz=ai.target.z-p.z,d=Math.hypot(dx,dz);
-  if(d>.4){var sp=ai.phase==='back'?7.5:5.5;p.x+=dx/d*sp*dt;p.z+=dz/d*sp*dt;b.rotation.y=Math.atan2(dx,dz);
-    var sw=Math.sin(t*11+b.id)*.55;b.userData.legL.rotation.x=sw;b.userData.legR.rotation.x=-sw;b.userData.armL.rotation.x=-sw;b.userData.armR.rotation.x=sw;}
-  else{b.userData.legL.rotation.x=0;b.userData.legR.rotation.x=0;}
+  /* lewat gerbang, tidak menembus pagar */
+  var tx=ai.target.x,tz=ai.target.z;
+  if((p.z-BOUND_Z)*(tz-BOUND_Z)<0){var s=p.z>BOUND_Z?1:-1;if(Math.abs(p.x)>4.4){tx=V.clamp(p.x,-3.6,3.6);tz=BOUND_Z+s*2.6;}else{tx=V.clamp(p.x,-3.6,3.6);tz=BOUND_Z-s*3;}}
+  var dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz),want=d>.4?(ai.phase==='back'?7.5:5.5):0;
+  ai.v=V.damp(ai.v,want,7,dt);
+  if(d>.05&&ai.v>.05){var st=Math.min(d,ai.v*dt);p.x+=dx/d*st;p.z+=dz/d*st;W.push(p,.55);if(want)ai.face=Math.atan2(dx,dz);}
+  var pr=b.rotation.y;b.rotation.y=V.dampAng(pr,ai.face,9,dt);
+  b.userData.rig.update(dt,{speed:ai.v,turn:V.angDiff(pr,b.rotation.y)/Math.max(dt,.001),carry:!!ai.carry});
+  if(ai.carry){var c=ai.carry;c.scale.setScalar(V.damp(c.scale.x,.92,9,dt));c.position.set(0,b.userData.headTop+.82+Math.sin(t*3+b.id)*.05,.05);c.rotation.y=t*1.2;}
 }
 /* ============ GUARDIAN AI (one per room; patrols its room, chases map-wide to the safe gate) ============ */
 /* While chasing or returning home, steer through the gate gap of the nearest room boundary
@@ -1096,25 +786,26 @@ function gateWaypoint(gd,tx,tz){
     if((ep.z-b.z)*(tz-b.z)<0){var d=Math.abs(ep.z-b.z);if(d<bd){bd=d;best=b;}}
   }
   if(!best)return {x:tx,z:tz};
-  if(Math.abs(ep.x)>best.gap-0.8)return {x:0,z:ep.z}; /* slide sideways to the gate opening first */
+  if(Math.abs(ep.x)>best.gap-1.6){var s=ep.z>best.z?1:-1;return {x:0,z:best.z+s*Math.max(2.6,Math.min(6,Math.abs(ep.z-best.z)))};} /* slide sideways to the gate opening first */
   return {x:0,z:best.z+(tz>ep.z?1.6:-1.6)};
 }
 function updateGuardian(gd,dt,t){
-  var room=gd.room,ud=gd.mesh.userData,ep=gd.mesh.position;
+  var room=gd.room,ep=gd.mesh.position;
   var eSpeed=0,eTarget=null;
+  if(gd.atk>0)gd.atk-=dt;
   if(gd.state==='alert'){
-    gd.alertTimer-=dt;ep.y=Math.abs(Math.sin(t*16))*.25;
+    gd.alertTimer-=dt;gd.face=Math.atan2(playerPos.x-ep.x,playerPos.z-ep.z);
     if(gd.alertTimer<=0){gd.state='chase';gd.roarTimer=0;updateRoomUI();}
   }else if(gd.state==='chase'){
     /* The chase does NOT end at the room edge: the guardian pursues across every room
        until the player crosses the safe gate (or drops / loses the loot). */
     if(!S.carrying||playerPos.z>BOUND_Z+0.4){
-      gd.state='return';ud.bang.visible=false;$('chaseBanner').classList.remove('on');updateRoomUI();
+      gd.state='return';gd.bang.visible=false;$('chaseBanner').classList.remove('on');updateRoomUI();
     }else{
       eTarget=playerPos;eSpeed=room.guard.chase;
       gd.roarTimer-=dt;if(gd.roarTimer<=0){gd.roarTimer=1.15;sfx('roar');}
       var distE=Math.hypot(playerPos.x-ep.x,playerPos.z-ep.z);
-      if(distE<room.guard.attack){onCaught();return;}
+      if(distE<room.guard.attack){onCaught(gd);}
     }
   }else if(gd.state==='return'){
     eTarget=gd.home;eSpeed=room.guard.patrol*1.9;
@@ -1122,102 +813,182 @@ function updateGuardian(gd,dt,t){
   }else{ /* patrol — also notices a thief carrying this room's loot inside detection radius */
     if(S.carrying&&S.carrying.room===room.id&&playerPos.z<=room.zMax&&playerPos.z>=room.zMin){
       var dd=Math.hypot(playerPos.x-ep.x,playerPos.z-ep.z);
-      if(dd<room.guard.detect){gd.state='alert';gd.alertTimer=room.guard.reaction;ud.bang.visible=true;sfx('roar');
-        $('chaseText').textContent=room.guardName.toUpperCase()+' MENGEJARMU! Lari ke zona aman!';$('chaseBanner').classList.add('on');updateRoomUI();}
+      if(dd<room.guard.detect){gd.state='alert';gd.alertTimer=room.guard.reaction;gd.bang.visible=true;sfx('roar');showChase(room);updateRoomUI();}
     }
     var pt=gd.pts[gd.idx];eTarget=pt;eSpeed=room.guard.patrol;
-    if(Math.hypot(ep.x-pt.x,ep.z-pt.z)<1.1)gd.idx=(gd.idx+1)%gd.pts.length;
+    if(Math.hypot(ep.x-pt.x,ep.z-pt.z)<1.3)gd.idx=(gd.idx+1)%gd.pts.length;
   }
-  if(eTarget&&gd.state!=='alert'){
+  var ox=ep.x,oz=ep.z;
+  if(eTarget&&gd.state!=='alert'&&gd.atk<=.1){
     var destX=eTarget.x,destZ=eTarget.z;
     if(gd.state==='chase'||gd.state==='return'){var gw=gateWaypoint(gd,destX,destZ);destX=gw.x;destZ=gw.z;}
     var edx=destX-ep.x,edz=destZ-ep.z,ed=Math.hypot(edx,edz);
-    if(ed>.15){ep.x+=edx/ed*eSpeed*dt;ep.z+=edz/ed*eSpeed*dt;gd.mesh.rotation.y=Math.atan2(edx,edz);}
+    gd.v=V.damp(gd.v,eSpeed,7,dt);
+    if(ed>.15){var stp=Math.min(ed,gd.v*dt);ep.x+=edx/ed*stp;ep.z+=edz/ed*stp;gd.face=Math.atan2(edx,edz);}
+    /* mengitari pohon, kios, dan pilar; kalau sampai tersangkut, tembus sebentar supaya kejaran tidak macet */
+    if(gd.free>0)gd.free-=dt;else{W.push(ep,.55);if(Math.hypot(ep.x-ox,ep.z-oz)<gd.v*dt*.3){gd.stuck+=dt;if(gd.stuck>.5){gd.free=1.2;gd.stuck=0;}}else gd.stuck=0;}
     ep.x=Math.max(-45,Math.min(45,ep.x));
     if(gd.state==='patrol'){ep.z=Math.max(room.zMin+0.7,Math.min(room.zMax-0.7,ep.z));} /* patrol stays in its own room */
     else{ep.z=Math.max(-106,Math.min(BOUND_Z-0.8,ep.z));} /* chase/return roam the whole map — but NEVER enter the safe zone */
-    var esw=Math.sin(t*(gd.state==='chase'?13:7))*.55;
-    ud.legL.rotation.x=esw;ud.legR.rotation.x=-esw;ud.armR.rotation.x=gd.state==='chase'?Math.sin(t*13)*.8-.4:-.9;
-    if(ud.wingL){var wf=.18+Math.sin(t*(gd.state==='chase'?11:3.5))*.2;ud.wingL.rotation.z=-wf;ud.wingR.rotation.z=wf;}
-    ep.y=gd.state==='chase'?Math.abs(Math.sin(t*13))*.12:0;
+  }else gd.v=V.damp(gd.v,0,12,dt);
+  animGuardian(gd,dt,t);
+}
+/* Tampilan penjaga: arah hadap, langkah, tanda seru, dan cincin lantai dilebur halus */
+function animGuardian(gd,dt,t){
+  var g=gd.mesh,pr=g.rotation.y;
+  gd.lbl.visible=gd.bang.visible?false:Math.abs(g.position.z-playerPos.z)<34;
+  g.visible=Math.abs(g.position.z-playerPos.z)<62;if(!g.visible)return;
+  g.rotation.y=V.dampAng(pr,gd.face,gd.state==='chase'?11:6,dt);
+  gd.anim.update(dt,{speed:gd.v,state:gd.state,attack:gd.atk>0?Math.sin(Math.min(1,gd.atk/.6)*Math.PI):0,turn:V.angDiff(pr,g.rotation.y)/Math.max(dt,.001)});
+  var hot=gd.state==='chase'||gd.state==='alert',u=gd.ring.material.uniforms.uK;u.value=V.damp(u.value,hot?1:0,8,dt);
+  if(gd.bang.visible){var s=[1.1,1.3,1.6,1.8][gd.room.id-1]*(1+Math.sin(t*14)*.09);gd.bang.scale.setScalar(s);gd.bang.position.y=gd.height+1.2+Math.abs(Math.sin(t*7))*.35;gd.bang.rotation.y=-g.rotation.y+cam.yaw;}
+  if(gd.anim.step&&gd.v>1){var near=Math.hypot(g.position.x-playerPos.x,g.position.z-playerPos.z);if(near<34)FX.dust(g.position.x,g.position.z,DUST[roomAt(g.position.z)],hot?4:2,1+gd.room.id*.25);if(hot&&near<22)cam.shake=Math.max(cam.shake,(.1+gd.room.id*.06)*(1-near/22));}
+}
+var DUST={0:0xfbeccb,1:0xe6f0c0,2:0xbfe0ff,3:0xffe6b0,4:0xd9b8ff};
+/* ============ KAMERA ============
+   Mengikuti pemain dengan peredam eksponensial (tidak tergantung FPS), sedikit melihat
+   ke arah lari, dan naik sendiri kalau ada dinding di antara kamera dan pemain. */
+var holeV=new THREE.Vector3(),holeS=new THREE.Vector2();
+function updateCamera(dt,t){
+  var ar=camera.aspect,tall=ar<.75,mid=ar<1.1,sp=Math.hypot(vel.x,vel.z);
+  cam.yaw=V.damp(cam.yaw,camYaw,14,dt);
+  if(cam.snap){cam.snap=false;cam.yaw=camYaw;cam.fx=playerPos.x;cam.fz=playerPos.z;cam.h=6.4;}
+  var chase=S.carrying?1:0;
+  cam.fx=V.damp(cam.fx,playerPos.x+vel.x*.17,8.5,dt);cam.fz=V.damp(cam.fz,playerPos.z+vel.z*.17,8.5,dt);
+  cam.d=V.damp(cam.d,(tall?15.5:(mid?13.6:11.6))+chase*1.1,3,dt);
+  var x=cam.fx+Math.sin(cam.yaw)*cam.d,z=cam.fz+Math.cos(cam.yaw)*cam.d,h=(tall?8.2:(mid?7.2:6.2))+chase*.4;
+  x=V.clamp(x,-46.2,46.2);z=V.clamp(z,-106.2,45);
+  for(var i=0;i<BOUNDARIES.length;i++){var b=BOUNDARIES[i];if((z-b.z)*(cam.fz-b.z)>=0)continue;var k=(b.z-cam.fz)/(z-cam.fz),wx=cam.fx+(x-cam.fx)*k;if(Math.abs(wx)>b.gap-.6)h=Math.max(h,Math.min(9,2.2+3.1/Math.max(k,.12)));}
+  cam.h=V.damp(cam.h,h,5,dt);
+  var px=x,py=cam.h,pz=z,tx=cam.fx,ty=tall?2.7:2.5,tz=cam.fz,fov=(tall?62:(mid?56:50))+V.clamp((sp-8.6)*.55,0,6)+chase*2;
+  /* Layar awal: kamera sinematik di depan pemain, lalu meluncur ke belakangnya saat MULAI */
+  if(!S.started||cam.intro>0){
+    var s=Math.sin(t*.25),e=1;
+    if(S.started){cam.intro=Math.max(0,cam.intro-dt/1.25);e=cam.intro;e=e*e*(3-2*e);}
+    var off=V.clamp(ar*1.75-.35,0,3.1),cx=tall?s*1.2:-off-.5+s*.8,cz=tall?33.5:33.4,cy=tall?3.6:3.1+Math.cos(t*.2)*.2,ttx=tall?0:-off,tty=tall?3.7:3.3;
+    px=V.lerp(px,cx,e);py=V.lerp(py,cy,e)+Math.sin(e*Math.PI)*1.2;pz=V.lerp(pz,cz,e);tx=V.lerp(tx,ttx,e);ty=V.lerp(ty,tty,e);tz=V.lerp(tz,20,e);fov=V.lerp(fov,tall?58:44,e);
+  }
+  var intro=S.started?cam.intro:1;V.uFade.value.set(V.lerp(3.2,6.6,intro),V.lerp(8.5,8.2,intro));
+  cam.shake=Math.max(0,cam.shake-dt*1.9);var q=cam.shake*cam.shake*.55;
+  camera.position.set(px+(Math.sin(t*61)+Math.sin(t*37))*q*.5,py+(Math.sin(t*53+1)+Math.sin(t*41))*q*.45,pz+Math.sin(t*47+2)*q*.5);
+  camera.lookAt(tx,ty,tz);if(q>.001)camera.rotateZ(Math.sin(t*43)*q*.03);
+  cam.fov=V.damp(cam.fov,fov,S.started&&!cam.intro?5:30,dt);if(Math.abs(cam.fov-camera.fov)>.01){camera.fov=cam.fov;camera.updateProjectionMatrix();}
+  camera.updateMatrixWorld();holeV.set(playerPos.x,1.9,playerPos.z).applyMatrix4(camera.matrixWorldInverse);var dist=-holeV.z;holeV.applyMatrix4(camera.projectionMatrix);renderer.getDrawingBufferSize(holeS);
+  V.uHole.value.set((holeV.x*.5+.5)*holeS.x,(holeV.y*.5+.5)*holeS.y,holeS.y*3.3/(2*Math.tan(camera.fov*Math.PI/360)*dist),intro>.02?0:1);var hx=playerPos.x-camera.position.x,hz=playerPos.z-camera.position.z,hl=Math.hypot(hx,hz)||1;V.uHoleP.value.set(playerPos.x,playerPos.z,hx/hl,hz/hl);
+}
+/* ============ PEMAIN ============ */
+function updatePlayer(dt,t){
+  var rig=player.userData.rig,ix=joyVec.x,iz=joyVec.y;
+  if(keys['a']||keys['arrowleft'])ix-=1;if(keys['d']||keys['arrowright'])ix+=1;
+  if(keys['w']||keys['arrowup'])iz-=1;if(keys['s']||keys['arrowdown'])iz+=1;
+  var il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il;}
+  if(caughtFx)il=ix=iz=0;
+  var speed=8.6*speedMult()*(S.carrying?.88:1);
+  var moving=il>.12,mx=0,mz=0;
+  if(moving){
+    var fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw),rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw);
+    mx=fx*(-iz)+rx*ix;mz=fz*(-iz)+rz*ix;faceY=Math.atan2(mx,mz);
+  }
+  /* percepatan & pengereman halus; kecepatan puncaknya tetap sama */
+  var k=moving?13:16;vel.x=V.damp(vel.x,mx*speed,k,dt);vel.z=V.damp(vel.z,mz*speed,k,dt);
+  if(!moving&&Math.hypot(vel.x,vel.z)<.05)vel.x=vel.z=0;
+  var prevX=playerPos.x,prevZ=playerPos.z;
+  playerPos.x+=vel.x*dt;playerPos.z+=vel.z*dt;
+  W.push(playerPos,.55);
+  items.forEach(function(it){var dx=playerPos.x-it.x,dz=playerPos.z-it.z,d=Math.hypot(dx,dz);if(d<1.35&&d>.001&&!caughtFx){playerPos.x=it.x+dx/d*1.35;playerPos.z=it.z+dz/d*1.35;}});
+  playerPos.x=Math.max(-45,Math.min(45,playerPos.x));
+  playerPos.z=Math.max(-106,Math.min(31,playerPos.z));
+  /* Gate / wall collision: divider walls block outside the gap; locked gates block the gap */
+  BOUNDARIES.forEach(function(b){
+    var rm=ROOMS[b.north-1],south=prevZ>b.z,closed=south&&!b.always&&!isUnlocked(rm),hid=closed&&rm.secret,edge=hid?2.7:1.15;
+    if(Math.abs(playerPos.x)>b.gap&&!hid){
+      var lim=b.z+(south?1.15:-1.15);if(south?playerPos.z<lim:playerPos.z>lim){playerPos.z=Math.abs(prevZ-b.z)<1.15?(south?Math.max(prevZ,playerPos.z):Math.min(prevZ,playerPos.z)):lim;vel.z*=.5;}
+    }else if(closed&&playerPos.z<b.z+edge){
+      playerPos.z=Math.max(playerPos.z,Math.min(prevZ,b.z+edge));vel.z=Math.max(0,vel.z);
+      if(!reveal.active){var now=Date.now();
+      if(now-S.lockToastAt>2500){S.lockToastAt=now;if(W.gates[rm.id])W.gates[rm.id].bump();cam.shake=Math.max(cam.shake,.3);sfx('drop');
+        if(rm.secret&&!S.secretRevealed)toast('🪨 Jalannya buntu. Kayaknya ada sesuatu di balik tebing ini… '+unlockText(rm),3200);
+        else toast('🔒 '+rm.name+' masih dikunci. '+unlockText(rm),3000);}}
+    }
+  });
+  var real=dt>0?Math.min(speed*1.05,Math.hypot(playerPos.x-prevX,playerPos.z-prevZ)/dt):0;
+  player.position.set(playerPos.x,0,playerPos.z);
+  var pr=player.rotation.y;player.rotation.y=V.dampAng(pr,faceY,13,dt);playerTurn=V.damp(playerTurn,V.angDiff(pr,player.rotation.y)/Math.max(dt,.001),12,dt);
+  rig.wave=false;rig.update(dt,{speed:moving?Math.max(real,speed*.35):real,turn:playerTurn,carry:!!S.carrying});
+  if(rig.step){sfx('step');FX.dust(playerPos.x-Math.sin(faceY)*.35,playerPos.z-Math.cos(faceY)*.35,DUST[S.currentRoom],S.speedLevel>4?3:2,1);}
+  if(real>10&&Math.random()<dt*Math.min(40,real*2))FX.spawn({x:playerPos.x+(Math.random()-.5),y:.4+Math.random()*2.6,z:playerPos.z+(Math.random()-.5),vx:-vel.x*.15,vz:-vel.z*.15,l:.35,s:.34,s1:.05,c:0xbfe9ff,k:1,d:1});
+  if(carryMesh){
+    carryT=Math.min(1,carryT+dt*3.1);var hy=player.userData.headTop+.86+Math.sin(t*3.2)*.05,a=carryT*carryT*(3-2*carryT);
+    if(carryT<1)carryMesh.position.set(V.lerp(carryFrom.x,playerPos.x,a),V.lerp(carryFrom.y,hy,a)+Math.sin(a*Math.PI)*1.3,V.lerp(carryFrom.z,playerPos.z,a));
+    else carryMesh.position.set(playerPos.x+Math.sin(player.rotation.y)*.06,hy+rig.jy,playerPos.z+Math.cos(player.rotation.y)*.06);
+    carryMesh.scale.setScalar(1.08+Math.sin(a*Math.PI)*.25);carryMesh.rotation.y=player.rotation.y+Math.sin(t*1.4)*.35+(1-a)*6;carryMesh.rotation.z=-playerTurn*.03;
   }
 }
 /* ============ MAIN LOOP ============ */
-function animate(){
+var lastNow=0,time=0,uiT=0;
+function animate(now){
   requestAnimationFrame(animate);
-  var dt=0;try{dt=Math.min(clock.getDelta(),.05);}catch(e){dt=.016;}
-  var t=clock.elapsedTime;
+  if(!lastNow)lastNow=now;var raw=(now-lastNow)/1000;lastNow=now;
+  perf.tick(raw);step(Math.min(raw,.05));
+}
+function step(dt){
+  time+=dt;var t=time;V.uTime.value=t;
   try{
     if(S.started){
-      var ix=joyVec.x,iz=joyVec.y;
-      if(keys['a']||keys['arrowleft'])ix-=1;if(keys['d']||keys['arrowright'])ix+=1;
-      if(keys['w']||keys['arrowup'])iz-=1;if(keys['s']||keys['arrowdown'])iz+=1;
-      var il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il;}
-      var speed=8.6*speedMult()*(S.carrying?.88:1);
-      var moving=il>.12;
-      var prevX=playerPos.x,prevZ=playerPos.z;
-      if(moving){
-        var fx=-Math.sin(camYaw),fz=-Math.cos(camYaw);
-        var rx=Math.cos(camYaw),rz=-Math.sin(camYaw);
-        var mx=fx*(-iz)+rx*ix,mz=fz*(-iz)+rz*ix;
-        playerPos.x+=mx*speed*dt;playerPos.z+=mz*speed*dt;
-        player.rotation.y=Math.atan2(mx,mz);
-        var sw=Math.sin(t*10.5)*.6;
-        player.userData.legL.rotation.x=sw;player.userData.legR.rotation.x=-sw;
-        player.userData.armL.rotation.x=-sw;player.userData.armR.rotation.x=sw;
-        stepTimer-=dt;if(stepTimer<=0){stepTimer=.34;sfx('step');}
-      }else{player.userData.legL.rotation.x=0;player.userData.legR.rotation.x=0;player.userData.armL.rotation.x=Math.sin(t*2)*.06;player.userData.armR.rotation.x=-Math.sin(t*2)*.06;}
-      playerPos.x=Math.max(-45,Math.min(45,playerPos.x));
-      playerPos.z=Math.max(-106,Math.min(31,playerPos.z));
-      /* Gate / wall collision: divider walls block outside the gap; locked gates block the gap */
-      BOUNDARIES.forEach(function(b){
-        if((prevZ-b.z)*(playerPos.z-b.z)<0){
-          if(Math.abs(playerPos.x)>b.gap){playerPos.z=prevZ;}
-          else if(playerPos.z<prevZ&&!b.always){
-            var rm=ROOMS[b.north-1];
-            if(!isUnlocked(rm)){playerPos.z=prevZ;
-              var now=Date.now();
-              if(now-S.lockToastAt>2500){S.lockToastAt=now;
-                if(rm.secret&&!S.secretRevealed)toast('🪨 Dinding tebing raksasa menghalangimu! Ada sesuatu yang tersembunyi di dalam bumi di baliknya… Kumpulkan 15 katalog untuk membukanya. ('+discoveredCount()+' / 15)',3200);
-                else toast('🔒 '+rm.name+' terkunci! '+unlockText(rm)+' Rarity di sana: '+rm.rarities+'.',3000);}
-            }
-          }
-        }
-      });
-      player.position.copy(playerPos);player.position.y=Math.abs(Math.sin(t*10.5))*(moving?.06:0)+Math.sin(t*2)*.02;
-      if(carryMesh){carryMesh.position.set(playerPos.x,3.85+Math.sin(t*3.2)*.12,playerPos.z);carryMesh.rotation.y=t*1.6;}
+      updatePlayer(dt,t);updateCaught(dt,t);
       /* Room enter detection + notification */
       var rNow=roomAt(playerPos.z);
       if(rNow!==S.currentRoom){
-        S.currentRoom=rNow;
-        if(rNow>0){var rm2=ROOMS[rNow-1];toast('🚪 Memasuki '+rm2.name+' — Rarity: '+rm2.rarities+' • Penjaga: '+rm2.guardName+' ('+rm2.diff+')',2600);sfx('open');nagSpeed(8000);}
+        S.currentRoom=rNow;W.setMood(rNow);
+        if(rNow>0){var rm2=ROOMS[rNow-1];toast('🚪 '+rm2.masuk,2600);sfx('open');nagSpeed(8000);}
         updateRoomUI();
       }
       if(S.carrying&&playerPos.z>BOUND_Z+1.2)onExtracted();
       /* Pengingat BELI SPEED berkala: tiap ±45 detik selama bermain (tanpa modal terbuka) */
       if(S.speedLevel<MAX_SPEED_LEVEL&&Date.now()-speedNagAt>45000&&!document.querySelector('.modal.open'))nagSpeed(7000);
-      items.forEach(function(it){it.group.position.y=1.05+Math.sin(t*2.2+it.bob)*.14;it.group.rotation.y=t*.9+it.bob;it.ring.rotation.z=t*1.4;});
-      updateActionButton();
       guardians.forEach(function(gd){if(gd.room.id===4&&!S.secretRevealed)return;updateGuardian(gd,dt,t);});
       updateSecretReveal(dt);
-      bots.forEach(function(b){updateBot(b,dt,t);});
-      if(scene.userData.beam)scene.userData.beam.material.emissiveIntensity=1.1+Math.sin(t*3)*.5;
-      if(scene.userData.line)scene.userData.line.material.opacity=.55+Math.sin(t*3)*.25;
-      gateBarriers[4]&&(gateBarriers[4].material.opacity=.22+Math.sin(t*3)*.14);
-      animDeco.forEach(function(d){if(d.spin){d.mesh.rotation.z=t*0.8;}else{d.mesh.position.y=d.baseY+Math.sin(t*1.8+d.ph)*.35;if(d.drift)d.mesh.position.x+=Math.sin(t*.11+d.ph)*.006;}});
-      rainbowFx.forEach(function(rf){rf.traverse(function(o){if(o.userData.rainbow&&o.material&&o.material.color)o.material.color.setHSL((t*.22+(o.userData.hueOff||0))%1,.85,.6);if(o.userData.rainbowRing&&o.material)o.material.color.setHSL((t*.3)%1,.9,.6);});});
-      decorGroup.children.forEach(function(ch,i){if(ch.geometry&&ch.geometry.type==='OctahedronGeometry')ch.rotation.y=t*.7+i;});
+      updateActionButton();
+    }else{
+      player.userData.rig.wave=Math.sin(t*.5)>-.35;player.userData.rig.update(dt,{speed:0,turn:0,carry:false});
+      guardians.forEach(function(gd){if(gd.room.id===1){gd.v=0;gd.face=0;animGuardian(gd,dt,t);}else gd.mesh.visible=false;});
     }
-    var ar=camera.aspect;
-    var camDist=ar<0.75?17.5:(ar<1.1?14.5:11.5),camH=ar<1?9.5:7.2;
-    var offX=Math.sin(camYaw)*camDist,offZ=Math.cos(camYaw)*camDist;
-    var desired=new THREE.Vector3(playerPos.x+offX,camH,playerPos.z+offZ);
-    camera.position.lerp(desired,.08);
-    camera.lookAt(playerPos.x,1.6,playerPos.z);
-    if(reveal.active){var shAmp=reveal.t<1.3?.55:.25;camera.position.x+=(Math.random()-.5)*shAmp;camera.position.y+=(Math.random()-.5)*shAmp*.7;}
+    bots.forEach(function(b){updateBot(b,dt,t);});
+    updateItems(dt,t);
+    updateGuide(dt);
+    updateCamera(dt,t);
+    var vh=innerHeight*renderer.getPixelRatio();
+    W.update(dt,t,playerPos,camera,vh);FX.update(dt,playerPos,S.currentRoom,vh,camera.fov);
+    tickCoins(dt);uiT+=dt;if(uiT>.1){uiT=0;tickBars();}
     try{updateTutorialFrame();}catch(e){}
-  }catch(err){var d=$('err');d.style.display='block';d.textContent='Error: '+err.message;}
+    /* perangkat lemah: bayangan lebih jarang diperbarui, dekorasi jauh disembunyikan lebih awal */
+    renderer.shadowMap.autoUpdate=perf.frame%(perf.q>.8?1:(perf.q>.6?2:3))===0;W.near=perf.q>.8?36:(perf.q>.6?24:14);
+    FX.renderStages(dt);
+  }catch(err){var d=$('err');d.style.display='block';d.textContent='Error: '+err.message;if(window.console)console.error(err);}
   renderer.render(scene,camera);
+}
+function updateItems(dt,t){
+  var best=S.started&&!S.carrying&&!S.extracted?nearestItem():null;
+  items.forEach(function(it){
+    var vis=Math.abs(it.z-playerPos.z)<58;it.group.visible=it.ring.visible=it.ped.visible=vis;if(!vis)return;
+    if(it.pop<1)it.pop=Math.min(1,it.pop+dt*2.2);
+    it.near=V.damp(it.near,it===best?1:0,10,dt);var s=(it.pop<1?Math.max(.01,V.easeOutBack(it.pop)):1);
+    it.group.position.y=1.62+Math.sin(t*2.2+it.bob)*.12+it.near*.15;it.group.rotation.y=t*.9+it.bob;it.group.scale.setScalar(s*(1.05+it.near*(.16+Math.sin(t*9)*.04)));
+    it.ped.scale.setScalar(Math.max(.01,Math.min(1,it.pop*1.6)));it.ring.scale.set(s*(1+it.near*.25),s,s*(1+it.near*.25));
+  });
+  stands.forEach(function(st,i){if(!st.item)return;st.pop=Math.min(1,(st.pop||0)+dt*1.8);st.item.rotation.y=t*.7+i;st.item.position.y=2.25+Math.sin(t*1.7+i)*.07;st.item.scale.setScalar(Math.max(.01,V.easeOutBack(st.pop)*1.05));});
+  for(var i=flyers.length-1;i>=0;i--){var f=flyers[i];f.t+=dt*1.15;if(f.t>=1){scene.remove(f.m);flyers.splice(i,1);continue;}f.m.position.set(f.x,f.y+Math.sin(f.t*Math.PI*.75)*2.2,f.z);f.m.rotation.y+=dt*(6+f.t*16);f.m.scale.setScalar(1.08*(f.t<.7?1+f.t*.5:Math.max(.01,(1-f.t)/.3*1.35)));if(Math.random()<.5)FX.sparkle(f.m.position.x,f.m.position.y,f.m.position.z,0xffe08a,1,2);}
+}
+/* Panah hijau di lantai: arah pulang ke Zona Aman selama membawa barang */
+function updateGuide(dt){
+  var u=guideArrow.material.uniforms.uA,on=!!S.carrying;u.value=V.damp(u.value,on?.95:0,8,dt);guideArrow.visible=u.value>.02;if(!on)return;
+  var gx=0,gz=BOUND_Z+1;for(var i=BOUNDARIES.length-1;i>=0;i--){var b=BOUNDARIES[i];if(playerPos.z<b.z-.5){gz=b.z+1;break;}}
+  var a=Math.atan2(gx-playerPos.x,gz-playerPos.z);guideArrow.rotation.y=V.dampAng(guideArrow.rotation.y,a,9,dt);
+  guideArrow.position.x=playerPos.x+Math.sin(guideArrow.rotation.y)*1.5;guideArrow.position.z=playerPos.z+Math.cos(guideArrow.rotation.y)*1.5;
+}
+function tickBars(){
+  if(!S.carrying)return;var p=$('carryProg');if(p)p.style.transform='scaleX('+V.clamp((playerPos.z-carryStartZ)/Math.max(1,BOUND_Z+1.2-carryStartZ),0,1).toFixed(3)+')';
+  var gd=guardianOf(S.carrying.room);if(gd){var d=Math.hypot(gd.mesh.position.x-playerPos.x,gd.mesh.position.z-playerPos.z);$('chaseDist').style.transform='scaleX('+V.clamp(1-(d-1.7)/24,.04,1).toFixed(3)+')';$('vignette').style.opacity=V.clamp(1.15-d/22,.3,1).toFixed(2);}
 }
 /* ============ FIRST-TIME INTERACTIVE TUTORIAL ============
    Pemain baru dipandu langkah demi langkah DI DALAM game: panah animasi + ring
@@ -1230,25 +1001,25 @@ var tutActive=false,tutStep=-1,tutMoveStart=null,tutPickupPos=null,tutGuardAt=0;
 function tutIsDone(){try{return localStorage.getItem(TUT_KEY)==='1';}catch(e){return !!window.__tutDoneMem;}}
 function tutMarkDone(){try{localStorage.setItem(TUT_KEY,'1');}catch(e){}window.__tutDoneMem=true;}
 var TUT_STEPS=[
- {title:'👋 Ayo Bergerak!',text:'Seret layar ke segala arah untuk berjalan (di keyboard: WASD / tombol panah). Coba gerak sekarang!'},
- {title:'🎯 Itu Item Lebaran!',text:'Ikuti panah kuning ke item yang bersinar di Ruangan Pemula. Item Lebaran seperti itu bisa kamu curi!'},
- {title:'🖐️ Ambil Itemnya!',text:'Dekati itemnya — tombol AMBIL akan muncul di sebelah avatarmu. Tekan tombol itu untuk mencurinya.'},
- {title:'👹 Awas, Penjaga Jahat!',text:'Ketahuan! Penjaga ruangan sedang mengejarmu — kalau tertangkap, barangmu jatuh. Lari menjauh sekarang!'},
- {title:'🏠 Kabur ke Zona Aman!',text:'Ikuti panah ke gerbang hijau Zona Aman dan lewati garisnya. Penjaga tidak bisa masuk ke zona aman!'},
- {title:'🎁 Hadiah Langsung Terbuka!',text:'Selamat, barangmu aman! Hadiah langsung terbuka otomatis di Zona Aman — tekan tombol KOLEKSI untuk mengambil koin + koleksinya.'}
+ {title:'Ayo Jalan!',text:'Geser jari di layar buat jalan. Kalau pakai keyboard, tekan WASD atau tombol panah.'},
+ {title:'Itu Barangnya!',text:'Ikuti panah kuning ke barang yang bersinar.'},
+ {title:'Ambil!',text:'Dekati barangnya, lalu tekan tombol AMBIL.'},
+ {title:'Ketahuan, Lari!',text:'Penjaga ngejar kamu! Kalau ketangkap, barangnya jatuh.'},
+ {title:'Balik ke Zona Aman!',text:'Lari lewat gerbang hijau. Penjaga nggak bisa masuk ke sana.'},
+ {title:'Kamu Lolos!',text:'Hadiahnya terbuka sendiri. Tekan KOLEKSI buat ambil koinnya.'}
 ];
 function startTutorial(){
   tutActive=true;tutStep=-1;tutMoveStart=playerPos.clone();tutPickupPos=null;
   document.body.classList.add('tut-on');
   $('tutUI').classList.add('on');
   setTutStep(0);
-  toast('🎓 Tutorial dimulai — ikuti panah kuningnya ya!',2600);
+  toast('🎓 Ikuti panah kuningnya, ya!',2600);
 }
 function setTutStep(n){
   tutStep=n;
   var st=TUT_STEPS[n];if(!st)return;
-  $('tutStepLabel').textContent='TUTORIAL • LANGKAH '+(n+1)+' / '+TUT_STEPS.length;
-  $('tutTitle').textContent=st.title;
+  $('tutStepLabel').textContent='Tutorial, langkah '+(n+1)+' / '+TUT_STEPS.length;
+  $('tutTitle').textContent=st.title;$('tutImg').src=n===3?FX.guard(1):FX.icon(['shoe','lantern','ketupat','','home','giftbox'][n]);
   $('tutText').textContent=st.text;
   var dots=$('tutDots');dots.querySelectorAll('.td').forEach(function(d){d.remove();});
   for(var i=0;i<TUT_STEPS.length;i++){var d=document.createElement('span');d.className='td'+(i<n?' done':(i===n?' cur':''));dots.insertBefore(d,$('tutSkip'));}
@@ -1260,8 +1031,8 @@ function endTutorial(skipped){
   document.body.classList.remove('tut-on');
   $('tutUI').classList.remove('on');
   tutMarkDone();
-  if(skipped){toast('⏭ Tutorial dilewati. Selamat bermain!',2400);showSpeedAlert(9000);}
-  else{sfx('fanfare');$('tutDone').classList.add('on');}
+  if(skipped){toast('⏭ Oke, tutorialnya dilewati. Selamat main!',2400);showSpeedAlert(9000);}
+  else{sfx('fanfare');$('tutDone').classList.add('on');FX.setHuman(FX.stage($('tutStage')),S.outfit);player.userData.rig.celebrate(1.5);}
 }
 $('tutSkip').addEventListener('click',function(){if(tutActive)endTutorial(true);});
 $('btnTutDone').addEventListener('click',function(){$('tutDone').classList.remove('on');ac();sfx('coin');});
@@ -1271,7 +1042,7 @@ function tutNearestItem(){
   return best;
 }
 function tutProject(x,y,z){
-  var v=new THREE.Vector3(x,y,z);v.project(camera);
+  camera.updateMatrixWorld();var v=new THREE.Vector3(x,y,z);v.project(camera);
   if(v.z>1)return null;
   return {x:(v.x*.5+.5)*innerWidth,y:(-v.y*.5+.5)*innerHeight};
 }
@@ -1305,14 +1076,15 @@ function updateTutorialFrame(){
     if(!S.extracted&&!$('openModal').classList.contains('open')){endTutorial(false);return;}
   }
   /* --- posisikan panah + ring highlight mengikuti target langkah ini --- */
+  if(cam.intro>0){tutPlace(null);return;}
   if(tutStep===0){
-    tutPlace(tutProject(playerPos.x,4.1,playerPos.z),96);
+    tutPlace(tutProject(playerPos.x,2.1,playerPos.z),150);
   }else if(tutStep===1||tutStep===2){
     var it=tutNearestItem();
-    if(it)tutPlace(tutProject(it.x,1.15,it.z),92);else tutPlace(null);
+    if(it)tutPlace(tutProject(it.x,1.7,it.z),92);else tutPlace(null);
   }else if(tutStep===3){
     var gd=guardianOf(S.carrying?S.carrying.room:1);
-    if(gd)tutPlace(tutProject(gd.mesh.position.x,5.6*(gd.mesh.scale.x||1),gd.mesh.position.z),110);else tutPlace(null);
+    if(gd)tutPlace(tutProject(gd.mesh.position.x,gd.height+.6,gd.mesh.position.z),110);else tutPlace(null);
   }else if(tutStep===4){
     tutPlace(tutProject(0,3.2,BOUND_Z),120);
   }else if(tutStep===5){
@@ -1322,13 +1094,22 @@ function updateTutorialFrame(){
   }
 }
 /* ============ BOOT ============ */
-try{
-  loadProgress();
-  buildWorld();clock=new THREE.Clock();
-  if(S.secretRevealed){if(secretGroup)secretGroup.visible=true;if(secretCover)secretCover.visible=false;}
-  if(S.outfit>0)setOutfit(S.outfit);
-  if(S.muted){var sw0=document.querySelector('#btnSound .snd-waves');if(sw0)sw0.style.display='none';$('btnSound').style.opacity=.55;}
-  refreshStands();refreshGates();
-  document.getElementById('colProg').textContent=discoveredCount()+' / '+TOTAL;
-  updateHUD();refreshSaveInfo();animate();
-}catch(err){var d=$('err');d.style.display='block';d.textContent='Gagal memuat 3D: '+err.message;}
+function boot(){
+  try{
+    loadProgress();
+    buildWorld();
+    if(S.secretRevealed){secretGroup.visible=true;secretCover.visible=false;}
+    if(S.outfit>0)setOutfit(S.outfit);
+    paintSound();
+    refreshStands();refreshGates(true);
+    FX.fillIcons();$('badgeImg').src=FX.portrait(S.outfit);
+    updateHUD();refreshSaveInfo();
+    renderer.compile(scene,camera);
+    requestAnimationFrame(animate);
+    document.body.classList.add('ready');
+    /* potret penjaga disiapkan di sela waktu senggang supaya kejaran pertama tidak tersendat */
+    [1,2,3,4].forEach(function(id,i){setTimeout(function(){FX.guard(id);},900+i*500);});
+  }catch(err){document.body.classList.add('ready');var d=$('err');d.style.display='block';d.textContent='Gagal memuat 3D: '+err.message;if(window.console)console.error(err);}
+}
+/* beri browser kesempatan menampilkan layar muat dulu sebelum dunia dibangun */
+setTimeout(boot,60);
