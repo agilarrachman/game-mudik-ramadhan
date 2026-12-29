@@ -59,10 +59,6 @@ body {
   pointer-events: none;
 }
 
-/* ==========================================================================
-   OVERLAYS & CREAM POPUP PANELS (UI KIT)
-   ========================================================================== */
-
 .screen-overlay {
   position: absolute;
   inset: 0;
@@ -200,7 +196,6 @@ body {
   justify-content: center;
   background: var(--ui-red);
   border: 3px solid #3D231B;
-  box-shadow: none;
   cursor: pointer;
   pointer-events: auto;
   z-index: 10;
@@ -214,7 +209,6 @@ body {
 .panel-close-btn:active {
   background: var(--ui-red-dark);
   transform: scale(0.97);
-  box-shadow: none;
 }
 
 .panel-close-btn svg {
@@ -237,10 +231,6 @@ body {
   padding: 12px;
 }
 
-/* ==========================================================================
-   BUTTONS & BADGES (Glossy Pill, 3D Bottom Lip, 3px Press)
-   ========================================================================== */
-
 .arcade-btn {
   position: relative;
   display: inline-flex;
@@ -258,7 +248,6 @@ body {
   background: var(--ui-yellow);
   border: 3px solid #3D231B;
   border-radius: var(--radius-pill);
-  box-shadow: none;
   cursor: pointer;
   pointer-events: auto;
   overflow: visible;
@@ -279,14 +268,12 @@ body {
   background: var(--ui-yellow-dark);
   transform: scale(0.97);
   transition: transform 0.05s ease, background-color 0.05s ease;
-  box-shadow: none;
 }
 
 .arcade-btn:disabled {
   cursor: not-allowed;
   filter: grayscale(0.6) brightness(0.85);
   opacity: 0.72;
-  box-shadow: none;
 }
 
 .arcade-btn.btn-primary,
@@ -299,46 +286,38 @@ body {
 
 .arcade-btn.btn-primary {
   background: var(--ui-green);
-  box-shadow: none;
 }
 
 .arcade-btn.btn-primary:hover:not(:disabled),
 .arcade-btn.btn-primary:active:not(:disabled) {
   background: var(--ui-green-dark);
-  box-shadow: none;
 }
 
 .arcade-btn.btn-secondary {
   background: var(--ui-blue);
-  box-shadow: none;
 }
 
 .arcade-btn.btn-secondary:hover:not(:disabled),
 .arcade-btn.btn-secondary:active:not(:disabled) {
   background: var(--ui-blue-dark);
-  box-shadow: none;
 }
 
 .arcade-btn.btn-danger {
   background: var(--ui-red);
-  box-shadow: none;
 }
 
 .arcade-btn.btn-danger:hover:not(:disabled),
 .arcade-btn.btn-danger:active:not(:disabled) {
   background: var(--ui-red-dark);
-  box-shadow: none;
 }
 
 .arcade-btn.btn-muted {
   background: var(--ui-gray);
-  box-shadow: none;
 }
 
 .arcade-btn.btn-muted:hover:not(:disabled),
 .arcade-btn.btn-muted:active:not(:disabled) {
   background: var(--ui-gray-dark);
-  box-shadow: none;
 }
 
 .arcade-btn.btn-icon {
@@ -409,10 +388,6 @@ body {
   background: var(--ui-blue);
   box-shadow: none;
 }
-
-/* ==========================================================================
-   MAIN MENU
-   ========================================================================== */
 
 .menu-decor {
   position: absolute;
@@ -498,7 +473,6 @@ body {
   object-fit: contain;
 }
 
-/* Left-anchored village cluster: tree, house, warung, gerobak */
 .village-tree-left {
   left: clamp(4px, 1vw, 18px);
   bottom: clamp(24px, 4.4vh, 52px);
@@ -527,7 +501,6 @@ body {
   z-index: 3;
 }
 
-/* Right-anchored village cluster: tree, mosque, bedug */
 .village-tree-right {
   right: clamp(4px, 1vw, 18px);
   bottom: clamp(24px, 4.4vh, 52px);
@@ -795,9 +768,6 @@ body {
   color: var(--ui-brown-deep);
   -webkit-text-stroke: 8px var(--ui-brown-deep);
   paint-order: stroke fill;
-  text-shadow:
-    0 6px 0 var(--ui-brown-deep),
-    0 12px 22px rgba(8, 12, 28, 0.65);
 }
 
 .logo-top-fill {
@@ -1090,7 +1060,6 @@ body {
   background: var(--ui-cream-light);
   border: 2.5px solid #3D231B;
   border-radius: var(--radius-pill);
-  box-shadow: none;
   transition: transform 0.1s ease, background-color 0.1s ease;
 }
 
@@ -1362,10 +1331,6 @@ body {
   }
 }
 
-/* ==========================================================================
-   GAMEPLAY HUD (Cream Pills + Protruding Left Icons + Glossy Cyan Progress)
-   ========================================================================== */
-
 .hud-container {
   position: absolute;
   inset: 0;
@@ -1434,7 +1399,7 @@ body {
 }
 
 .hud-label {
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1444,7 +1409,7 @@ body {
 
 .hud-value {
   font-family: var(--font-display);
-  font-size: 1.18rem;
+  font-size: 1.34rem;
   font-weight: 800;
   color: var(--ui-brown-deep);
   line-height: 1.1;
@@ -1537,22 +1502,29 @@ body {
 @media (orientation: portrait),
 (max-width: 640px) {
   .hud-top-left {
-    top: max(10px, env(safe-area-inset-top));
-    left: max(10px, calc(env(safe-area-inset-left) + 6px));
+    top: max(20px, calc(env(safe-area-inset-top) + 10px));
+    left: max(10px, env(safe-area-inset-left));
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
-    max-width: calc(100% - 102px);
+    width: min(300px, calc(100% - 104px));
   }
 
   .hud-pill {
     min-width: 0;
-    min-height: 30px;
-    padding: 2px 8px 2px 20px;
+    height: 48px;
+    padding: 11px 2px 4px;
+    align-items: center;
+    border-radius: 16px;
+    text-align: center;
   }
 
   .hud-pill-icon {
+    left: 50%;
+    top: 0;
     width: 24px;
     height: 24px;
-    left: -6px;
+    transform: translate(-50%, -55%);
   }
 
   .hud-pill-icon svg {
@@ -1561,15 +1533,16 @@ body {
   }
 
   .hud-label {
-    font-size: 0.52rem;
+    font-size: 0.66rem;
   }
 
   .hud-value {
-    font-size: 0.82rem;
+    font-size: 1.02rem;
+    font-variant-numeric: tabular-nums;
   }
 
   .hud-top-right {
-    top: max(10px, env(safe-area-inset-top));
+    top: calc(max(20px, calc(env(safe-area-inset-top) + 10px)) + 6px);
     right: max(10px, env(safe-area-inset-right));
     flex-direction: column-reverse;
     align-items: flex-end;
@@ -1674,10 +1647,6 @@ body {
   z-index: 20;
 }
 
-/* ==========================================================================
-   SETTINGS, STATS, HOW TO PLAY & CATALOG POPUPS
-   ========================================================================== */
-
 .settings-list {
   width: 100%;
   display: flex;
@@ -1740,7 +1709,6 @@ body {
   cursor: pointer;
 }
 
-/* Chunky ON/OFF Toggle with large circular knob */
 .setting-row input[type="checkbox"] {
   -webkit-appearance: none;
   appearance: none;
@@ -1853,7 +1821,8 @@ body {
   max-height: calc(100dvh - 56px);
 }
 
-.howto-panel {
+.menu-card.howto-panel {
+  width: min(400px, 90vw);
   height: auto;
 }
 
@@ -2029,6 +1998,17 @@ body {
   min-height: 48px;
 }
 
+@media (max-width: 380px) {
+  .hud-label {
+    font-size: 0.6rem;
+    letter-spacing: 0;
+  }
+
+  .hud-value {
+    font-size: clamp(0.84rem, 4.4vw, 0.98rem);
+  }
+}
+
 .howto-actions .btn-primary {
   min-width: 180px;
 }
@@ -2041,7 +2021,7 @@ body {
   }
 
   .menu-card.howto-panel {
-    width: min(440px, 94vw);
+    width: min(360px, 86vw);
   }
 
   .panel-paper {
@@ -2163,4 +2143,111 @@ body {
   .btn-play-hero::after {
     animation: none !important;
   }
+}
+
+.arcade-btn,
+.panel-close-btn,
+.menu-link,
+.tutorial-skip {
+  --lip: var(--ui-yellow-lip);
+  --lip-size: 6px;
+  box-shadow:
+    inset 0 calc(var(--lip-size) * -1) 0 var(--lip),
+    0 3px 0 var(--ui-brown-deep);
+}
+
+.arcade-btn.btn-primary {
+  --lip: var(--ui-green-lip);
+}
+
+.arcade-btn.btn-secondary {
+  --lip: var(--ui-blue-lip);
+}
+
+.arcade-btn.btn-danger,
+.panel-close-btn {
+  --lip: var(--ui-red-lip);
+}
+
+.arcade-btn.btn-muted {
+  --lip: var(--ui-gray-lip);
+}
+
+.menu-link,
+.tutorial-skip {
+  --lip: var(--ui-cream-lip);
+}
+
+.arcade-btn:not(.btn-icon) {
+  padding-bottom: 14px;
+}
+
+.arcade-btn.btn-icon,
+.panel-close-btn {
+  --lip-size: 5px;
+}
+
+.hud-container .arcade-btn.btn-icon,
+.arcade-btn.btn-icon {
+  padding-bottom: 9px;
+}
+
+.arcade-btn:active:not(:disabled),
+.panel-close-btn:active,
+.menu-link:active,
+.tutorial-skip:active {
+  --lip-size: 2px;
+  translate: 0 3px;
+  box-shadow:
+    inset 0 calc(var(--lip-size) * -1) 0 var(--lip),
+    0 0 0 var(--ui-brown-deep);
+}
+
+.menu-overlay .menu-actions {
+  width: min(320px, 100%);
+  margin-inline: auto;
+}
+
+.menu-overlay .arcade-btn.btn-play-hero {
+  min-height: 50px;
+  padding: 4px 24px 10px;
+  font-size: 1.3rem;
+}
+
+.menu-overlay .arcade-btn.btn-menu-sec {
+  --lip-size: 5px;
+  min-height: 40px;
+  padding: 3px 12px 8px;
+  font-size: 0.9rem;
+}
+
+.menu-overlay .menu-link {
+  --lip-size: 4px;
+  height: 38px;
+  min-height: 38px;
+  padding: 2px 12px 6px;
+  font-size: 0.86rem;
+}
+
+.arcade-panel .arcade-btn:not(.btn-icon):not(.btn-play-hero):not(.btn-menu-sec) {
+  --lip-size: 4px;
+  align-self: stretch;
+  width: 100%;
+  min-height: 40px;
+  padding: 3px 18px 7px;
+  font-size: 0.92rem;
+}
+
+.arcade-panel .panel-close-btn {
+  --lip-size: 4px;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  padding-bottom: 4px;
+}
+
+.arcade-panel .panel-close-btn svg {
+  width: 16px;
+  height: 16px;
 }

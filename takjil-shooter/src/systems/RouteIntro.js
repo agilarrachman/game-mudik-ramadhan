@@ -225,30 +225,20 @@ export class RouteIntro {
         const height = 38;
         const radius = height / 2;
 
+        const dpr = Math.min(window.devicePixelRatio || 1, GAME_CONFIG.maxDpr);
+        const zoom = Math.max(1, 15 / ((20 * ctx.getTransform().a) / dpr));
+
         ctx.translate(x, y);
-        ctx.scale(easeOutBack(local), easeOutBack(local));
+        ctx.scale(easeOutBack(local) * zoom, easeOutBack(local) * zoom);
         ctx.globalAlpha *= local;
 
-        // 3D bottom lip
-        ctx.fillStyle = fill === UI_TOKENS.colors.green ? UI_TOKENS.colors.greenDark : UI_TOKENS.colors.redDark;
-        ctx.beginPath();
-        ctx.roundRect(-width / 2, -height / 2 + 4, width, height, radius);
-        ctx.fill();
-
-        // Pill body
         ctx.fillStyle = fill;
-        ctx.strokeStyle = UI_TOKENS.colors.white;
+        ctx.strokeStyle = '#3D231B';
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.roundRect(-width / 2, -height / 2, width, height, radius);
         ctx.fill();
         ctx.stroke();
-
-        // Top gloss highlight
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
-        ctx.beginPath();
-        ctx.roundRect(-width / 2 + 8, -height / 2 + 4, width - 16, height * 0.36, radius);
-        ctx.fill();
 
         ctx.fillStyle = UI_TOKENS.colors.white;
         ctx.fillText(text, 0, 1);

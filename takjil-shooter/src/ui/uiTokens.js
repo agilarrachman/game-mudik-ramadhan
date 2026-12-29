@@ -1,9 +1,5 @@
-/**
- * Shared UI Kit tokens for Canvas 2D HUD elements (popups, route tags)
- * so Canvas 2D matches styles/tokens.css.
- */
 export const UI_TOKENS = {
-  fontFamily: '"Baloo 2", "Segoe UI", sans-serif',
+  fontFamily: '"Fredoka", "Segoe UI", sans-serif',
   colors: {
     green: '#4CC417',
     greenDark: '#34960C',
@@ -21,13 +17,6 @@ export const UI_TOKENS = {
   },
 };
 
-/**
- * Custom Ramadan SVG icons (self-authored) for HUD & UI Kit components.
- * - ketupat: Skor
- * - hilal: Rekor / Bonus / Suara
- * - lentera: Nyawa / Gerbang
- * - bedug: Waktu
- */
 export const RAMADAN_ICONS = {
   ketupat: `
     <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">

@@ -1,5 +1,4 @@
 :root {
-  /* Core UI Kit Palette */
   --ui-green: #4CC417;
   --ui-green-light: #7BE635;
   --ui-green-dark: #34960C;
@@ -38,7 +37,6 @@
   --ui-brown-dark: #5C392E;
   --ui-brown-deep: #3D231B;
 
-  /* Night Backdrop & Compatibility Aliases */
   --night-deep: #0E1530;
   --night-mid: #1A254B;
   --night-horizon: #29386B;
@@ -63,19 +61,16 @@
   --wood-deep: var(--ui-cream-dark);
   --path-edge: var(--ui-brown);
 
-  /* Radii */
   --radius-sm: 14px;
   --radius-md: 20px;
   --radius-lg: 28px;
   --radius-xl: 32px;
   --radius-pill: 999px;
 
-  /* Shadows & 3D Depth (Flat 2D mode) */
   --shadow-soft: none;
   --shadow-panel: none;
   --shadow-pill-hud: none;
 
-  /* Typography */
-  --font-display: 'Baloo 2', 'Segoe UI', sans-serif;
-  --font-body: 'Baloo 2', 'Segoe UI', sans-serif;
+  --font-display: 'Fredoka', 'Segoe UI', sans-serif;
+  --font-body: 'Fredoka', 'Segoe UI', sans-serif;
 }

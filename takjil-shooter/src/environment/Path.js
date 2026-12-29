@@ -112,15 +112,11 @@ export class Path {
     this.tunnels = defs.map((def) => {
       const startDist = def.startRatio * this.totalLength;
       const endDist = def.endRatio * this.totalLength;
-      const midDist = (startDist + endDist) * 0.5;
-      this.getPointAtDistance(midDist, this._scratch);
       return {
         type: def.type,
         startDist,
         endDist,
-        x: this._scratch.x,
-        y: this._scratch.y,
-        angle: Math.atan2(this._scratch.ty, this._scratch.tx),
+        midDist: (startDist + endDist) * 0.5,
         length: endDist - startDist,
       };
     });
@@ -355,29 +351,77 @@ export class Path {
 
   drawTunnels(ctx, spriteCache) {
     const ps = GAME_CONFIG.layout.pathScale;
+    const resolution = ctx.getTransform().a;
+
     for (let i = 0; i < this.tunnels.length; i++) {
       const t = this.tunnels[i];
       const sprite = spriteCache.get(`tunnel_${t.type}`);
       if (!sprite) continue;
 
-      const drawWidth = Math.max(sprite.width * ps, t.length + 24 * ps);
-      const drawHeight = sprite.height * ps;
-      const pad = sprite.pad || 0;
-      const padX = pad * (drawWidth / sprite.width);
-      const padY = pad * (drawHeight / sprite.height);
+      if (t.cache?.source !== sprite.canvas || t.cache.resolution !== resolution) {
+        t.cache = this._bendSprite(sprite, t, ps, resolution);
+      }
 
+      const { canvas, x, y, width, height } = t.cache;
       ctx.save();
-      ctx.translate(t.x, t.y);
-      ctx.rotate(t.angle);
-      ctx.drawImage(
-        sprite.canvas,
-        -drawWidth * 0.5 - padX,
-        -drawHeight * 0.5 - padY,
-        drawWidth + padX * 2,
-        drawHeight + padY * 2
-      );
+      ctx.shadowColor = 'rgba(72, 42, 30, 0.28)';
+      ctx.shadowBlur = 10 * resolution;
+      ctx.shadowOffsetX = 6 * resolution;
+      ctx.shadowOffsetY = 8 * resolution;
+      ctx.drawImage(canvas, x, y, width, height);
       ctx.restore();
     }
+  }
+
+  _bendSprite(sprite, tunnel, ps, resolution) {
+    const slices = 64;
+    const length = Math.max(sprite.width * ps, tunnel.length + 24 * ps);
+    const thickness = sprite.height * ps;
+    const pad = sprite.pad || 0;
+    const fullLength = length + pad * 2 * (length / sprite.width);
+    const fullThickness = thickness + pad * 2 * (thickness / sprite.height);
+    const sliceLength = fullLength / slices;
+    const sourceWidth = sprite.canvas.width / slices;
+    const overlap = 1.5 * ps;
+    const points = Array.from({ length: slices }, (_, i) =>
+      this.getPointAtDistance(tunnel.midDist - fullLength / 2 + (i + 0.5) * sliceLength, {})
+    );
+
+    const margin = fullThickness / 2 + sliceLength;
+    const x = Math.min(...points.map((p) => p.x)) - margin;
+    const y = Math.min(...points.map((p) => p.y)) - margin;
+    const width = Math.max(...points.map((p) => p.x)) + margin - x;
+    const height = Math.max(...points.map((p) => p.y)) + margin - y;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(width * resolution);
+    canvas.height = Math.ceil(height * resolution);
+    const layer = canvas.getContext('2d');
+    layer.scale(resolution, resolution);
+    layer.translate(-x, -y);
+
+    points.forEach((point, i) => {
+      const sx = i * sourceWidth;
+      const sw = Math.min(sourceWidth * (1 + overlap / sliceLength), sprite.canvas.width - sx);
+
+      layer.save();
+      layer.translate(point.x, point.y);
+      layer.rotate(Math.atan2(point.ty, point.tx));
+      layer.drawImage(
+        sprite.canvas,
+        sx,
+        0,
+        sw,
+        sprite.canvas.height,
+        -sliceLength / 2,
+        -fullThickness / 2,
+        (sw / sourceWidth) * sliceLength,
+        fullThickness
+      );
+      layer.restore();
+    });
+
+    return { canvas, x, y, width, height, resolution, source: sprite.canvas };
   }
 
   _tracePath(ctx) {

@@ -163,11 +163,11 @@ export class EffectsManager {
       pop.active = true;
       pop.x = x;
       pop.y = y;
-      pop.vy = -46;
+      pop.vy = -36;
       pop.text = text;
       pop.color = color;
       pop.life = 0;
-      pop.maxLife = 0.78;
+      pop.maxLife = 1.2;
       pop.scale = scale;
       return;
     }
@@ -332,19 +332,27 @@ export class EffectsManager {
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 4.5;
     ctx.strokeStyle = UI_TOKENS.colors.brownDeep;
-    let lastScale = -1;
+    ctx.lineJoin = 'round';
+    const transform = ctx.getTransform();
+    const dpr = Math.min(window.devicePixelRatio || 1, GAME_CONFIG.maxDpr);
+    const baseSize = Math.max(23, 18 / (transform.a / dpr));
+    const left = -transform.e / transform.a;
+    const right = (ctx.canvas.width - transform.e) / transform.a;
+
     for (let i = 0; i < this.popups.length; i++) {
       const pop = this.popups[i];
       if (!pop.active) continue;
       const t = pop.life / pop.maxLife;
+      const size = baseSize * pop.scale;
       ctx.globalAlpha = t > 0.7 ? (1 - t) / 0.3 : 1;
-      if (pop.scale !== lastScale) {
-        lastScale = pop.scale;
-        ctx.font = `800 ${Math.round(23 * pop.scale)}px ${UI_TOKENS.fontFamily}`;
-      }
-      ctx.strokeText(pop.text, pop.x, pop.y);
+      ctx.font = `800 ${Math.round(size)}px ${UI_TOKENS.fontFamily}`;
+      ctx.lineWidth = size * 0.22;
+
+      const half = ctx.measureText(pop.text).width / 2 + ctx.lineWidth;
+      const x = Math.max(left + half, Math.min(right - half, pop.x));
+      ctx.strokeText(pop.text, x, pop.y);
       ctx.fillStyle = pop.color;
-      ctx.fillText(pop.text, pop.x, pop.y);
+      ctx.fillText(pop.text, x, pop.y);
     }
     ctx.restore();
   }
