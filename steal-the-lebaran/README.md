@@ -5,6 +5,72 @@ terjaga, kabur dari **Penjaga Jahat** (monster golem batu bersayap), sampai ke
 Safe Zone, lalu buka hadiah. Versi ini hasil split file dari export artifact
 terbaru — lihat riwayat perubahan di bawah untuk apa yang berubah di tiap ronde.
 
+## Perubahan 2026-12-29 (v32: kata-kata notifikasi dan warna judul)
+
+- **Notifikasi, tutorial, dan teks jendela** ditulis ulang jadi pendek dan santai.
+  Pesan masuk ruangan sekarang beda tiap ruangan (`masuk` di `ROOMS`), dan pesan
+  pintu terkunci menyebut sisa barang yang dibutuhkan ("Kurang 1 barang lagi!").
+- **Judul Steal the Lebaran** tidak lagi ungu: garis tepi kayu cokelat, garis
+  kuningan, huruf krem dan emas, sama dengan papan kayu di UI lain.
+- `index.html` memanggil CSS dan JS dengan `?v=32` supaya browser tidak memakai
+  file lama. Naikkan angkanya setiap kali CSS atau JS berubah.
+
+## Perubahan 2026-12-29 (v31: huruf judul baru dan UI HP dikecilkan)
+
+Hanya tampilan yang berubah; aturan main dan simpanan progres tetap sama.
+
+- **Tingkat kesulitan ruangan** (Mudah, Sedang, dst. beserta bintangnya) tidak lagi
+  ditampilkan, baik di pesan masuk ruangan maupun di jendela Ruangan.
+- **Font judul** memakai Titan One: huruf gembung dengan garis tepi tebal. Judul di
+  layar awal digambar sebagai SVG berlapis di `index.html`. Teks kecil tetap Poppins.
+- **UI HP** (lebar sampai 760px, atau tinggi sampai 480px saat mendatar) dibuat
+  ringkas: HUD, dock, pesan, peringatan penjaga, bar bawaan, kartu tutorial, dan
+  tombol AMBIL mengecil dan menepi ke atas atau bawah layar, sehingga jalan di
+  sekitar pemain tetap terlihat.
+
+## Perubahan 2026-12-29 (v30: UI papan kayu dan animasi buka hadiah baru)
+
+Dunia 3D dan aturan main tidak berubah. Yang diganti adalah semua UI di atasnya.
+
+- **Papan, kertas, kain, tombol** — semua jendela, peringatan, tombol, HUD, dan dock
+  memakai papan kayu bersiku kuningan, kertas bertepi potong, kain judul bertumpal
+  batik, dan tombol ukir. Semuanya SVG dari kode di `js/visual/papan.js`.
+- **Beda tiap rarity** — relung hadiah, warna papan, dan bingkai kartu katalog
+  berbeda untuk Basic, Rare, Legendary, dan Secret.
+- **Animasi buka hadiah** (`js/visual/opening.js`) — kotak hantaran jatuh, bergoyang
+  makin kencang sambil dikelilingi sinar, tutupnya terlempar, lalu barang melompat
+  keluar dan terus bergoyang. Ketuk barangnya untuk menggoyangkannya. Cahaya
+  digambar di dalam relung, jadi tidak keluar dari papan. Lama animasi menjadi
+  2,13 detik (sebelumnya 1,4 detik).
+- **Font** — judul memakai Rakkas, teks kecil memakai Poppins.
+- **Papan nama 3D** di gerbang dan di atas penjaga ikut bergaya kayu; model nastar
+  disamakan dengan gambar katalognya.
+
+## Perubahan 2026-12-29 (v29: tampilan 3D dan UI dibuat ulang, gerak dihaluskan)
+
+Yang diganti hanya **tampilan dan rasa gerak**. Aturan main (ruangan, syarat buka,
+peluang hadiah, harga speed, 20 katalog, kecepatan penjaga) tidak diubah, dan
+progres lama di browser tetap terbaca.
+
+- **Ruangan** — Zona Aman (plaza masjid) dan 4 ruangan punya tema, gerbang, papan
+  nama, dekorasi, dan cahaya sendiri: taman, istana biru, istana emas, dan
+  galaksi ungu. Semua model dibuat dari kode, tanpa file 3D dari luar.
+- **Pemain** — 6 character 3D (Santri Cilik, Hijab Anggun, Koko Biru, Hijab Pink,
+  Puffer Hitam, Koko Hijau Emas) dengan animasi diam, lari, membawa barang,
+  mengambil, tertangkap, dan senang. Simpanan lama dengan 4 character diarahkan
+  otomatis ke padanannya (`outfitSet:2` di `loadProgress()`).
+- **Penjaga** — 4 monster 3D berbeda dengan animasi patroli, kaget, mengejar, dan
+  menyerang.
+- **Barang** — 10 barang × mutasinya menjadi model 3D, dipakai juga untuk ikon
+  tombol dan pratinjau yang bisa diputar.
+- **UI** — HUD, dock, katalog (siluet untuk yang belum ditemukan), detail, toko
+  speed, markas, character, hadiah, tutorial, dan layar tamat dibuat ulang untuk
+  desktop, HP tegak, dan HP mendatar.
+- **Lebih mulus** — gerak pemain, penjaga, dan kamera memakai peredam yang tidak
+  bergantung FPS; dinding yang menutupi pemain menjadi tembus pandang; model
+  digabung supaya draw call turun jauh; resolusi turun sendiri bila perangkat
+  tidak kuat (`perf` di `js/game.js`).
+
 ## Perubahan 2026-12-02 (v28: mekanik sprint Shift dihapus sepenuhnya)
 
 - **Mekanik sprint Shift dihapus total dari `js/game.js`.**
@@ -1129,43 +1195,46 @@ steal-the-lebaran/
 │   └── style.css     # semua tampilan (warna, tombol, dock, modal)
 ├── js/
 │   ├── three.min.js  # bundle Three.js r186 (lokal, dari export)
-│   └── game.js       # semua logika game (ruangan, guardian, hadiah, outfit)
+│   ├── game.js       # aturan main, UI, kontrol, kamera, AI penjaga
+│   └── visual/       # tampilan 3D saja, tanpa aturan main
+│       ├── kit.js           # material, bentuk dasar, warna
+│       ├── characters.js    # 6 character pemain + animasinya
+│       ├── guardians.js     # 4 penjaga + animasinya
+│       ├── collectibles.js  # 10 barang × mutasi
+│       ├── world.js         # Zona Aman, 4 ruangan, gerbang, langit, cahaya
+│       ├── fx.js            # partikel, ikon 3D, pratinjau di jendela
+│       ├── opening.js       # animasi buka hadiah + sinar yang mengitari barang
+│       └── papan.js         # gambar papan, kertas, kain, tombol (SVG)
 ├── assets/           # 15 gambar HD (.png) + assets/catalog/ (20 gambar katalog)
 └── README.md         # file ini
 ```
 
 ## Yang paling sering diubah
 
-| Mau ubah apa | File & baris |
+| Mau ubah apa | Cari di (Ctrl+F) |
 |---|---|
-| Progres tersimpan (localStorage, per browser) | `js/game.js` baris 105 (`SAVE_KEY='stl_save_v1'`), 106 (`saveProgress()`, dipanggil lewat `updateHUD()` + `visibilitychange`/`beforeunload`), 113 (`loadProgress()`, di BOOT baris 1314 sebelum `buildWorld()`), 144 (`refreshSaveInfo()` — banner `#saveInfo` di `index.html` baris 95), 152 (`doResetProgress()` — dialog `#resetModal` baris 205, BATAL / YA, RESET); tutorial `stl_tutorial_done_v1` terpisah dan tidak ikut ke-reset |
-| Tutorial pemain baru (6 langkah, panah + ring, localStorage) | `js/game.js` baris 1228 (`var TUT_KEY='stl_tutorial_done_v1'`, `TUT_STEPS` baris 1232, `startTutorial()` baris 1240, `updateTutorialFrame()` baris 1287); reset: `localStorage.removeItem('stl_tutorial_done_v1')` di Console lalu refresh |
-| Game looping (GAME SELESAI + MAIN LAGI DARI AWAL) | `js/game.js` baris 849 (`showWinDone()`), 862 (`resetRun()`), 874 (listener `btnWinAgain`); dialog `#winDone` di `index.html` baris 194, CSS `#winDone` di `css/style.css` baris 402 |
-| Tombol AMBIL kontekstual (di sebelah kanan avatar, muncul saat dekat item) | `js/game.js` baris 706 (`updateActionButton()`, dipanggil tiap frame di `animate()`), radius 2,6 unit (`nearestItem()` baris 701); CSS `#btnAction` / `.show` di `css/style.css` baris 402 |
-| Hadiah auto-buka di Zona Aman (tanpa tombol BUKA) | `js/game.js`: `onExtracted()` memanggil `openOpening()` setelah 700 ms, `doOpenAnimation()`; 0 referensi `btnOpen` |
-| Daftar ruangan (nama, warna lantai, tingkat kesulitan, syarat buka) | `js/game.js` baris 49 (`var ROOMS=[...]`) — 4 ruangan: Ruangan Pemula (buka, 0), Ruangan Penakluk (2 barang curian), Ruangan Sang Legenda (5 barang curian), Ruangan Rahasia Mythic (15 katalog, tersembunyi sampai reveal) |
-| Ukuran penjaga tiap ruangan | `js/game.js` baris 622 (`makeMonster()` baris 290): `g.scale.setScalar([0.82,1.0,1.28,1.65][room.id-1]\|\|1)` — Pemula ×0,82, Penakluk ×1,0, Sang Legenda ×1,28, Rahasia Mythic ×1,65 |
-| Reveal Ruangan Rahasia Mythic (gempa + banner AWAS) | `js/game.js` baris 756 (`startSecretReveal()`) dan 762 (`updateSecretReveal()`); banner `#secretAlert` di `index.html` + `css/style.css` |
-| Kecepatan penjaga tiap ruangan (`patrol`, `chase`, `detect`, `reaction`, `attack`) | `js/game.js` baris 50, di dalam `guard:{...}` tiap ruangan |
-| Item yang muncul di tiap ruangan + peluang rarity (`items`, `pool`) | `js/game.js` baris 50, di dalam tiap ruangan |
-| Penjelasan sumber ruangan di katalog (tombol INFO RUANGAN + label kartu + "Ditemukan di" di detail) | `js/game.js` baris 883 (`TIER_SOURCE` — mutasi → ruangan + label), 889 (`tierSource()`), 890 (`renderCatalog()` — label `.src` di kartu, baris 902), 907 (`showDetail()` — `#detRoom` baris 914 + deskripsi ruangan spesifik untuk item belum ditemukan), 922 (listener `#btnGuide` — buka modal INFO RUANGAN); tombol INFO RUANGAN di `index.html` baris 120 (`.guidebtn`), modal `#guideModal` di `index.html` baris 134, baris "Ditemukan di" `#detRoom` di `index.html` baris 156; CSS `.guidebtn` di `css/style.css` baris 434, `.catguide` / `.cg-row` grid kolom chip tetap 96px (88px di HP) di `css/style.css` baris 441–447, `.card .src` baris 425 |
-| Harga speed | `js/game.js` baris 93: `function speedCost(level){return 100*Math.pow(2,level-1);}` — level 1→2 = 100, 2→3 = 200, 3→4 = 400, 4→5 = 800, dst. (sejak v21; sebelumnya ×3, sebelum itu ×5) |
-| Pengingat BELI SPEED (sering) | `js/game.js` baris 1024 (`showSpeedAlert()`), 1030 (`nagSpeed()`, jeda minimum 15 detik, mati saat tutorial / speed maks), berkala 45 detik di `animate()`; pemicu: mencuri, barang diamankan, tertangkap, masuk ruangan baru |
-| Dock HP kotak 1:1 (sekali tap = langsung pop-out, tanpa expand) | `css/style.css` baris 435 (46×46 px, tanpa transisi lebar); `js/game.js` baris 1043–1044 (komentar penghapusan expand) — 0 `dockbtn.open` / `collapseDock` / `dockMQ`; judul pop-out: `#catTitle` (baris 891), `#speedTitle` (baris 940), RUANGAN / MARKAS (judul tetap di `index.html`) |
-| Level speed maksimal | `js/game.js` baris 92: `var MAX_SPEED_LEVEL=10;` |
-| Kenaikan speed per level (+10%) | `js/game.js` baris 94: `function speedMult(){return Math.pow(1.1,S.speedLevel-1);}` |
-| Hadiah koin per rarity | `js/game.js` baris 11 (`var COIN_RANGES={basic:[10,30],rare:[50,120],legendary:[200,500],secret:[800,1500]}`) |
-| Daftar item dasar (nama, gambar, deskripsi) | `js/game.js` baris 18 (`var BASES=[...]`) — 10 barang dasar |
-| Posisi spawn item | `js/game.js` baris 642 (`function spawnItem(...)`) |
-| Gambar katalog per mutasi | `js/game.js` baris 62 (`function catImg(...)`) — lihat bagian Aset Katalog di bawah |
-| Outfit pemain (4 gaya Bondee, pop-out CHARACTER) | `js/game.js` baris 207 (`var OUTFITS=[...]`), `setOutfit()` baris 997, `renderOutfits()` baris 1003 (tombol PAKAI / DIPAKAI); pop-out `#outfitModal` di `index.html` baris 175, judul `#outfitTitle` baris 177 |
-| Aura mutasi 3D di taman/etalase | `js/game.js` baris 465 (`function applyMutation(...)`) |
-| Warna tema UI (emas, hijau, krem, dll.) | `css/style.css` baris 1 (`:root{--gold:...; --green:...}`) |
-| Ganti gambar item | Timpa file di `assets/` dengan nama yang sama, atau ubah `img:'assets/...'` di `js/game.js` baris 18 |
-
-Catatan: nomor baris di atas sudah dicek langsung dari file ini. Kalau kamu menambah /
-menghapus baris di atasnya, nomor baris di bawahnya ikut bergeser — cari saja nama
-variabelnya (`ROOMS`, `speedCost`, `COIN_RANGES`, `BASES`) dengan `Ctrl+F`.
+| Daftar ruangan, syarat buka, peluang rarity, kecepatan penjaga | `js/game.js`: `var ROOMS` |
+| Daftar barang (nama, deskripsi) | `js/game.js`: `var BASES` |
+| Hadiah koin per rarity | `js/game.js`: `var COIN_RANGES` |
+| Harga, level maksimal, dan kenaikan speed | `js/game.js`: `speedCost`, `MAX_SPEED_LEVEL`, `speedMult` |
+| Harga jimat dan etalase | `js/game.js`: `var UPGS` |
+| Progres tersimpan | `js/game.js`: `saveProgress`, `loadProgress`, `doResetProgress` |
+| Tutorial 6 langkah | `js/game.js`: `TUT_STEPS`, `updateTutorialFrame` |
+| Gerak pemain dan tabrakan | `js/game.js`: `updatePlayer` |
+| Kamera (jarak, tinggi, layar awal) | `js/game.js`: `updateCamera` |
+| AI penjaga | `js/game.js`: `updateGuardian` |
+| Tertangkap / barang diamankan / hadiah | `js/game.js`: `onCaught`, `onExtracted`, `doOpenAnimation` |
+| Pembukaan ruangan rahasia | `js/game.js`: `startSecretReveal`, `updateSecretReveal` |
+| Layar tamat dan main lagi | `js/game.js`: `showWinDone`, `resetRun` |
+| Warna, langit, dan cahaya tiap ruangan | `js/visual/world.js`: `THEMES` |
+| Dekorasi tiap ruangan | `js/visual/world.js`: `buildSafe`, `buildR1` … `buildR4` |
+| Baju dan nama character | `js/visual/characters.js`: `OUTFITS` |
+| Bentuk penjaga | `js/visual/guardians.js`: `makeGuardian` |
+| Bentuk barang | `js/visual/collectibles.js` (satu fungsi per barang) |
+| Ikon tombol | `js/visual/fx.js`: `IC` |
+| Animasi buka hadiah | `js/visual/opening.js`: `O.start`, `O.reveal`, `tick` |
+| Bentuk dan warna papan, kain, tombol | `js/visual/papan.js`: `C` (warna), `papan`, `kain`, `tombol` |
+| Warna teks, font, dan ukuran UI | `css/style.css`: `:root` |
 
 ## Catatan penting
 
@@ -1173,7 +1242,7 @@ variabelnya (`ROOMS`, `speedCost`, `COIN_RANGES`, `BASES`) dengan `Ctrl+F`.
   (bundle r186, 865.452 byte, diekstrak utuh dari export artifact). Tidak perlu
   internet untuk Three.js. Sebelum v7 folder ini memakai CDN 0.152.2 — itu
   sudah tidak berlaku lagi.
-- **Font** Fredoka & Nunito juga dimuat dari Google Fonts; tanpa internet game
+- **Font** Titan One & Poppins juga dimuat dari Google Fonts; tanpa internet game
   tetap jalan dengan font cadangan sistem.
 - **Aset gambar:** ada 15 gambar di `assets/` (dipakai semua oleh kode)
   dan 20 gambar katalog di `assets/catalog/` (480×480 RGBA transparan).

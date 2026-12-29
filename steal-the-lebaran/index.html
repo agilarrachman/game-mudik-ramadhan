@@ -4,126 +4,106 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
 <meta name="color-scheme" content="light"/>
+<meta name="theme-color" content="#19a596"/>
 <link rel="icon" href="data:,"/>
 <title>Steal the Lebaran — Curi, Kabur, Buka Hadiah!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script>/* Fonts load via JS injection so a slow/blocked font CDN can never stall page parsing or first paint; font-display=swap in the URL handles the swap. */
-(function(){var fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap';document.head.appendChild(fl);})();</script>
-<link rel="stylesheet" href="css/style.css">
+(function(){var fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Titan+One&family=Poppins:wght@500;600;700&display=swap';document.head.appendChild(fl);})();</script>
+<link rel="stylesheet" href="css/style.css?v=32">
+<script src="js/visual/papan.js?v=32"></script><!-- gambar papan kayu, kertas, kain, dan tombol -->
 </head>
 
 <body>
 <div id="game" aria-label="Arena 3D Steal the Lebaran"></div>
 <div id="vignette" aria-hidden="true"></div>
 <div id="err" role="alert"></div>
-<div id="flashFx" aria-hidden="true">⚡⚡⚡</div>
+<div id="flashFx" aria-hidden="true"><img data-ic="bolt" alt=""><img data-ic="bolt" alt=""><img data-ic="bolt" alt=""></div>
 
+<!-- HUD: ikon <img data-ic> diisi render 3D dari js/visual/fx.js saat game dimuat -->
 <div class="hud" id="topbar">
-  <div class="pill"><span class="ic coin-ic"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l2.5 5.3 5.5.7-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.7L12 3z" fill="#2b2118"/></svg></span><span id="coins">0</span></div>
-  <div class="pill"><span class="ic spd-ic"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2L4.5 14H11l-1 8 8.5-12H12l1-8z" fill="#2b2118"/></svg></span><span id="speedPill">Lv 1</span></div>
-  <div class="spacer"></div>
-  <button class="iconbtn" id="btnSound" aria-label="Suara nyala atau mati"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10v4h3.5L13 18.5v-13L7.5 10H4z" fill="currentColor"/><path class="snd-waves" d="M16.5 9.5a4 4 0 010 5M19 7a7.5 7.5 0 010 10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  <div id="badge"><img id="badgeImg" alt=""><span class="lv">Lv <span id="playerLv">1</span></span></div>
+  <div class="stats">
+    <div class="pill" id="coinPill" title="Koin"><img class="ic3" data-ic="coin" alt="Koin"><span id="coins">0</span></div>
+    <div class="pill" id="spdPill" title="Kecepatan"><img class="ic3" data-ic="bolt" alt="Speed"><span id="speedPill">Lv 1</span></div>
+  </div>
 </div>
 
 <div class="hud" id="roombar">
-  <div class="pill" id="roomPill">🏠 Zona Aman</div>
-  <div class="pill"><span class="ic col-ic"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 6c-1.7-1.5-4-2-7-2v14c3 0 5.3.5 7 2 1.7-1.5 4-2 7-2V4c-3 0-5.3.5-7 2zm0 0v14" stroke="#0f7a3d" stroke-width="2.2" stroke-linejoin="round"/></svg></span><span id="colProg">0 / 20</span></div>
-  <div class="pill">⭐ Lv <span id="playerLv">1</span></div>
   <div id="roomDots" aria-hidden="true"></div>
+  <div id="roomPill" role="status"><b>Zona Aman</b></div>
+</div>
+
+<div class="hud" id="topright">
+  <div class="pill" id="colPill" title="Katalog ditemukan"><img class="ic3" data-ic="chest" alt="Katalog"><span id="colProg">0 / 20</span></div>
+  <button class="iconbtn" id="btnSound" aria-label="Suara nyala atau mati"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9.6v4.8c0 .6.4 1 1 1h2.7l4.6 3.9c.7.6 1.7.1 1.7-.8V5.5c0-.9-1-1.4-1.7-.8L7.7 8.6H5c-.6 0-1 .4-1 1z" fill="currentColor"/><path class="snd-waves" d="M16.8 9.3a4 4 0 010 5.4M19.2 6.8a7.6 7.6 0 010 10.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="snd-off" d="M17 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
 </div>
 
 <div class="hud" id="alert">
-  <div id="chaseBanner"><span style="font-size:30px;line-height:1" aria-hidden="true">👹</span><span id="chaseText">SI PENJAGA JAHAT MENGEJARMU! Lari ke zona aman!</span></div>
+  <div id="chaseBanner"><img id="chaseImg" alt=""><div><b id="chaseText">Si Penjaga Jahat ngejar kamu!</b><small>Lari ke Zona Aman, ikuti panah hijau!</small><i class="cd"><u id="chaseDist"></u></i></div></div>
   <div id="toast" role="status"></div>
 </div>
 
-<div id="secretAlert" role="alert"><div class="sa-in">⚠️ AWAS! ⚠️<br>ADA RUANGAN RAHASIA<br>YANG TERBUKA!<br><span>SIAP-SIAP!</span></div></div>
+<div id="secretAlert" role="alert"><div class="sa-in"><small>AWAS!</small><b>Ada ruangan rahasia yang terbuka!</b><span>Siap-siap!</span></div></div>
 
 <div class="hud" id="speedAlert" role="alert">
-  <div class="inner">
-    <img class="hd-ic" src="assets/hd-speed.png" alt="Ikon petir kecepatan">
-    <p><b>BELI SPEED biar gampang mencuri!</b><br>Penjaga makin cepat di ruangan jauh. Naikkan speed mulai 100 koin — tombolnya ada di sisi kanan 👉</p>
-    <button id="btnSpeedAlert">BELI</button>
-  </div>
-  <button id="speedAlertClose" aria-label="Tutup pengingat speed">✕</button>
+  <img class="ic3" data-ic="shoe" alt="">
+  <p><b>Beli speed dulu!</b>Penjaga di ruangan jauh larinya lebih kencang.</p>
+  <button class="midbtn green" id="btnSpeedAlert">Beli</button>
+  <button id="speedAlertClose" aria-label="Tutup pengingat speed"></button>
 </div>
 
 <div class="hud" id="carryBar"></div>
-<div id="hint">⌨️ WASD / panah: jalan • E / Spasi: ambil • 🖱️ Seret mouse: putar kamera • 📱 Sentuh &amp; seret layar ke segala arah: bergerak (joystick tak terlihat di seluruh layar)</div>
+<div id="hint"><span class="desk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> jalan <kbd>E</kbd> ambil <kbd>Seret mouse</kbd> putar kamera</span><span class="touch">Geser jari di layar buat jalan</span></div>
 
-<div id="controls">
-  <div id="actions">
-    <button id="btnAction" disabled>AMBIL</button>
-  </div>
-</div>
+<div id="controls"><div id="actions"><button id="btnAction" disabled>AMBIL</button></div></div>
 
 <div id="dock" aria-label="Menu utama game">
-  <button class="dockbtn" id="btnCatalog" aria-label="Buka katalog koleksi — hadiah Basic sampai Secret">
-    <img class="hd-ic" src="assets/hd-chest.png" alt="">
-    <span class="txt"><b>KATALOG</b><small id="dockColSub">20 item • Basic–Secret</small></span>
-  </button>
-  <button class="dockbtn speed attention" id="btnSpeed" aria-label="Beli upgrade speed — biar gampang kabur saat mencuri">
-    <span class="badge">BUAT KABUR!</span>
-    <img class="hd-ic" src="assets/hd-speed.png" alt="">
-    <span class="txt"><b>BELI SPEED</b><small id="dockSpeedSub">Lv 1 • mulai 100 koin</small></span>
-  </button>
-  <button class="dockbtn hadiah" id="btnRooms" aria-label="Peta ruangan Pemula, Penakluk, Sang Legenda, dan ruangan rahasia">
-    <img class="hd-ic" src="assets/hd-portal.png" alt="">
-    <span class="txt"><b>RUANGAN</b><small>Pemula – Legenda</small></span>
-  </button>
-  <button class="dockbtn" id="btnUpg" aria-label="Buka upgrade markas">
-    <img class="hd-ic" src="assets/hd-crown.png" alt="">
-    <span class="txt"><b>MARKAS</b><small>Luck &amp; etalase</small></span>
-  </button>
-  <button class="dockbtn outfit" id="btnOutfit" aria-label="Ganti character pemain">
-    <img class="hd-ic" src="assets/hd-character.png" alt="">
-    <span class="txt"><b>CHARACTER</b><small id="dockOutfitSub">GANTI CHARACTER</small></span>
-  </button>
+  <button class="dockbtn green" id="btnCatalog" aria-label="Buka katalog koleksi — hadiah Basic sampai Secret"><img class="ic3" data-ic="chest" alt=""><span class="txt"><b>Katalog</b><small id="dockColSub">0 / 20 item</small></span></button>
+  <button class="dockbtn gold" id="btnSpeed" aria-label="Beli upgrade speed — biar gampang kabur saat mencuri"><img class="ic3" data-ic="shoe" alt=""><span class="txt"><b>Speed</b><small id="dockSpeedSub">Lv 1</small></span></button>
+  <button class="dockbtn purple" id="btnRooms" aria-label="Peta ruangan Pemula, Penakluk, Sang Legenda, dan ruangan rahasia"><img class="ic3" data-ic="gate" alt=""><span class="txt"><b>Ruangan</b><small>Peta &amp; penjaga</small></span></button>
+  <button class="dockbtn orange" id="btnUpg" aria-label="Buka upgrade markas"><img class="ic3" data-ic="crown" alt=""><span class="txt"><b>Markas</b><small>Luck &amp; etalase</small></span></button>
+  <button class="dockbtn teal" id="btnOutfit" aria-label="Ganti character pemain"><img class="ic3" data-ic="baju" alt=""><span class="txt"><b>Character</b><small id="dockOutfitSub">Santri Cilik</small></span></button>
 </div>
 
 <div id="start">
   <div id="startCard">
-    <h1>STEAL THE <span>LEBARAN</span></h1>
-    <div class="featRow">
-      <div class="feat"><img src="assets/hd-chest.png" alt="Peti katalog koleksi"><b>KATALOG</b><small>20 hadiah<br>Basic – Secret</small></div>
-      <div class="feat"><img src="assets/hd-speed.png" alt="Petir beli speed"><b>BELI SPEED</b><small>Biar gampang kabur<br>mulai 100 koin</small></div>
-      <div class="feat"><img src="assets/hd-gift.png" alt="Kotak hadiah Lebaran"><b>HADIAH OTOMATIS</b><small>Langsung terbuka<br>di Zona Aman</small></div>
+    <h1 aria-label="Steal the Lebaran"><svg class="judul" viewBox="0 0 600 252" aria-hidden="true" text-anchor="middle" stroke-linejoin="round"><defs><text id="jd1" x="306" y="84" font-size="66" letter-spacing="3" rotate="-6 4 -3 4 -4 0 5 -4 5" dy="10 -5 -4 -2 -1 0 0 3 5" dx="0 0 0 0 2">STEAL THE</text><text id="jd2" x="300" y="212" font-size="118" letter-spacing="4" rotate="-5 3 -3 2 -2 3 -4" dy="8 -7 -4 -1 1 4 9" dx="0 2 -3 3 -2 -1 4">LEBARAN</text><polygon id="jd3" points="86.0,19.7 97.2,31.0 113.2,30.8 106.0,45.0 111.2,60.1 95.4,57.6 82.6,67.2 80.1,51.4 67.1,42.3 81.3,35.0"/><polygon id="jd4" points="55.6,79.5 57.7,87.5 65.0,91.5 58.0,96.1 56.4,104.2 50.0,99.0 41.8,100.0 44.7,92.3 41.2,84.7 49.5,85.2"/><linearGradient id="jw" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="#fffdf4"/><stop offset="1" stop-color="#f7e2b2"/></linearGradient><linearGradient id="jy" x1="0" y1="0" x2="0" y2="1"><stop offset=".2" stop-color="#ffe25e"/><stop offset=".85" stop-color="#ffae1f"/></linearGradient></defs><g transform="translate(0 18)" fill="#2b1206" stroke="#2b1206" stroke-width="32"><use href="#jd1"/><use href="#jd2"/><use href="#jd3"/><use href="#jd4"/></g><g transform="translate(0 12)" fill="#2b1206" stroke="#2b1206" stroke-width="32"><use href="#jd1"/><use href="#jd2"/><use href="#jd3"/><use href="#jd4"/></g><g transform="translate(0 6)" fill="#2b1206" stroke="#2b1206" stroke-width="32"><use href="#jd1"/><use href="#jd2"/><use href="#jd3"/><use href="#jd4"/></g><g fill="#6d3716" stroke="#6d3716" stroke-width="32"><use href="#jd1"/><use href="#jd2"/><use href="#jd3"/><use href="#jd4"/></g><g fill="#ffcf62" stroke="#ffcf62" stroke-width="18"><use href="#jd1"/><use href="#jd2"/><use href="#jd3"/><use href="#jd4"/></g><g fill="#5a2a0e" stroke="#5a2a0e" stroke-width="10"><use href="#jd1"/><use href="#jd2"/><use href="#jd3"/><use href="#jd4"/></g><g transform="translate(0 4)" fill="#cfa562"><use href="#jd1"/><use href="#jd3"/><use href="#jd4"/></g><g transform="translate(0 5)" fill="#c2590a"><use href="#jd2"/></g><g fill="url(#jw)"><use href="#jd1"/><use href="#jd3"/><use href="#jd4"/></g><g fill="url(#jy)"><use href="#jd2"/></g></svg><img class="moon" data-ic="crescent" alt=""></h1>
+    <p class="tagline">Curi barang Lebaran, kabur dari penjaganya, terus buka hadiahnya!</p>
+    <button class="bigbtn green" id="btnStart">Mulai Main</button>
+    <div class="subbtns">
+      <button class="midbtn gold" id="btnStartSpeed"><img class="ic3" data-ic="shoe" alt="">Beli speed dulu</button>
+      <button class="midbtn cream" id="btnTutReplay" type="button">Putar tutorial</button>
     </div>
-    <button class="bigbtn" id="btnStart">MULAI MAIN</button>
-    <button id="btnStartSpeed">BELI SPEED DULU — BIAR GAMPANG MENCURI!</button>
-    <button id="btnTutReplay" type="button">PUTAR TUTORIAL</button>
-    <div id="saveInfo" style="display:none"></div>
-    <button id="btnResetSave" type="button" style="display:none">RESET PROGRES TERSIMPAN</button>
+    <div class="saverow"><div id="saveInfo" style="display:none"></div><button id="btnResetSave" type="button" style="display:none">Reset progres</button></div>
   </div>
 </div>
 
 <!-- OPENING MODAL -->
 <div class="modal" id="openModal" role="dialog" aria-label="Buka hadiah">
-  <div class="sheet" id="openSheet" style="max-width:440px">
-    <header><h2>Buka Barang Curian</h2></header>
+  <div class="sheet reward" id="openSheet">
+    <header><img class="crest" id="openCrest" alt=""><h2 id="openTitle">Buka Hadiah</h2></header>
     <div class="body">
-      <div id="openStage"><img class="asset-img" src="assets/hd-gift.png" alt="Kotak hadiah"></div>
-      <div id="rarityBig"></div>
-      <div id="rewardName">Siap dibuka…</div>
-      <div id="rewardMeta">Goyang-goyang dulu biar seru!</div>
-      <button class="bigbtn" id="btnCollect" style="display:none;background:var(--gold);color:var(--ink)">KOLEKSI! +<span id="coinGain">0</span> KOIN</button>
+      <div class="niche" id="openStage"></div>
+      <div class="info">
+        <div id="rarityBig"></div>
+        <div id="rewardName">Siap dibuka…</div>
+        <div id="rewardMeta"></div>
+      </div>
     </div>
+    <div class="slot"><button class="bigbtn green two" id="btnCollect" style="display:none"><span class="top"><img class="ic3" data-ic="coin" alt=""><span>+<span id="coinGain">0</span> koin</span></span><b>KOLEKSI</b></button></div>
   </div>
 </div>
 
 <!-- CATALOGUE MODAL -->
 <div class="modal" id="catModal" role="dialog" aria-label="Katalog koleksi">
-  <div class="sheet">
-    <header><h2 id="catTitle">📖 KATALOG — 20 item • Basic–Secret</h2><button class="xbtn" data-close="catModal" aria-label="Tutup">✕</button></header>
+  <div class="sheet wide t-green">
+    <header><img class="ic3" data-ic="chest" alt=""><h2 id="catTitle">Katalog Lebaran</h2><button class="xbtn" data-close="catModal" aria-label="Tutup"></button></header>
     <div class="body">
-      <div style="display:flex;gap:6px;align-items:center;margin-bottom:10px;flex-wrap:wrap"><img class="hd-ic" src="assets/hd-ketupat.png" alt="Ketupat Basic"><img class="hd-ic" src="assets/hd-nastar.png" alt="Nastar"><img class="hd-ic" src="assets/hd-gift.png" alt="Kotak hadiah"><img class="hd-ic" src="assets/hd-lantern.png" alt="Lentera"><img class="hd-ic" src="assets/hd-crescent.png" alt="Bulan sabit Secret"><img class="hd-ic" src="assets/hd-baju.png" alt="Baju Lebaran"><img class="hd-ic" src="assets/hd-thr.png" alt="Amplop THR"><img class="hd-ic" src="assets/hd-mosque.png" alt="Masjid"><span style="font-weight:900;font-size:12.5px">20 hadiah: Basic • Rare • Legendary • Secret — lengkapi 15 katalog utama untuk membuka Ruangan Rahasia Mythic!</span></div>
-      <button class="guidebtn" id="btnGuide" type="button" aria-label="Buka info ruangan: di mana tiap tier katalog ditemukan">
-        <img class="gb-ic" src="assets/hd-portal.png" alt="">
-        <span class="gb-tx"><b>INFO RUANGAN</b><small>Di mana Basic, Rare, Legendary &amp; Secret ditemukan</small></span>
-        <span class="gb-arrow" aria-hidden="true">›</span>
-      </button>
-      <div style="font-weight:900" id="catProgText">0 / 20 ditemukan</div>
-      <div class="progbar"><i id="catProgBar"></i></div>
+      <div class="cathead">
+        <div class="cp"><div id="catProgText">0 / 20 ditemukan</div><div class="progbar"><i id="catProgBar"></i></div></div>
+        <button class="midbtn purple" id="btnGuide" type="button" aria-label="Buka info ruangan: di mana tiap tier katalog ditemukan"><img class="ic3" data-ic="gate" alt="">Info ruangan</button>
+      </div>
       <div class="tabs" id="catTabs"></div>
       <div class="grid" id="catGrid"></div>
     </div>
@@ -132,113 +112,120 @@
 
 <!-- GUIDE MODAL (info ruangan per tier — dibuka dari tombol INFO RUANGAN di katalog) -->
 <div class="modal" id="guideModal" role="dialog" aria-label="Info ruangan: di mana tiap tier katalog ditemukan">
-  <div class="sheet" style="max-width:480px">
-    <header><h2>📍 INFO RUANGAN</h2><button class="xbtn" data-close="guideModal" aria-label="Tutup">✕</button></header>
+  <div class="sheet t-purple">
+    <header><img class="ic3" data-ic="gate" alt=""><h2>Info Ruangan</h2><button class="xbtn" data-close="guideModal" aria-label="Tutup"></button></header>
     <div class="body">
-      <div class="catguide">
-        <p class="cg-intro">Tiap tier katalog cuma bisa dicuri dari ruangannya sendiri — ini petanya:</p>
-        <div class="cg-row"><span class="tag" style="background:#9aa3ad">Basic</span><p><b>📍 Ruangan Pemula</b> — label <b>BASIC</b>. Semua barang Basic (mutasi Basic) dicuri dari ruangan pertama ini. Langsung terbuka, tanpa syarat.</p></div>
-        <div class="cg-row"><span class="tag" style="background:#2f7fe0">Rare</span><p><b>📍 Ruangan Penakluk</b> — label <b>RARE</b>. Barang Rare bermutasi Golden dikumpulkan di sini. Terbuka setelah kamu berhasil mengamankan 2 barang curian.</p></div>
-        <div class="cg-row"><span class="tag" style="background:#f5a623">Legendary</span><p><b>📍 Ruangan Sang Legenda</b> — label <b>LEGEND</b>. Barang Legendary bermutasi Diamond hanya ada di ruangan ini. Terbuka setelah 5 barang curian berhasil diamankan.</p></div>
-        <div class="cg-row"><span class="tag" style="background:#22242c">Secret</span><p><b>📍 Ruangan Rahasia Mythic</b> — label <b>SECRET</b>. Barang Secret bermutasi Celestial cuma bisa ditemukan di ruangan rahasia ini. Terbuka setelah 15 katalog utama terkumpul.</p></div>
-      </div>
+      <p class="cg-intro">Beda ruangan, beda juga isinya.</p>
+      <div class="cg-row r-basic"><span class="tag">Basic</span><p><b>Ruangan Pemula</b>Isinya barang Basic. Terbuka dari awal.</p></div>
+      <div class="cg-row r-rare"><span class="tag">Rare</span><p><b>Ruangan Penakluk</b>Isinya barang Golden. Terbuka setelah 2 barang curianmu aman.</p></div>
+      <div class="cg-row r-legendary"><span class="tag">Legendary</span><p><b>Ruangan Sang Legenda</b>Isinya barang Diamond. Terbuka setelah 5 barang curianmu aman.</p></div>
+      <div class="cg-row r-secret"><span class="tag">Secret</span><p><b>Ruangan Rahasia Mythic</b>Isinya barang Celestial. Terbuka setelah 15 katalog terkumpul.</p></div>
     </div>
   </div>
 </div>
 
 <!-- DETAIL MODAL -->
 <div class="modal" id="detailModal" role="dialog" aria-label="Detail koleksi">
-  <div class="sheet" style="max-width:420px">
-    <header><h2 id="detTitle">Detail</h2><button class="xbtn" data-close="detailModal" aria-label="Tutup">✕</button></header>
+  <div class="sheet t-green">
+    <header><h2 id="detTitle">Detail</h2><button class="xbtn" data-close="detailModal" aria-label="Tutup"></button></header>
     <div class="body">
-      <div class="detailEmo" id="detEmo"><span class="emo-big">❓</span></div>
-      <div class="kv"><span>Rarity</span><span id="detRarity">—</span></div>
-      <div class="kv"><span>Ditemukan di</span><span id="detRoom">—</span></div>
-      <div class="kv"><span>Mutasi</span><span id="detMut">—</span></div>
-      <div class="kv"><span>Status</span><span id="detStatus">—</span></div>
-      <div class="kv"><span>Nilai</span><span id="detValue">—</span></div>
-      <p id="detDesc" style="font-weight:800;line-height:1.5"></p>
+      <div class="niche" id="detEmo"></div>
+      <div class="kvs">
+        <div class="kv"><span>Rarity</span><span id="detRarity">—</span></div>
+        <div class="kv"><span>Ditemukan di</span><span id="detRoom">—</span></div>
+        <div class="kv"><span>Mutasi</span><span id="detMut">—</span></div>
+        <div class="kv"><span>Status</span><span id="detStatus">—</span></div>
+        <div class="kv"><span>Nilai</span><span id="detValue">—</span></div>
+      </div>
+      <p id="detDesc"></p>
     </div>
   </div>
 </div>
 
 <!-- ROOMS MODAL -->
 <div class="modal" id="roomsModal" role="dialog" aria-label="Peta ruangan">
-  <div class="sheet" style="max-width:480px">
-    <header><h2>RUANGAN — Pemula – Legenda</h2><button class="xbtn" data-close="roomsModal" aria-label="Tutup">✕</button></header>
+  <div class="sheet mid t-purple">
+    <header><img class="ic3" data-ic="gate" alt=""><h2>Ruangan</h2><button class="xbtn" data-close="roomsModal" aria-label="Tutup"></button></header>
     <div class="body" id="roomsList"></div>
   </div>
 </div>
 
 <!-- SPEED SHOP MODAL -->
 <div class="modal" id="speedModal" role="dialog" aria-label="Toko upgrade kecepatan">
-  <div class="sheet" style="max-width:440px">
-    <header><h2 id="speedTitle">⚡ BELI SPEED — Lv 1 • mulai 100 koin</h2><button class="xbtn" data-close="speedModal" aria-label="Tutup">✕</button></header>
-    <div class="body" id="speedBody"></div>
+  <div class="sheet t-gold">
+    <header><img class="ic3" data-ic="bolt" alt=""><h2 id="speedTitle">Beli Speed</h2><button class="xbtn" data-close="speedModal" aria-label="Tutup"></button></header>
+    <div class="body"><div class="niche n-legendary" id="speedStage"></div><div id="speedBody"></div></div>
   </div>
 </div>
 
 <!-- UPGRADE MODAL -->
 <div class="modal" id="upgModal" role="dialog" aria-label="Upgrade markas">
-  <div class="sheet" style="max-width:460px">
-    <header><h2>MARKAS — Luck &amp; Etalase</h2><button class="xbtn" data-close="upgModal" aria-label="Tutup">✕</button></header>
+  <div class="sheet t-orange semi">
+    <header><img class="ic3" data-ic="crown" alt=""><h2>Markas</h2><button class="xbtn" data-close="upgModal" aria-label="Tutup"></button></header>
     <div class="body" id="upgList"></div>
   </div>
 </div>
 
 <!-- CHARACTER MODAL -->
 <div class="modal" id="outfitModal" role="dialog" aria-label="Pilih character pemain">
-  <div class="sheet" style="max-width:440px">
-    <header><h2 id="outfitTitle">CHARACTER — Ganti Character</h2><button class="xbtn" data-close="outfitModal" aria-label="Tutup">✕</button></header>
-    <div class="body" id="outfitList"></div>
+  <div class="sheet mid t-teal">
+    <header><img class="ic3" data-ic="baju" alt=""><h2 id="outfitTitle">Pilih Character</h2><button class="xbtn" data-close="outfitModal" aria-label="Tutup"></button></header>
+    <div class="body ofbody"><div class="ofleft"><div class="niche n-basic" id="outfitStage"></div><div id="outfitName"></div></div><div id="outfitList"></div></div>
   </div>
 </div>
 
 <!-- FIRST-TIME TUTORIAL OVERLAY -->
 <div id="tutUI" aria-live="polite">
   <div id="tutRing" aria-hidden="true"></div>
-  <div id="tutArrow" aria-hidden="true"><div class="arr-in"><svg viewBox="0 0 54 64" width="100%" height="100%"><path d="M27 60 L8 30 L20 30 L20 6 Q20 3 23 3 L31 3 Q34 3 34 6 L34 30 L46 30 Z" fill="#ffb627" stroke="#2b2118" stroke-width="3.5" stroke-linejoin="round"/></svg></div></div>
+  <div id="tutArrow" aria-hidden="true"><div class="arr-in"><svg viewBox="0 0 54 64" width="100%" height="100%"><path d="M27 60 L8 30 L20 30 L20 6 Q20 3 23 3 L31 3 Q34 3 34 6 L34 30 L46 30 Z" fill="#ffc02e" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg></div></div>
   <div id="tutCard">
-    <div id="tutStepLabel">TUTORIAL • LANGKAH 1 / 6</div>
-    <div id="tutTitle">👋 Ayo Bergerak!</div>
-    <p id="tutText"></p>
-    <div id="tutDots"><button id="tutSkip" type="button">Lewati Tutorial</button></div>
+    <img id="tutImg" alt="">
+    <div class="tc">
+      <div id="tutStepLabel">TUTORIAL • LANGKAH 1 / 6</div>
+      <div id="tutTitle">Ayo Jalan!</div>
+      <p id="tutText"></p>
+      <div id="tutDots"><button id="tutSkip" type="button">Lewati Tutorial</button></div>
+    </div>
   </div>
 </div>
-<div id="tutDone" role="dialog" aria-label="Tutorial selesai">
-  <div class="td-card">
-    <div class="td-emo">🎉</div>
-    <h2>Tutorial Completed!</h2>
-    <p>Selamat bermain! Curi item, kabur dari Penjaga Jahat, dan lengkapi 20 katalog Lebaran!</p>
-    <button class="bigbtn" id="btnTutDone">MULAI BERMAIN</button>
+<div id="tutDone" class="panel" role="dialog" aria-label="Tutorial selesai">
+  <div class="sheet t-teal">
+    <header><h2>Tutorial Selesai!</h2></header>
+    <div class="body center"><div class="niche n-rare" id="tutStage"></div><p>Kamu sudah bisa main! Sekarang lengkapi 20 barang di katalog.</p></div>
+    <div class="slot"><button class="bigbtn green" id="btnTutDone">Mulai Main</button></div>
   </div>
 </div>
-<div id="winDone" role="dialog" aria-label="Game selesai">
-  <div class="td-card">
-    <div class="td-emo">🏆</div>
-    <h2>GAME SELESAI — TAMAT!</h2>
-    <p>20 / 20 katalog lengkap — kamu resmi Master Steal the Lebaran!</p>
-    <div id="winStats"></div>
-    <p id="winLoop"></p>
-    <button class="bigbtn" id="btnWinAgain">MAIN LAGI DARI AWAL</button>
+<div id="winDone" class="panel" role="dialog" aria-label="Game selesai">
+  <div class="sheet t-purple">
+    <header><img class="crest" data-ic="crown" alt=""><h2>Tamat, Selamat!</h2></header>
+    <div class="body center"><div class="niche n-legendary" id="winStage"></div><p>Semua 20 barang Lebaran sudah jadi milikmu!</p><div id="winStats"></div><p id="winLoop"></p></div>
+    <div class="slot"><button class="bigbtn green" id="btnWinAgain">Main Lagi dari Awal</button></div>
   </div>
 </div>
 
 <div class="modal" id="resetModal" role="dialog" aria-label="Konfirmasi reset progres">
-  <div class="sheet" style="max-width:400px">
-    <header><h2>Reset Progres?</h2></header>
-    <div class="body">
-      <p style="font-weight:800;line-height:1.5;margin-top:0">Semua progres tersimpan di browser ini akan dihapus: koin, koleksi katalog, level speed, upgrade markas, dan ruangan yang sudah terbuka. Mulai lagi dari nol?</p>
-      <div style="display:flex;gap:8px">
-        <button class="bigbtn" id="btnResetNo" style="background:#fff;color:var(--ink);font-size:16px">BATAL</button>
-        <button class="bigbtn" id="btnResetYes" style="background:var(--red);font-size:16px">YA, RESET</button>
-      </div>
+  <div class="sheet t-red">
+    <header><img class="ic3" data-ic="bin" alt=""><h2>Reset progres?</h2></header>
+    <div class="body center">
+      <p class="lead">Koin, katalog, speed, upgrade markas, dan ruangan yang sudah terbuka bakal hilang semua. Yakin?</p>
     </div>
+    <div class="slot pair"><button class="bigbtn cream" id="btnResetNo">Batal</button><button class="bigbtn red" id="btnResetYes">Ya, reset</button></div>
   </div>
 </div>
 
+<div id="iris" aria-hidden="true"></div>
+<div id="boot" aria-hidden="true"><i></i><b>Menyiapkan Lebaran…</b></div>
 
 <script src="js/three.min.js"></script>
-<script src="js/game.js"></script>
+<!-- Tampilan 3D (tanpa logika permainan) -->
+<script src="js/visual/kit.js?v=32"></script>
+<script src="js/visual/characters.js?v=32"></script>
+<script src="js/visual/guardians.js?v=32"></script>
+<script src="js/visual/collectibles.js?v=32"></script>
+<script src="js/visual/world.js?v=32"></script>
+<script src="js/visual/fx.js?v=32"></script>
+<script src="js/visual/opening.js?v=32"></script>
+<!-- Aturan permainan, UI, dan kontrol -->
+<script src="js/game.js?v=32"></script>
 </body>
 </html>
