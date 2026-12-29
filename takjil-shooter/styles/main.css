@@ -1821,7 +1821,8 @@ body {
   max-height: calc(100dvh - 56px);
 }
 
-.howto-panel {
+.menu-card.howto-panel {
+  width: min(400px, 90vw);
   height: auto;
 }
 
@@ -2020,7 +2021,7 @@ body {
   }
 
   .menu-card.howto-panel {
-    width: min(440px, 94vw);
+    width: min(360px, 86vw);
   }
 
   .panel-paper {
