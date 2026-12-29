@@ -294,9 +294,21 @@ function drawSign(cv,o){var c=cv.getContext('2d'),w=cv.width,h=cv.height;c.clear
 function sign(par,x,y,z,w,h,o){
   var cv=document.createElement('canvas');cv.width=1024;cv.height=Math.round(1024*h/w);drawSign(cv,o);var tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;
   var m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx,transparent:true,fog:true}));m.position.set(x,y,z);if(o.ry)m.rotation.y=o.ry;par.add(m);
-  var S={mesh:m,o:o,redraw:function(n){for(var k in n)o[k]=n[k];drawSign(cv,o);tx.needsUpdate=true;}};signs.push(S);return S;
+  var S={mesh:m,o:o,h:h,a:1,gate:y>7,redraw:function(n){for(var k in n)o[k]=n[k];drawSign(cv,o);tx.needsUpdate=true;}};signs.push(S);return S;
 }
-var signs=[];
+var signs=[],signV=new T.Vector3(),blankTx=null;
+/* Di HP, papan nama gerbang yang lewat di belakang HUD dikosongkan tulisannya supaya tidak bertumpuk.
+   top = batas bawah HUD dalam piksel; 0 = semua tulisan tampil. */
+V.fadeSigns=function(cam,top,dt){
+  /* papan nama penjaga memudar kalau penjaganya terlalu dekat dengan kamera */
+  (V.tags||[]).forEach(function(t){t.getWorldPosition(signV);var o=V.clamp((signV.distanceTo(cam.position)-7)/4,0,1);t.material.opacity=o;if(o<.02)t.visible=false;});
+  for(var i=0;i<signs.length;i++){var s=signs[i],m=s.mesh,to=1;if(!s.gate)continue;
+    if(top){m.getWorldPosition(signV);signV.y-=s.h*.5;signV.project(cam);if(signV.z<1&&(.5-signV.y*.5)*innerHeight<top+34)to=0;}
+    if(s.a===to)continue;s.a=Math.abs(s.a-to)<.02?to:V.damp(s.a,to,12,dt);m.material.opacity=s.a;
+    if(!s.blank){if(!blankTx){blankTx=new T.CanvasTexture(V.canvas(1024,244,function(c,w,h){V.plank(c,w,h,'#ffc02e');}));blankTx.colorSpace=T.SRGBColorSpace;}
+      s.blank=new T.Mesh(m.geometry,new T.MeshBasicMaterial({map:blankTx,transparent:true,fog:true}));s.blank.position.set(0,0,-.02);m.add(s.blank);}
+    s.blank.visible=s.a<1;}
+};
 function signFrame(b,x,y,z,w,h,th,ry){b.at(x,y,z,ry||0,1,function(){b.box(w+.55,h+.55,.3,0,0,-.2,th.trim,{bev:.14,m:.45,r:.35});b.box(w+.16,h+.16,.32,0,0,-.17,0x141a38,{bev:.08,r:.8});[[-1,1],[1,1],[-1,-1],[1,-1]].forEach(function(p){b.ball(.2,p[0]*(w/2+.16),p[1]*(h/2+.16),.0,th.dome,{r:.3,ws:10,hs:8});});});}
 
 /* ============ ZONA AMAN ============ */

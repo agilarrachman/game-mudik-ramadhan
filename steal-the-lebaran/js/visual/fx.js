@@ -92,7 +92,7 @@ V.nameTag=function(text,css,w){
   var c=V.canvas(768,144,draw),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
   /* gambar ulang begitu font judul selesai dimuat */
   if(document.fonts&&document.fonts.load)document.fonts.load('40px "Titan One"').then(function(){c.getContext('2d').clearRect(0,0,768,144);draw(c.getContext('2d'),768,144);t.needsUpdate=true;},function(){});
-  var s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(w,w*144/768,1);return s;
+  var s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(w,w*144/768,1);(V.tags=V.tags||[]).push(s);return s;
 };
 
 /* ============ Model ikon ============ */
