@@ -457,8 +457,8 @@ export class Game {
     if (!document.fonts || typeof document.fonts.load !== 'function') return;
     try {
       const loadFonts = Promise.allSettled([
-        document.fonts.load('700 16px "Baloo 2"'),
-        document.fonts.load('800 24px "Baloo 2"'),
+        document.fonts.load('700 16px "Fredoka"'),
+        document.fonts.load('800 24px "Fredoka"'),
       ]);
       const timeout = new Promise((resolve) => setTimeout(resolve, 1500));
       await Promise.race([loadFonts, timeout]);

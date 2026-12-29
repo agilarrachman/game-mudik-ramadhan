@@ -139,7 +139,7 @@ export class MainMenu {
           <button id="btn-play" class="arcade-btn btn-primary btn-play-hero">Main</button>
 
           <div class="menu-secondary-grid">
-            <button id="btn-howto" class="arcade-btn btn-secondary btn-menu-sec">Cara Main</button>
+            <button id="btn-howto" class="arcade-btn btn-secondary btn-menu-sec">Tutorial</button>
             <button id="btn-catalog" class="arcade-btn btn-secondary btn-menu-sec">Katalog</button>
             <button id="btn-settings" class="arcade-btn btn-menu-sec">Pengaturan</button>
           </div>
