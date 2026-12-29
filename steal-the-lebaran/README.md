@@ -5,6 +5,20 @@ terjaga, kabur dari **Penjaga Jahat** (monster golem batu bersayap), sampai ke
 Safe Zone, lalu buka hadiah. Versi ini hasil split file dari export artifact
 terbaru — lihat riwayat perubahan di bawah untuk apa yang berubah di tiap ronde.
 
+## Perubahan 2026-12-29 (v33: perbaikan UI di HP)
+
+- **Gambar hadiah tidak kepotong lagi di Safari iPhone.** `canvas.stage3d` sekarang
+  `position:absolute`, karena Safari mengabaikan `height:100%` di dalam bingkai yang
+  tingginya fleksibel sehingga kanvas memakai rasio bawaan 2:1.
+- **Menu Katalog, Speed, Ruangan, Markas, Character** pindah ke kolom kanan di HP tegak.
+  AMBIL tetap di kanan avatar dan berhenti sebelum kolom menu.
+- **HUD dan tombol HP** sedikit lebih besar dan berjarak 12px dari tepi layar. Ukurannya
+  diatur lewat `--ex`, `--ey`, `--dw`, `--dh` di `css/style.css`.
+- **Notifikasi** rata tengah, kertasnya pas dengan teks (`fitText`), dan kalimatnya
+  dipecah di akhir kalimat.
+- **Tulisan papan gerbang** disembunyikan di HP tegak saat papannya lewat di belakang
+  HUD, dan papan nama penjaga memudar kalau terlalu dekat kamera (`V.fadeSigns`).
+
 ## Perubahan 2026-12-29 (v32: kata-kata notifikasi dan warna judul)
 
 - **Notifikasi, tutorial, dan teks jendela** ditulis ulang jadi pendek dan santai.
