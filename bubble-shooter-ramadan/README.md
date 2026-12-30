@@ -6,10 +6,14 @@ menang dan meraih bonus koin. Koin dipakai membeli dua extras: **Api** dan
 **Bom**. Menang sekali, permainan berikutnya makin sulit (baris bertambah,
 bonus membesar); kalah, kesulitan yang sama diulang.
 
-Paket ini adalah salinan persis versi live saat diekspor: menu pembuka
-landscape ringkas (desktop dua kolom, mobile lebar-pendek), bubble glossy
-pure bulat, extras Api & Bom dengan pratinjau lingkaran ledakan Bom, dan
-jiggle fisika Matter.js.
+Tampilannya 2D bertema Ramadan dan diutamakan untuk HP (potret), tetap pas di
+desktop: menu pembuka satu pemandangan penuh dengan papan kayu Main,
+Pengaturan, dan Keluar. Layar permainan, popup, dan toko memakai gaya yang
+sama dengan menu pembuka: anak chibi berpeci yang sama, latar masjid dan taman
+yang sama, papan kayu, tombol krem bergaris cokelat, dan hijau daun. Ada bedug,
+meriam bambu bermotif ketupat sebagai pelontar, bubble glossy pure bulat,
+extras Api & Bom dengan pratinjau lingkaran ledakan Bom, dan jiggle fisika
+Matter.js.
 
 ## Cara menjalankan
 
@@ -22,10 +26,11 @@ Tidak ada build step dan tidak ada dependensi yang perlu diinstal.
 - Atau server lokal apa pun, misalnya `python3 -m http.server` di folder ini,
   lalu buka `http://localhost:8000`.
 
-Satu-satunya dependensi online adalah font Google (Fredoka + Nunito) di
+Satu-satunya dependensi online adalah font Google (Fredoka dan Nunito) di
 `index.html`. Kalau offline, game tetap jalan dengan font fallback sistem.
 Library Matter.js sudah disertakan sebagai file lokal (`js/matter.min.js`),
-bukan CDN. Progres (koin, skor terbaik, tingkat kesulitan, suara/musik)
+bukan CDN. Progres (koin, skor terbaik, tingkat kesulitan, stok Api/Bom yang
+dibeli, suara/musik)
 disimpan di `localStorage` browser dengan kunci berawalan `bsr_`.
 
 ## Struktur folder
@@ -34,36 +39,47 @@ disimpan di `localStorage` browser dengan kunci berawalan `bsr_`.
 bubble-shooter-ramadan/
 ├── index.html          Struktur halaman: HUD, menu, popup, toko, tombol Api/Bom
 ├── css/
-│   └── style.css       Semua styling UI (panel menu landscape, HUD, popup, toko)
+│   └── style.css       Semua styling UI (menu pembuka, HUD, popup, toko)
 ├── js/
 │   ├── game.js         Seluruh logika game (grid, tembakan, skor, koin, jiggle, suara)
 │   └── matter.min.js   Matter.js 0.19.0 (fisika jiggle bubble, file lokal)
-├── assets/             Semua gambar sebagai file terpisah (PNG transparan)
+├── assets/             Aset lama (PNG), tidak lagi dipakai kode
+│   └── ui/             Semua gambar yang dipakai game (WebP transparan + 2 SVG)
 └── README.md           File ini
 ```
 
 ### Isi `assets/`
 
-- `boy-happy.png`, `boy-wave.png`, `boy-neutral.png`, `boy-run.png` — anak
-  berpeci putih empat pose (menu, jeda, kalah, menang).
-- `ketupat.png`, `book.png`, `chicken.png`, `sheep.png` — dekorasi sudut menu.
-- `bedug.png`, `mosque.png` — dekorasi popup kalah.
-- `blob-mosque.png`, `blob-ketupat.png`, `blob-bedug.png`, `blob-book.png` —
-  ikon blob untuk tips menu dan kartu toko.
-- `bubble-side-bedug.png` (ikon Api), `bubble-side-ketupat.png` (ikon Bom),
-  `bubble-gold.png` (ikon koin) — dipakai di tombol extras, HUD, dan toko.
-- `icon.webp` — ikon tab browser.
-- Cadangan dari asset sheet yang saat ini **tidak** dipakai langsung oleh kode
-  (disertakan supaya lengkap): `bubble-red/blue/green/yellow/purple/orange/
-  cream.png`, `bubble-side-book.png`, `bubble-side-mosque.png`,
-  `head-boy.png`, `head-chicken.png`, `head-sheep.png`, `bush.png`,
-  `lantern.png`. Bubble normal digambar langsung di canvas (lingkaran glossy),
-  sedangkan semak dan lentera digambar sebagai vektor di `js/game.js`
-  (`drawBush`, `drawLantern`) supaya tetap tajam di semua ukuran layar.
+Yang dipakai game semuanya ada di `assets/ui/`:
 
-Mengganti gambar cukup dengan menimpa file PNG-nya (nama sama, latar
-transparan). Menambah gambar baru: taruh di `assets/`, lalu rujuk dengan path
-relatif `assets/nama-file.png` dari `index.html` atau `js/game.js`.
+- `home-portrait.webp` — latar menu pembuka untuk layar tegak (layar mendatar
+  memakai `bg-game.webp`, sama dengan latar permainan); `home-duo.webp` — anak dan domba yang duduk;
+  `logo.webp` — judul game.
+- `boy-idle`, `boy-aim`, `boy-throw`, `boy-jump`, `boy-cheer`, `boy-worry`,
+  `boy-sad` (`.webp`) — tujuh pose anak chibi: diam, membidik, melempar,
+  melompat, bersorak, cemas, sedih.
+- `launcher-base`, `launcher-barrel`, `launcher-rim` (`.webp`) — tiga bagian
+  pelontar: roda, laras, dan bibir laras (digambar di depan bubble supaya
+  bubble terlihat duduk di dalamnya).
+- `bg-game.webp` — latar permainan (satu gambar untuk HP dan layar lebar);
+  `leaf-left`, `leaf-right` (`.webp`) — daun di sudut atas pada layar tegak.
+- `bedug` — hiasan di samping anak; `sheep`, `chicken` — di popup toko
+  (semuanya `.webp`).
+- `coin` (juga ikon tab browser), `fire`, `bomb`, `tip-shop` (`.webp`),
+  `tip-aim.svg`, `tip-swap.svg` — ikon.
+
+Semua file lain yang langsung ada di `assets/` (`boy-*.png`, `sheep.png`,
+`chicken.png`, `bubble-*`, `blob-*`, `head-*`, `icon.webp`, dan seterusnya)
+adalah aset lama yang **tidak** lagi dipakai kode.
+
+Bubble normal digambar langsung di canvas (lingkaran glossy). Ikon tombol
+(main, jeda, ulang, rumah, toko, suara, musik, tukar) adalah simbol SVG di
+bagian atas `index.html` (`#i-play`, `#i-pause`, dan seterusnya). Papan kayu
+menu dan ikonnya juga SVG di sana (`#plank`, `#h-play`, `#h-gear`, `#h-exit`).
+
+Mengganti gambar cukup dengan menimpa filenya (nama sama). Gambar baru yang
+digambar di canvas harus didaftarkan di `ASSETS` di `js/game.js`. Kalau ukuran
+gambar anak atau pelontar berubah, sesuaikan juga tabel `POSE` atau `LAUNCH`.
 
 ## Titik edit utama
 
@@ -87,7 +103,10 @@ Ctrl+F di VS Code.
 
 - Array `POWERS` di bagian atas `js/game.js` — harga Api (`price:60`) dan
   Bom (`price:40`), label, ikon, dan teks deskripsi toko.
-- `inventory={fire:1,bomb:1}` di `resetGame()` — stok awal tiap permainan.
+- `FREE_STOCK={fire:1,bomb:1}` — stok gratis tiap permainan. Api/Bom yang
+  dibeli disimpan terpisah (`owned`, kunci `bsr_stock`) dan tetap milik pemain
+  sampai ditembakkan, jadi tidak hilang saat main lagi, mengulang, atau menutup
+  halaman. Yang gratis selalu terpakai lebih dulu.
 - Koin awal pemain baru: cari `bsr_coins` (60 koin).
 - Koin yang didapat: `addCoins(...)` — +2 per bubble meletus (plus bonus
   combo), +4 per bubble yang jatuh lepas, +30 papan bersih, +25 tiap
@@ -97,9 +116,9 @@ Ctrl+F di VS Code.
 ### Warna bubble
 
 - Array `COLORS` di bagian atas `js/game.js` — 6 warna (merah, biru, hijau,
-  kuning, ungu, oranye), masing-masing `main`/`light`/`dark`. Bubble normal
-  polos glossy tanpa ornamen; gradasi dan highlight-nya dibuat dari tiga
-  warna ini di `buildSprites()`.
+  kuning, ungu, oranye), masing-masing `main`/`light`/`dark`/`edge` (`edge`
+  untuk garis tepi). Bubble normal polos glossy tanpa ornamen; gradasi dan
+  highlight-nya dibuat dari warna ini di `paintBall()`.
 
 ### Ukuran bubble
 
@@ -122,6 +141,27 @@ Ctrl+F di VS Code.
 - Api membakar semua bubble di jalur tembakan sampai ke atas; logikanya di
   `stepProjectile()` (cabang `p.special==='fire'`).
 
+### Bidikan
+
+- `trajectoryPoints()` menghitung jalur, sel pendaratan (`ghostCell`), dan
+  bubble yang kena Bom (`blast`). `shoot()` menyimpan hasilnya dan bubble
+  mengikuti jalur itu (`followPath()`), jadi pratinjau selalu sama dengan
+  tempat mendaratnya. Kalau mengubah fisika tembakan, ubah di sini.
+
+### Animasi anak & pelontar
+
+- `drawBoy()` memilih pose menurut keadaan: membidik (condong ke arah
+  bidikan), melempar ke arah tembakan, senang, combo, cemas saat bubble dekat
+  garis bahaya, sedih saat kalah, dan melompat maju sambil bersorak saat
+  menang.
+- `THROW_TIME` — lama gerakan melempar (0,46 detik). `hopCycle()` — irama
+  lompatan. `POSE` — ukuran dan titik tumpu tiap gambar.
+- `drawLauncher()` — laras mengikuti bidikan, terdorong mundur saat menembak
+  (`shotKick`), dan bubble baru muncul membesar (`loadPop`).
+- Popup menang muncul 1,7 detik setelah menang supaya lompatannya terlihat;
+  ubah di `winGame()`. Lompatan di popup: `.peek.jump` di `css/style.css`.
+- Semua gerakan dikecilkan otomatis untuk `prefers-reduced-motion`.
+
 ### Jiggle
 
 - Fisika visual Matter.js: tiap bubble grid diikat pegas lunak ke selnya
@@ -136,15 +176,42 @@ Ctrl+F di VS Code.
 
 ### Teks menu & tampilan
 
-- Teks menu pembuka ada di `index.html` pada `#homeOverlay` (judul, tombol
-  MAIN, tiga tips). Baris tujuannya (`#homeDesc`) ditulis ulang oleh
-  `refreshHomeText()` di `js/game.js` supaya angka baris dan bonus selalu mengikuti
-  progres — ubah teksnya di sana.
-- Ukuran dan warna panel menu landscape, HUD, popup, dan toko: `css/style.css`
-  (cari `.homePanel`, `.overlay`, `#hud`, `.shopCard`). Panel desktop dua
-  kolom; di layar sempit jadi satu kolom lebar-pendek lewat media query.
-- Latar scene (langit krem, siluet masjid, semak, lentera, pasir) digambar di
-  canvas: `makeBg()`, `drawBush()`, `drawLantern()` di `js/game.js`.
+- Menu pembuka ada di `index.html` pada `#homeOverlay`; label papan kayunya
+  (Main, Pengaturan, Keluar) tinggal diganti di sana. Logonya gambar
+  (`logo.webp`).
+- Posisinya di `css/style.css`, bagian "Menu pembuka": 1em = 10 piksel gambar
+  latar, jadi anak, papan, dan latar selalu sebanding. Ada tiga susunan: HP
+  tinggi (`max-aspect-ratio:62/100`), potret biasa, dan layar mendatar dengan
+  tiang penunjuk (`min-aspect-ratio:1/1`).
+- **Pengaturan** (`#settingsOverlay`) berisi Suara, Musik, dan cara main.
+  Kalimat tujuannya (`#homeDesc`) serta koin dan skor terbaik di atas menu
+  (`#homeBest`, ketuk untuk membuka toko) ditulis oleh `refreshHomeText()` di
+  `js/game.js`.
+- **Keluar** (`#exitBtn` di `js/game.js`) membuka daftar game di
+  `../index.html`. Kalau halaman itu tidak ada, game mencoba menutup tab lalu
+  menampilkan pesan terima kasih (`#homeNote`).
+- Latar selalu memenuhi layar. Semak di tepi bawah (`--hedge`) menempel di
+  dasar layar, dan warna dasar halaman (`--ground`) sama dengan warna semaknya,
+  jadi ruang di luar halaman (misalnya di balik bilah browser HP) terlihat
+  menyambung. Kalau salah satu warnanya diganti, ganti keduanya.
+- Warna, font, dan motif UI: variabel di `:root` pada `css/style.css`
+  (`--ink` garis cokelat, `--plank` kayu, `--cream`, `--leaf`, `--gold`,
+  `--grain` serat kayu, `--sprout` tunas daun). Satu perubahan di sana berlaku
+  untuk HUD, tombol, popup, dan toko.
+- Tombol: kelas `.btn` dengan varian `.gold` (kuning, tombol utama), `.green`
+  (papan kayu), `.cream` (krem).
+- HUD: `.hudTop` (koin, skor, jeda) dan `.beam` (balok kayu berisi bilah
+  kemajuan, tiga bintang `.star`, dan sisa baris). Balok ini juga menutupi
+  baris baru sebelum turun, jadi tingginya jangan lebih kecil dari satu baris
+  bubble.
+- Popup dan toko: cari `.overlay`, `.panel`, `.tent` (papan judul; `.tent.red`
+  untuk kalah), `.shopRow` di `css/style.css`.
+- Ukuran HUD dan tombol Api/Bom memakai `em` yang mengikuti `--k`, skala dari
+  lebar stage yang dihitung `unit()` dan dipasang di `resize()`.
+- Latar permainan dipasang sekali di `buildScene()`; letaknya dihitung
+  `bgPlace()`: punggung bukit selalu di garis bahaya, HP menampilkan bagian
+  kiri gambar yang memuat masjid, layar lebar seluruh gambar. Yang bergerak digambar tiap frame: `drawBoy()`, `drawLauncher()`,
+  `drawDangerLine()`. Selama menu pembuka terbuka, canvas tidak digambar.
 
 ## Catatan
 
@@ -152,4 +219,5 @@ Ctrl+F di VS Code.
   lihat bagian `SFX` di `js/game.js`.
 - Untuk mengulang progres dari nol saat mengetes, hapus `localStorage`
   situsnya (DevTools → Application → Local Storage) atau hapus kunci
-  `bsr_coins`, `bsr_best`, `bsr_loop`, `bsr_sound`, `bsr_music`.
+  `bsr_coins`, `bsr_best`, `bsr_loop`, `bsr_stock`, `bsr_sound`,
+  `bsr_music`.

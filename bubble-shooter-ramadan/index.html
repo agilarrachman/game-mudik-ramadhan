@@ -4,137 +4,201 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="light">
-<link rel="icon" href="assets/icon.webp">
+<meta name="theme-color" content="#a5e0ee">
+<link rel="icon" href="assets/ui/coin.webp" type="image/webp">
 <title>Bubble Shooter Ramadan — Menuju Menang</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-screen="home">
 <canvas id="game" role="img" aria-label="Area permainan bubble shooter: geser untuk membidik, lepas untuk menembak"></canvas>
 
-<div id="hud">
-  <div class="hud-box"><span class="hud-label">SKOR</span><span class="hud-val" id="scoreVal">0</span></div>
-  <button id="coinBtn" aria-label="Buka toko Api dan Bom"><img src="assets/bubble-gold.png" alt=""><span id="coinVal">60</span><span class="plus">+</span></button>
-  <div id="starsWrap">
-    <div id="starBar"><div id="starFill"></div>
-      <span class="star" data-at="33" style="left:33%">★</span>
-      <span class="star" data-at="66" style="left:66%">★</span>
-      <span class="star" data-at="90" style="left:92%">★</span>
+<!-- Ikon garis UI (satu warna, ikut warna teks tombol) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.4c0-1.5 1.6-2.4 2.9-1.6l11 6.9c1.2.8 1.2 2.5 0 3.3l-11 6.9C8.6 20.700 7 19.800 7 18.300z" transform="translate(-1.500 .600)"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="4.500" y="3.500" width="5.800" height="17" rx="2"/><rect x="13.700" y="3.500" width="5.800" height="17" rx="2"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M12 4.500a7.700 7.700 0 1 0 7.500 9.500" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round"/><path d="M11.200.800 18 4.700l-6.800 4.100z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M10.500 2.900a2.300 2.300 0 0 1 3 0l8 6.900c1 .9.400 2.600-1 2.600H19v6.800c0 1-.8 1.800-1.800 1.800H14.500v-5a2.500 2.500 0 0 0-5 0v5H6.800C5.800 21 5 20.200 5 19.200v-6.800H3.500c-1.400 0-2-1.700-1-2.600z"/></symbol>
+  <symbol id="i-shop" viewBox="0 0 24 24"><path d="M4 3h16l2 6a2.900 2.900 0 0 1-5 2 3.300 3.300 0 0 1-5 0 3.300 3.300 0 0 1-5 0 2.900 2.900 0 0 1-5-2z"/><path d="M4 13.400c1.200.2 2.300-.1 3.200-.7 1.500 1 3.400 1 4.800.1 1.500.9 3.300.9 4.800-.1.900.6 2 .9 3.200.7V19a2 2 0 0 1-2 2h-3v-4.500h-5V21H6a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3.500 8.700h3.300l4.500-4c.9-.8 2.200-.2 2.200 1v12.600c0 1.200-1.300 1.800-2.200 1l-4.500-4H3.500c-.8 0-1.500-.7-1.500-1.500v-3.600c0-.8.7-1.500 1.500-1.500z"/><path d="M16.700 8.500a5 5 0 0 1 0 7M19.300 5.700a9 9 0 0 1 0 12.600" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 6.200c0-.8.500-1.500 1.300-1.700l8-2c1-.2 1.900.5 1.900 1.500v11.700a3.600 3.300 0 1 1-2.800-3.200V8L11.800 9.400v8.900A3.600 3.300 0 1 1 9 15.100z"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7.200 2.600 2 7.300l5.200 4.700V9H17V5.600H7.200zM16.800 12v3H7v3.400h9.800v3l5.200-4.700z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 1.800 15.100 8.300l7.100 1-5.200 5 1.300 7.100L12 18l-6.300 3.400L7 14.300l-5.200-5 7.100-1z" stroke-linejoin="round"/></symbol>
+  <!-- papan kayu tombol menu: garis tepi, sisi bawah tebal, muka papan, serat -->
+  <symbol id="plank" viewBox="0 0 400 146" preserveAspectRatio="none">
+    <path d="M24 14 372 4C388 4 395 11 395 26L397 116C397 132 389 139 374 139L30 142C15 142 7 134 7 119L4 34C4 21 11 14 24 14Z" fill="#d79a58" stroke="#6b3a20" stroke-width="7" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <path d="M26 19 371 9C384 9 390 14 390 27L392 104C392 117 386 122 373 122L32 125C19 125 12 119 12 107L9 37C9 25 14 19 26 19Z" fill="url(#gPlank)"/>
+    <path d="M27 23 370 13C379 13 384 16 385 22" fill="none" stroke="#fff3d6" stroke-width="5" stroke-linecap="round"/>
+    <g fill="none" stroke="#efc07f" stroke-width="4" stroke-linecap="round" opacity=".75"><path d="M22 50H64M18 98H88M300 32H352M322 60H384M286 104H372M150 113H214M196 24H240"/></g>
+    <path d="M9 66 21 74 10 84ZM391 48 377 57 392 66Z" fill="#dda263"/>
+  </symbol>
+  <linearGradient id="gPlank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe4b6"/><stop offset="1" stop-color="#fbd093"/></linearGradient>
+  <linearGradient id="gPlay" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe885"/><stop offset=".6" stop-color="#fcc63c"/><stop offset="1" stop-color="#f3a62b"/></linearGradient>
+  <symbol id="h-play" viewBox="0 0 64 64"><path d="M12 11C12 5 17 3 22 6L56 27C60 30 60 35 56 38L24 59C19 62 14 60 14 54Z" fill="url(#gPlay)" stroke="#6b3a20" stroke-width="5" stroke-linejoin="round"/><circle cx="20.500" cy="14.500" r="3" fill="#fff6cf"/></symbol>
+  <symbol id="h-gear" viewBox="0 0 64 64"><path d="M27 4H37L39 12 45 14.500 52 10 59 17 54.500 24 57 30 62 31V37L54 41 52 46 55.500 53 48.500 60 41.500 55.500 37 57.500 35.500 62H28.500L26.500 57 21 55 14.500 59.500 7.500 52.500 11.500 46 9 40.500 2 39V29L9.500 27 12 21.500 8 15 15 8 21.500 12.500 25.500 11Z" fill="#8a5236" stroke="#6b3a20" stroke-width="4.500" stroke-linejoin="round"/><circle cx="32" cy="33.500" r="10.500" fill="#fddaa3" stroke="#6b3a20" stroke-width="4.500"/></symbol>
+  <symbol id="h-exit" viewBox="0 0 64 64"><path d="M20 24V12C20 8 22 6 26 6H52C56 6 58 8 58 12V52C58 56 56 58 52 58H26C22 58 20 56 20 52V42" fill="none" stroke="#6b3a20" stroke-width="5.500" stroke-linecap="round"/><path d="M44 6H53C56 6 58 8 58 12V52C58 56 56 58 53 58H44Z" fill="#8a5236" stroke="#6b3a20" stroke-width="4.500" stroke-linejoin="round"/><circle cx="50.500" cy="33" r="2.600" fill="#fddaa3"/><path d="M4 33H26" stroke="#6b3a20" stroke-width="8" stroke-linecap="round"/><path d="M24 23 37 33 24 43Z" fill="#6b3a20" stroke="#6b3a20" stroke-width="4" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- HUD: tombol krem seperti di menu pembuka, lalu balok kayu tempat bubble
+     bergantung. Disembunyikan di menu pembuka lewat body[data-screen] -->
+<header id="hud">
+  <div class="hudTop">
+    <button id="coinBtn" aria-label="Buka toko Api dan Bom"><img src="assets/ui/coin.webp" alt=""><span id="coinVal">60</span><span class="plus" aria-hidden="true">+</span></button>
+    <div class="scorePlate">
+      <div class="cell"><span class="hud-label">SKOR</span><span class="hud-val" id="scoreVal">0</span></div>
+      <div class="cell best"><span class="hud-label">TERBAIK</span><span class="hud-val" id="bestVal">0</span></div>
     </div>
-    <div id="comboTxt"></div>
+    <button id="pauseBtn" aria-label="Jeda"><svg class="ic"><use href="#i-pause"/></svg></button>
   </div>
-  <div class="hud-box" id="bestBox"><span class="hud-label">TERBAIK</span><span class="hud-val" id="bestVal">0</span></div>
-  <button id="pauseBtn" aria-label="Jeda"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.6"/><rect x="14" y="4" width="5" height="16" rx="1.6"/></svg></button>
-</div>
-<div id="rowWarn" hidden></div>
+  <div class="beam">
+    <div id="starBar">
+      <div class="track"><div id="starFill"></div></div>
+      <svg class="star" data-at="33" style="left:33%"><use href="#i-star"/></svg>
+      <svg class="star" data-at="66" style="left:66%"><use href="#i-star"/></svg>
+      <svg class="star" data-at="90" style="left:94%"><use href="#i-star"/></svg>
+    </div>
+    <div id="rowWarn"><span class="l1"><span id="rowsLeftTxt"></span> • <span id="comboTxt"></span></span><span id="rowNextTxt"></span></div>
+  </div>
+</header>
 
 <button id="swapBtn" aria-label="Tukar bubble berikutnya">
   <span id="nextBubble"></span>
-  <span class="swapIco"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4V9h9V7H7V4zm10 16 4-4-4-4v3H8v2h9v3z"/></svg></span>
+  <span class="swapIco"><svg class="ic"><use href="#i-swap"/></svg></span>
   <span class="nextLabel">BERIKUTNYA</span>
 </button>
 
 <div id="powerBar"></div>
 
-<!-- HOME -->
+<!-- MENU PEMBUKA: satu pemandangan penuh layar. Semua ukuran memakai em =
+     10 piksel gambar latar, jadi anak, papan, dan latar selalu sebanding. -->
 <div class="overlay" id="homeOverlay">
-  <div class="panel">
-    <img class="deco tl big" src="assets/ketupat.png" alt="">
-    <img class="deco tr big" src="assets/book.png" alt="">
-    <img class="deco bl" src="assets/chicken.png" alt="">
-    <img class="deco br" src="assets/sheep.png" alt="">
-    <div class="homeGrid">
-      <section class="homeLeft">
-        <div class="homeHead">
-          <div class="boyArt"><img src="assets/boy-happy.png" alt="Anak laki-laki berpeci putih memegang kitab hijau"></div>
-          <h1>Bubble Shooter<br><span class="gold">Ramadan</span></h1>
-        </div>
-        <div class="bestLine" id="homeBest"></div>
-        <button class="bigBtn" id="playBtn">▶&nbsp; MAIN</button>
-      </section>
-      <section class="homeRight">
-        <p class="homeGoal" id="homeDesc">Habiskan <b>15 baris</b> sebelum garis bahaya • Bonus menang <b>+100 koin</b></p>
-        <div class="homeTips">
-          <div class="homeTip"><img src="assets/blob-mosque.png" alt=""><span>Geser untuk membidik, lepas untuk menembak</span></div>
-          <div class="homeTip"><img src="assets/blob-ketupat.png" alt=""><span>Ketuk bubble berikutnya untuk menukar</span></div>
-          <div class="homeTip"><img src="assets/blob-bedug.png" alt=""><span>Api &amp; Bom habis? Beli pakai koin</span></div>
-        </div>
-      </section>
+  <div class="homeScene">
+    <img class="homeDuo" src="assets/ui/home-duo.webp" alt="Anak berpeci memegang bubble emas, duduk bersama dombanya">
+    <svg class="homeSpark" viewBox="0 0 80 90" aria-hidden="true"><g fill="#ffdc5c" stroke="#e79a24" stroke-width="5" stroke-linejoin="round"><path d="M14 6 36 12 24 46 6 42Z"/><path d="M32 66 62 48 74 66 38 80Z"/></g></svg>
+  </div>
+  <svg class="homeMoon" viewBox="0 0 100 100" aria-hidden="true"><path d="M59 5C32 5 6 25 6 54 6 80 27 96 51 96 75 96 92 82 96 61 88 69 78 72 69 69 48 63 41 42 49 23 52 15 56 9 59 5Z" fill="#ffe27c" stroke="#e2a240" stroke-width="5.5" stroke-linejoin="round"/><path d="M17 58C17 40 26 25 40 17" fill="none" stroke="#fff3bd" stroke-width="5" stroke-linecap="round"/></svg>
+  <h1 class="logo"><img src="assets/ui/logo.webp" alt="Ramadan Bubble Shooter"></h1>
+  <button class="softBtn" id="homeMusic" data-toggle="music"><svg class="ic"><use href="#i-music"/></svg></button>
+  <button class="homeCoins" id="homeBest" aria-label="Buka toko Api dan Bom"></button>
+  <button class="softBtn" id="homeSound" data-toggle="sound"><svg class="ic"><use href="#i-sound"/></svg></button>
+  <nav class="sign" aria-label="Menu utama">
+    <svg class="post" viewBox="0 0 130 590" aria-hidden="true"><path d="M22 50H108V586H22Z" fill="#a8683d" stroke="#6b3a20" stroke-width="7" stroke-linejoin="round"/><path d="M27 54H50V583H27Z" fill="#c07f4c"/><path d="M70 90V200M86 250V330M66 400V470" stroke="#8d5430" stroke-width="5" stroke-linecap="round"/><path d="M4 62C2 22 32 4 65 4S128 22 126 62C126 70 118 72 108 70H22C12 72 4 70 4 62Z" fill="#7fb63f" stroke="#4d7a2c" stroke-width="7" stroke-linejoin="round"/><path d="M20 40C26 22 42 14 60 14" fill="none" stroke="#b5dc6e" stroke-width="7" stroke-linecap="round"/></svg>
+    <svg class="sprout" viewBox="0 0 130 78" aria-hidden="true"><g fill="#8fc24a" stroke="#4d7a2c" stroke-width="6" stroke-linejoin="round"><path d="M62 76C36 76 8 66 5 36 34 26 58 44 62 76Z"/><path d="M66 74C94 76 122 62 125 38 100 30 72 44 66 74Z"/><path d="M64 74C46 50 50 18 72 5 90 24 88 56 64 74Z"/></g><path d="M58 68C48 56 36 48 22 44M66 66C68 48 70 34 71 22M74 68C84 58 96 50 110 46" fill="none" stroke="#6da238" stroke-width="4" stroke-linecap="round"/></svg>
+    <svg class="tuft" viewBox="0 0 270 130" aria-hidden="true"><path d="M8 126C-4 96 20 74 44 82 44 50 82 34 104 58 116 22 166 20 176 58 200 38 236 54 232 86 258 82 272 104 262 126Z" fill="#5c9a41" stroke="#3f7431" stroke-width="7" stroke-linejoin="round"/><path d="M44 126C36 104 54 88 74 96 80 72 110 70 120 92 136 74 164 80 168 102 188 90 210 102 208 126Z" fill="#7fb63f"/></svg>
+    <button class="plank p1" id="playBtn"><svg class="wood" aria-hidden="true"><use href="#plank"/></svg><svg class="hi" aria-hidden="true"><use href="#h-play"/></svg><span>Main</span></button>
+    <button class="plank p2" id="settingsBtn"><svg class="wood" aria-hidden="true"><use href="#plank"/></svg><svg class="hi" aria-hidden="true"><use href="#h-gear"/></svg><span>Pengaturan</span></button>
+    <button class="plank p3" id="exitBtn"><svg class="wood" aria-hidden="true"><use href="#plank"/></svg><svg class="hi" aria-hidden="true"><use href="#h-exit"/></svg><span>Keluar</span></button>
+  </nav>
+  <p class="homeNote" id="homeNote" role="status" hidden>Terima kasih sudah bermain! Tutup tab ini untuk keluar.</p>
+</div>
+
+<!-- PENGATURAN (dari menu pembuka) -->
+<div class="overlay" id="settingsOverlay" hidden>
+  <div class="panel pop" role="dialog" aria-labelledby="settingsTitle">
+    <div class="peek"><img src="assets/ui/boy-idle.webp" alt=""></div>
+    <div class="tent"><h2 id="settingsTitle">Pengaturan</h2></div>
+    <div class="popBody">
+      <div class="btnRow">
+        <button class="btn cream toggle" data-toggle="sound"><svg class="ic"><use href="#i-sound"/></svg><span>Suara</span><i class="sw"></i></button>
+        <button class="btn cream toggle" data-toggle="music"><svg class="ic"><use href="#i-music"/></svg><span>Musik</span><i class="sw"></i></button>
+      </div>
+      <h3 class="howTitle">Cara main</h3>
+      <p class="nextInfo" id="homeDesc"></p>
+      <ul class="howTo">
+        <li><img src="assets/ui/tip-aim.svg" alt=""><span>Geser untuk membidik, lepas untuk menembak</span></li>
+        <li><img src="assets/ui/tip-swap.svg" alt=""><span>Ketuk bubble berikutnya untuk menukar</span></li>
+        <li><img src="assets/ui/tip-shop.webp" alt=""><span>Api &amp; Bom habis? Beli pakai koin</span></li>
+      </ul>
+      <button class="btn gold" id="settingsCloseBtn"><span>TUTUP</span></button>
     </div>
   </div>
 </div>
 
-<!-- PAUSE -->
+<!-- JEDA -->
 <div class="overlay" id="pauseOverlay" hidden>
-  <div class="panel">
-    <img class="deco tl" src="assets/blob-ketupat.png" alt="">
-    <img class="deco tr" src="assets/blob-mosque.png" alt="">
-    <div class="boyArt small"><img src="assets/boy-wave.png" alt="Anak berpeci melambai"></div>
-    <h1>Istirahat <span class="gold">Dulu</span></h1>
-    <p id="pauseScore"></p>
-    <button class="bigBtn" id="resumeBtn">▶&nbsp; LANJUTKAN</button>
-    <button class="ghostBtn" id="restartBtn">↻&nbsp; Mulai Ulang</button>
-    <div class="toggleRow">
-      <button class="ghostBtn" id="soundBtn"></button>
-      <button class="ghostBtn" id="musicBtn"></button>
+  <div class="panel pop" role="dialog" aria-labelledby="pauseTitle">
+    <div class="peek"><img src="assets/ui/boy-cheer.webp" alt="Anak berpeci mengangkat kedua tangan"></div>
+    <div class="tent"><h2 id="pauseTitle">Istirahat Dulu</h2></div>
+    <div class="popBody">
+      <div class="stats" id="pauseScore">
+        <div><span>Skor</span><b id="pauseScoreVal">0</b></div>
+        <div><span>Sisa baris</span><b id="pauseRows">0</b></div>
+        <div><span>Menang</span><b id="pauseProg">0%</b></div>
+      </div>
+      <button class="btn gold" id="resumeBtn"><svg class="ic"><use href="#i-play"/></svg><span>LANJUT</span></button>
+      <div class="btnRow">
+        <button class="btn cream toggle" id="soundBtn" data-toggle="sound"><svg class="ic"><use href="#i-sound"/></svg><span>Suara</span><i class="sw"></i></button>
+        <button class="btn cream toggle" id="musicBtn" data-toggle="music"><svg class="ic"><use href="#i-music"/></svg><span>Musik</span><i class="sw"></i></button>
+      </div>
+      <div class="btnRow tiles">
+        <button class="btn green tile" id="restartBtn"><svg class="ic"><use href="#i-retry"/></svg><span>Ulangi</span></button>
+        <button class="btn green tile" id="pauseShopBtn"><svg class="ic"><use href="#i-shop"/></svg><span>Toko</span></button>
+        <button class="btn green tile" id="homeBtn"><svg class="ic"><use href="#i-home"/></svg><span>Home</span></button>
+      </div>
     </div>
-    <button class="ghostBtn" id="pauseShopBtn">🪙&nbsp; Toko Api &amp; Bom</button>
-    <button class="ghostBtn" id="homeBtn">⌂&nbsp; Ke Menu Utama</button>
   </div>
 </div>
 
-<!-- GAME OVER -->
+<!-- KALAH -->
 <div class="overlay" id="overOverlay" hidden>
-  <div class="panel">
-    <img class="deco tl" src="assets/bedug.png" alt="">
-    <img class="deco tr" src="assets/mosque.png" alt="">
-    <div class="boyArt"><img src="assets/boy-neutral.png" alt="Anak berpeci memegang kitab"></div><h1 id="overTitle">Kalah!</h1>
-    <p style="margin-bottom:2px">Skor akhir kamu</p>
-    <div class="scoreBig" id="finalScore">0</div>
-    <div id="recordWrap"></div>
-    <p id="overBest"></p>
-    <div class="coinLine" id="overCoins"></div>
-    <button class="bigBtn" id="againBtn">↻&nbsp; MAIN LAGI</button>
-    <button class="ghostBtn" id="overShopBtn">🪙&nbsp; Beli Api &amp; Bom Pakai Koin</button>
-    <button class="ghostBtn" id="overHomeBtn">⌂&nbsp; Ke Menu Utama</button>
+  <div class="panel pop" role="dialog" aria-labelledby="overTitle">
+    <div class="peek sad"><img src="assets/ui/boy-sad.webp" alt="Anak berpeci menunduk sedih"></div>
+    <div class="tent red"><h2 id="overTitle">Kena Garis Bahaya!</h2></div>
+    <div class="popBody">
+      <p id="overDesc"></p>
+      <div class="scoreBox"><span class="cap">SKOR AKHIR</span><b class="scoreBig" id="finalScore">0</b><div id="recordWrap"></div></div>
+      <div class="stats">
+        <div><span>Terbaik</span><b id="overBest">0</b></div>
+        <div><span>Koin didapat</span><b id="overCoins">0</b></div>
+        <div><span>Saldo koin</span><b id="overSaldo">0</b></div>
+      </div>
+      <button class="btn gold" id="againBtn"><svg class="ic"><use href="#i-retry"/></svg><span>MAIN LAGI</span></button>
+      <div class="btnRow">
+        <button class="btn green" id="overShopBtn"><svg class="ic"><use href="#i-shop"/></svg><span>Toko</span></button>
+        <button class="btn green" id="overHomeBtn"><svg class="ic"><use href="#i-home"/></svg><span>Home</span></button>
+      </div>
+    </div>
   </div>
 </div>
 
-<!-- WIN -->
-<div class="overlay" id="winOverlay" hidden>
-  <div class="panel">
-    <img class="deco tl big" src="assets/ketupat.png" alt="">
-    <img class="deco tr big" src="assets/book.png" alt="">
-    <img class="deco bl" src="assets/chicken.png" alt="">
-    <img class="deco br" src="assets/sheep.png" alt="">
-    <div class="winStars"><span>★</span><span>★</span><span>★</span></div>
-    <div class="boyArt small"><img src="assets/boy-run.png" alt="Anak berpeci merayakan kemenangan"></div>
-    <h1 id="winTitle">MENANG!</h1>
-    <p id="winDesc" style="margin-bottom:2px">Semua bubble habis!</p>
-    <div class="scoreBig" id="winScore">0</div>
-    <div id="winRecordWrap"></div>
-    <p id="winBest"></p>
-    <div class="coinLine" id="winCoins"></div>
-    <div><span class="nextBadge" id="winNextInfo"></span></div>
-    <div><span class="thanksPill"><span class="st">★</span> Terima kasih sudah bermain! <span class="st">★</span></span></div>
-    <button class="bigBtn" id="winAgainBtn">↻&nbsp; MAIN LAGI</button>
-    <button class="ghostBtn" id="winShopBtn">🪙&nbsp; Beli Api &amp; Bom Pakai Koin</button>
-    <button class="ghostBtn" id="winHomeBtn">⌂&nbsp; Ke Menu Utama</button>
+<!-- MENANG -->
+<div class="overlay win" id="winOverlay" hidden>
+  <div class="panel pop" role="dialog" aria-labelledby="winTitle">
+    <div class="rays" aria-hidden="true"></div>
+    <div class="peek jump"><img class="air" src="assets/ui/boy-jump.webp" alt="Anak berpeci melompat merayakan kemenangan"><img class="land" src="assets/ui/boy-cheer.webp" alt=""></div>
+    <div class="tent"><h2 id="winTitle">Kamu MENANG!</h2></div>
+    <div class="popBody">
+      <div class="winStars" aria-hidden="true"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></div>
+      <p id="winDesc"></p>
+      <div class="scoreBox"><span class="cap">SKOR AKHIR</span><b class="scoreBig" id="winScore">0</b><div id="winRecordWrap"></div></div>
+      <div class="stats">
+        <div><span>Terbaik</span><b id="winBest">0</b></div>
+        <div><span>Koin didapat</span><b id="winCoins">0</b></div>
+        <div><span>Saldo koin</span><b id="winSaldo">0</b></div>
+      </div>
+      <p class="nextInfo" id="winNextInfo"></p>
+      <button class="btn gold" id="winAgainBtn"><svg class="ic"><use href="#i-retry"/></svg><span>MAIN LAGI</span></button>
+      <div class="btnRow">
+        <button class="btn green" id="winShopBtn"><svg class="ic"><use href="#i-shop"/></svg><span>Toko</span></button>
+        <button class="btn green" id="winHomeBtn"><svg class="ic"><use href="#i-home"/></svg><span>Home</span></button>
+      </div>
+      <p class="thanks">Terima kasih sudah bermain!</p>
+    </div>
   </div>
 </div>
 
-<!-- SHOP -->
+<!-- TOKO -->
 <div class="overlay" id="shopOverlay" hidden>
-  <div class="panel" id="shopPanel">
-    <img class="deco tl" src="assets/blob-ketupat.png" alt="">
-    <img class="deco tr" src="assets/blob-book.png" alt="">
-    <h1>Toko <span class="gold">Api &amp; Bom</span></h1>
-    <p style="margin:2px 0 0">Kumpulkan koin dari bubble yang meletus &amp; jatuh, lalu beli Api atau Bom yang habis di sini.</p>
-    <div><span id="shopSaldo"><img src="assets/bubble-gold.png" alt=""><span id="shopSaldoVal">60</span>&nbsp;koin</span></div>
-    <div id="shopList"></div>
-    <button class="bigBtn" id="shopCloseBtn">▶&nbsp; LANJUT MAIN</button>
+  <div class="panel pop" id="shopPanel" role="dialog" aria-labelledby="shopTitle">
+    <div class="keepers"><img src="assets/ui/chicken.webp" alt=""><img src="assets/ui/sheep.webp" alt=""></div>
+    <div class="tent"><h2 id="shopTitle">Toko Api &amp; Bom</h2></div>
+    <div class="popBody">
+      <div id="shopSaldo"><span>Koin kamu</span><img src="assets/ui/coin.webp" alt=""><b id="shopSaldoVal">60</b></div>
+      <div id="shopList"></div>
+      <button class="btn gold" id="shopCloseBtn"></button>
+    </div>
   </div>
 </div>
 
