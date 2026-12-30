@@ -32,18 +32,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--ground);font-fam
 /* semak depan di bawah layar permainan (menu pembuka punya sendiri) */
 body::before,#homeOverlay::after{content:"";position:fixed;left:0;right:0;bottom:0;height:1.7em;pointer-events:none;background:var(--hedge) 50% 100%/auto calc(100% + 1px) repeat-x}
 body::before{z-index:1;font-size:calc(10px*var(--k,1))}
-#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#game{position:fixed;inset:0;background:var(--ground);width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;padding:0;touch-action:manipulation}
 button:focus-visible{outline:.3em solid #fff;outline-offset:.15em}
 .ic{width:1.15em;height:1.15em;fill:currentColor;flex:0 0 auto;display:block}
 h1,h2,p{margin:0}
 
+/* --vh = 1% tinggi layar yang benar-benar terlihat. Di HP, 1vh biasa dihitung
+   tanpa bilah browser sehingga popup bisa terpotong di bawah; pakai
+   var(--vh), jangan vh langsung. */
+:root{--vh:1vh}
+@supports (height:1dvh){:root{--vh:1dvh}}
+
 /* ---------- Skala: semua ukuran UI memakai em ----------
    --k diisi game.js dari lebar stage (1 = 390px). Popup menyesuaikan juga
    dengan tinggi layar supaya tidak pernah terpotong. */
 #hud,#powerBar,#swapBtn{font-size:calc(10px*var(--k,1))}
-.overlay{font-size:clamp(5px,min(2.56vw,1.42vh),11.5px)}
-@supports (height:1dvh){.overlay{font-size:clamp(5px,min(2.56vw,1.42dvh),11.5px)}}
+.overlay{font-size:clamp(4.5px,min(2.56vw,1.42*var(--vh)),11.5px)}
 
 /* ---------- Tombol ---------- */
 .btn{--a:#ffe885;--b:var(--gold);--c:var(--gold-2);--d:var(--gold-3);
@@ -92,7 +97,7 @@ h1,h2,p{margin:0}
 @keyframes coinPulse{40%{transform:scale(1.14)}}
 .scorePlate{flex:1;min-width:0;height:4.7em;display:flex;align-items:stretch;border-radius:1.6em}
 .scorePlate .cell{flex:1.25;min-width:0;padding-bottom:.18em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12em}
-.scorePlate .best{flex:1;margin:.6em 0 .7em;padding-bottom:0;border-left:.16em dashed #e0b479}
+.scorePlate .best{flex:1;margin:.6em 0 .7em;padding-bottom:0;background:repeating-linear-gradient(180deg,#e0b479 0 .55em,transparent .55em .95em) left/.16em 100% no-repeat}
 .hud-label{font-size:.92em;font-weight:900;letter-spacing:.09em;line-height:1;color:var(--leaf-3)}
 .hud-val{font-family:var(--display);font-weight:700;font-size:2.1em;line-height:1;color:var(--ink)}
 .best .hud-val{font-size:1.6em;line-height:1.25;color:var(--ink-soft)}
@@ -192,7 +197,7 @@ body[data-screen=home] #hud,body[data-screen=home] #powerBar,body[data-screen=ho
 .panel.pop{isolation:isolate}
 .stats{display:flex;border-radius:1.4em;border:.22em solid #dcb676;background:#fffdf5}
 .stats>div{flex:1;min-width:0;padding:.75em .3em .7em;display:flex;flex-direction:column;gap:.35em;align-items:center}
-.stats>div+div{border-left:.18em dashed #e5c78f}
+.stats>div+div{background:repeating-linear-gradient(180deg,#e5c78f 0 .5em,transparent .5em .85em) left/.18em 100% no-repeat}
 .stats span{font-size:1.15em;font-weight:900;color:#8a5a33;line-height:1}
 .stats b{font-family:var(--display);font-weight:700;font-size:1.85em;line-height:1;color:var(--ink)}
 .scoreBox{position:relative;display:flex;flex-direction:column;align-items:center;gap:.2em}
@@ -246,20 +251,18 @@ body[data-screen=home] #hud,body[data-screen=home] #powerBar,body[data-screen=ho
 /* ---------- Menu pembuka ----------
    1em = 10 piksel gambar latar (potret 1024×1536, lebar 1586×992), dihitung
    supaya latar selalu menutup layar. Ubah posisi dengan angka dari gambar. */
-#homeOverlay{display:block;padding:0;overflow:hidden;background:#a9e2ee;animation:none;z-index:9;
-  --s:max(100vw/1024,100vh/1536);font-size:calc(var(--s)*10)}
-@supports (height:1dvh){#homeOverlay{--s:max(100vw/1024,100dvh/1536)}}
+#homeOverlay{display:block;padding:0;overflow:hidden;background:var(--ground);animation:none;z-index:9;
+  --s:max(100vw/1024,100*var(--vh)/1536);font-size:calc(var(--s)*10)}
 #homeOverlay::after{position:absolute;height:max(4.2em,16px)}
 #homeOverlay[hidden]{display:none}
 .homeScene{position:absolute;left:calc((100vw - 102.4em)*.25);bottom:0;width:102.4em;height:153.6em;
-  background:url(../assets/ui/home-portrait.webp) center/100% 100% no-repeat}
+  background:#a9e2ee url(../assets/ui/home-portrait.webp) center/100% 100% no-repeat}
 .homeMoon{position:absolute;right:11.5em;top:13.2em;width:9.6em;height:auto;overflow:visible}
 .homeDuo{position:absolute;left:7.6em;top:88.7em;width:48.6em;height:auto;transform-origin:50% 100%;animation:breathe 2.8s ease-in-out infinite}
 .homeSpark{position:absolute;left:33em;top:89em;width:7.6em;height:auto;overflow:visible;transform-origin:0 100%;animation:spark 1.4s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(1.008,.985)}}
 @keyframes spark{0%,100%{transform:scale(1)}50%{transform:scale(1.16) rotate(5deg)}}
-.logo{position:absolute;left:0;right:0;top:max(7.5em,100vh - 134.6em);margin:0 auto;width:min(77em,93vw,50vh);line-height:0;pointer-events:none;animation:floaty 4s ease-in-out infinite}
-@supports (height:1dvh){.logo{top:max(7.5em,100dvh - 134.6em)}}
+.logo{position:absolute;left:0;right:0;top:max(7.5em,100*var(--vh) - 134.6em);margin:0 auto;width:min(77em,93vw,50*var(--vh));line-height:0;pointer-events:none;animation:floaty 4s ease-in-out infinite}
 .logo img{width:100%;height:auto}
 @keyframes floaty{50%{transform:translateY(-.8em)}}
 /* tombol krem di sudut atas */
@@ -278,8 +281,7 @@ body[data-screen=home] #hud,body[data-screen=home] #powerBar,body[data-screen=ho
 .softBtn:active,.plank:active{transform:translateY(.4em) scale(.98)}
 .homeCoins:active{transform:translate(-50%,.4em)}
 /* papan penunjuk: tiga papan kayu */
-.sign{position:absolute;right:3.6em;top:calc(100vh - 82.8em);width:42em;height:46em}
-@supports (height:1dvh){.sign{top:calc(100dvh - 82.8em)}}
+.sign{position:absolute;right:3.6em;top:calc(100*var(--vh) - 82.8em);width:42em;height:46em}
 .plank{position:absolute;display:flex;align-items:center;color:#6b3a20;font-family:var(--wood);font-weight:700;line-height:1;text-align:center;transition:transform .08s,filter .15s}
 .plank .wood{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 .5em 0 rgba(60,40,20,.16))}
 .plank .hi{position:relative;flex:0 0 auto;margin-left:5.2em}
@@ -303,21 +305,20 @@ body[data-screen=home] #hud,body[data-screen=home] #powerBar,body[data-screen=ho
 @media (min-aspect-ratio:73/100){.homeMoon{display:none}}
 /* HP tinggi: papan naik ke atas kepala domba dan sedikit mengecil */
 @media (max-aspect-ratio:62/100){.homeDuo{left:9.8em}.homeSpark{left:33.6em;top:87em;width:5.2em}
-  .sign{font-size:.9em;right:1.6em;top:calc(100vh - 101.5em)}
-  @supports (height:1dvh){.sign{top:calc(100dvh - 101.5em)}}}
+  .sign{font-size:.9em;right:1.6em;top:calc(100*var(--vh) - 101.5em)}}
 @media (max-aspect-ratio:44/100){.homeSpark{display:none}.homeCoins{font-size:.82em;top:4.8em}}
 /* layar lebar: gambar latar mendatar dan tiang penunjuk */
 @media (min-aspect-ratio:1/1){
-  #homeOverlay{--s:max(100vw/1586,100vh/992)}
+  #homeOverlay{--s:max(100vw/1586,100*var(--vh)/992)}
   .homeScene{width:158.6em;height:99.2em;left:calc((100vw - 158.6em)*.25);background-image:url(../assets/ui/bg-game.webp)}
   .homeDuo{left:16.2em;top:49em;width:43em}
   .homeSpark{left:38.6em;top:50.4em;width:6.6em}
-  .logo{top:max(1.6em,100vh - 95.4em);width:min(70em,58vw,74vh)}
+  .logo{top:max(1.6em,100*var(--vh) - 95.4em);width:min(70em,58vw,74*var(--vh))}
   .softBtn{top:2.4em;width:9.4em;height:8.8em;border-width:.5em}.softBtn .ic{width:4.8em;height:4.8em}
   #homeMusic{left:3.4em}#homeSound{right:3.4em}
   .homeCoins{left:14.6em;top:3.1em;transform:none;height:7em}.homeCoins:active{transform:translateY(.4em)}
   .homeCoins span{font-size:3em}
-  .sign{right:3.4em;top:auto;bottom:7em;width:40em;height:57.5em}
+  .sign{right:3.4em;top:auto;bottom:7em;width:40em;height:57.5em;font-size:min(1em,100*var(--vh)/78)} /* mengecil di layar yang sangat pendek supaya tidak menutupi tombol suara */
   .post{display:block;position:absolute;left:14.2em;top:0;width:12.8em;height:59em}
   .plank.p1{top:9em;width:40em;height:14.8em;transform:rotate(-3deg)}.plank.p1:active{transform:rotate(-3deg) translateY(.4em) scale(.98)}
   .plank.p2{top:26em;width:38.4em;height:11.8em}.plank.p3{top:39.4em;width:37.4em;height:11.4em}
@@ -336,7 +337,7 @@ body[data-screen=home] #hud,body[data-screen=home] #powerBar,body[data-screen=ho
 
 /* layar pendek: sisakan ruang di atas popup menang untuk anak yang melompat */
 @media (min-aspect-ratio:52/100){
-  #winOverlay{--hop:2.6em;padding-top:10.5em;font-size:clamp(5px,min(2.56vw,1.32vh),11.5px)}
+  #winOverlay{--hop:2.6em;padding-top:8em}
   #winOverlay .popBody{gap:.85em;padding-top:1.3em;padding-bottom:1.6em}
 }
 
