@@ -1,209 +1,179 @@
 <!doctype html>
 <html lang="id">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="color-scheme" content="light" />
-    <link rel="icon" href="data:," />
-    <title>Kue Tumpuk!</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&family=Titan+One&display=swap" rel="stylesheet" />
-    <script src="js/matter.min.js"></script>
-    <link rel="stylesheet" href="css/style.css">
-  </head>
-  <body class="opening-screen">
-    <!-- hanging lanterns: two on the left, two on the right, nothing else -->
-    <div class="sky" aria-hidden="true">
-      <img class="lant-gold" src="images/lantern-gold.png" alt="" />
-      <img class="lant-diamond" src="images/lantern-diamond.png" alt="" />
-      <img class="lant-brown" src="images/lantern-brown.png" alt="" />
-      <img class="lant-green" src="images/lantern-green.png" alt="" />
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#62cdea" />
+  <link rel="icon" href="images/mini-nastar.png" />
+  <title>Kue Tumpuk!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Titan+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-mode="home">
+  <div class="scene" aria-hidden="true">
+    <img class="cloud c1" src="images/awan.svg" alt="" />
+    <img class="cloud c2" src="images/awan.svg" alt="" />
+    <img class="cloud c3" src="images/awan.svg" alt="" />
+    <img class="land" src="images/latar.svg" alt="" />
+    <img class="lamp l1" src="images/lantern-gold.png" alt="" />
+    <img class="lamp l2" src="images/lantern-diamond.png" alt="" />
+    <img class="lamp l3" src="images/lantern-brown.png" alt="" />
+    <img class="lamp l4" src="images/lantern-green.png" alt="" />
+  </div>
+
+  <!-- Logo dipakai dua kali: beranda dan panel kiri di layar lebar -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="logoShape">
+        <ellipse cx="136" cy="112" rx="50" ry="48" /><ellipse cx="226" cy="80" rx="56" ry="52" />
+        <ellipse cx="330" cy="70" rx="62" ry="66" /><ellipse cx="432" cy="84" rx="54" ry="50" />
+        <ellipse cx="516" cy="118" rx="48" ry="36" />
+        <text class="lt" x="320" y="226" font-size="132">KUE</text>
+        <text class="lt" x="320" y="336" font-size="112">TUMPUK!</text>
+      </g>
+    </defs>
+    <symbol id="logo" viewBox="0 -34 640 426">
+      <g class="logo-text" stroke-linejoin="round">
+        <use href="#logoShape" y="10" fill="#0c4a37" stroke="#0c4a37" stroke-width="54" />
+        <use href="#logoShape" fill="#fff" stroke="#fff" stroke-width="54" />
+        <use href="#logoShape" fill="#17825b" stroke="#17825b" stroke-width="38" />
+        <image href="images/mini-nastar.png" x="94" y="72" width="84" height="82" transform="rotate(-14 136 112)" />
+        <image href="images/kastengel.png" x="468" y="88" width="96" height="60" transform="rotate(14 516 118)" />
+        <image href="images/putri-salju.png" x="176" y="34" width="100" height="93" transform="rotate(-7 226 80)" />
+        <image href="images/kue-semprit.png" x="382" y="38" width="100" height="93" transform="rotate(9 432 84)" />
+        <image href="images/hampers-lebaran.png" x="270" y="6" width="120" height="126" />
+        <g stroke="#5b2b16" stroke-width="20" fill="#5b2b16">
+          <text class="lt" x="320" y="233" font-size="132">KUE</text><text class="lt" x="320" y="343" font-size="112">TUMPUK!</text>
+        </g>
+        <text class="lt" x="320" y="232" font-size="132" fill="#e88a12">KUE</text>
+        <text class="lt" x="320" y="226" font-size="132" fill="#ffd143">KUE</text>
+        <text class="lt" x="320" y="341" font-size="112" fill="#f0b9a0">TUMPUK!</text>
+        <text class="lt" x="320" y="336" font-size="112" fill="#fff">TUMPUK!</text>
+      </g>
+    </symbol>
+    <symbol id="iCrown" viewBox="0 0 24 20"><path d="M2 5l5 4 5-7 5 7 5-4-2 13H4z" fill="#ffc233" stroke="#5b2b16" stroke-width="2" stroke-linejoin="round" /></symbol>
+  </svg>
+
+  <!-- ================= PERMAINAN ================= -->
+  <main class="game" id="gameScreen">
+    <div class="hud">
+      <svg class="logo side-logo" role="img" aria-label="Kue Tumpuk"><use href="#logo" /></svg>
+      <button class="round" id="pauseBtn" aria-label="Jeda">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="#5b2b16" stroke-width="5" stroke-linecap="round" /></svg>
+      </button>
+      <div class="score">
+        <b id="scoreVal" aria-label="Skor">0</b>
+        <span><svg viewBox="0 0 24 20" aria-label="Terbaik"><use href="#iCrown" /></svg><i id="bestVal">0</i></span>
+        <em id="combo" hidden></em>
+      </div>
+      <div class="next"><img id="nextImg" alt="" /><span>Berikutnya</span></div>
     </div>
 
-    <div class="wrap">
-      <header>
-        <h1 aria-label="Kue Tumpuk!"><span aria-hidden="true"><span class="ll cap" data-l="K" style="--r:-4deg;--y:0">K</span><span class="ll" data-l="u" style="--r:3deg;--y:.05em">u</span><span class="ll" data-l="e" style="--r:-2deg;--y:.01em">e</span><span class="logo-space"></span><span class="ll cap" data-l="T" style="--r:2deg;--y:-.01em">T</span><span class="ll" data-l="u" style="--r:-3deg;--y:.05em">u</span><span class="ll" data-l="m" style="--r:2deg;--y:.02em">m</span><span class="ll" data-l="p" style="--r:-2deg;--y:.06em">p</span><span class="ll" data-l="u" style="--r:3deg;--y:.03em">u</span><span class="ll" data-l="k" style="--r:-3deg;--y:.01em">k</span><span class="ll bang" data-l="!" style="--r:6deg;--y:-.01em">!</span></span></h1>
-        <p>Tumpuk Kuenya, Seru Lebarannya!</p>
-      </header>
-
-      <!-- OPENING CARD: shown first; pressing MULAI MAIN swaps it for the board -->
-      <section class="opening" id="startOverlay" aria-labelledby="openingTitle">
-        <div class="opening-frame">
-          <span class="peg tl" aria-hidden="true"></span>
-          <span class="peg tr" aria-hidden="true"></span>
-          <span class="peg bl" aria-hidden="true"></span>
-          <span class="peg br" aria-hidden="true"></span>
-          <!-- cookie decorations perched on the frame edges -->
-          <img class="opening-deco deco-tl" src="images/jumbo-nastar.png" alt="" aria-hidden="true" />
-          <img class="opening-deco deco-tr" src="images/mini-nastar.png" alt="" aria-hidden="true" />
-          <img class="opening-deco deco-l" src="images/kastengel.png" alt="" aria-hidden="true" />
-          <img class="opening-deco deco-r" src="images/lidah-kucing.png" alt="" aria-hidden="true" />
-          <img class="opening-deco deco-bl" src="images/kue-semprit.png" alt="" aria-hidden="true" />
-          <img class="opening-deco deco-br" src="images/toples-kue-lebaran.png" alt="" aria-hidden="true" />
-          <div class="opening-inner">
-            <div class="opening-hero" aria-hidden="true">
-              <img class="hero-putri" src="images/putri-salju.png" alt="" />
-              <img class="hero-hampers" src="images/hampers-lebaran.png" alt="" />
-              <img class="hero-semprit" src="images/kue-semprit.png" alt="" />
-              <img class="hero-mini" src="images/mini-nastar.png" alt="" />
-            </div>
-            <span class="opening-badge">Selamat Lebaran</span>
-            <h2 id="openingTitle">Siap Mudik Sambil Main?</h2>
-            <p class="lead">Geser untuk mengarahkan, lalu ketuk atau lepaskan untuk menjatuhkan kue. Gabungkan dua kue yang sama jadi kue yang lebih besar!</p>
-            <div class="howto">
-              <div class="howto-item">
-                <span class="howto-num">1</span>
-                <b>Geser</b>
-                <span>Arahkan posisi kuenya</span>
-              </div>
-              <div class="howto-item">
-                <span class="howto-num">2</span>
-                <b>Jatuhkan</b>
-                <span>Ketuk atau lepaskan</span>
-              </div>
-              <div class="howto-item">
-                <span class="howto-num">3</span>
-                <b>Gabungkan</b>
-                <span>Dua yang sama jadi lebih besar</span>
-              </div>
-            </div>
-            <button class="big-btn green" id="startBtn">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="#fffbe9" stroke="rgba(107,63,29,.45)" stroke-width="1.6" stroke-linejoin="round"/></svg>
-              MULAI MAIN
-            </button>
-            <p class="opening-note">Jangan biarkan kue menumpuk melewati garis putus-putus ya!</p>
-            <div class="opening-evo" aria-hidden="true">
-              <div class="evo-label">Gabungkan terus sampai jadi Hampers Lebaran</div>
-              <div class="evo-row">
-                <img src="images/mini-nastar.png" alt="" /><span class="evo-sep">›</span>
-                <img src="images/jumbo-nastar.png" alt="" /><span class="evo-sep">›</span>
-                <img src="images/kastengel.png" alt="" /><span class="evo-sep">›</span>
-                <img src="images/putri-salju.png" alt="" /><span class="evo-sep">›</span>
-                <img src="images/kue-semprit.png" alt="" /><span class="evo-sep">›</span>
-                <img src="images/lidah-kucing.png" alt="" /><span class="evo-sep">›</span>
-                <img src="images/toples-kue-lebaran.png" alt="" /><span class="evo-sep">›</span>
-                <img src="images/hampers-lebaran.png" alt="" />
-              </div>
-            </div>
-          </div>
+    <div class="field" id="field">
+      <div class="board" id="board">
+        <div class="glass"></div>
+        <canvas id="game" width="420" height="600"></canvas>
+        <div class="glare"></div>
+        <div class="tutorial" id="tutorial">
+          <svg viewBox="0 0 64 64"><path d="M32 4c3 0 5 2 5 5v14l2-1c1-3 3-5 6-5 3 0 5 2 5 5v2c2-1 5 0 6 2 1 2 1 4 0 6l-6 13c-3 7-8 11-15 11h-3c-6 0-10-3-13-8L9 33c-1-2 0-5 2-6 2-1 4 0 6 2l3 4V9c0-3 2-5 5-5s7 0 7 0z" fill="#fff" stroke="#5b2b16" stroke-width="3.4" stroke-linejoin="round" /></svg>
+          <b>Geser, lalu lepas</b>
         </div>
-      </section>
-
-      <div class="stage-row">
-        <!-- LEFT PANEL -->
-        <div class="panel panel-left">
-          <div class="card">
-            <div class="label">Berikutnya</div>
-            <canvas id="nextCanvas" width="76" height="76" aria-label="Kue berikutnya"></canvas>
-            <div id="nextName">Mini Nastar</div>
-          </div>
-          <button class="icon-btn menu-btn" id="menuBtn" aria-label="Buka menu suara, jeda, dan pengaturan" aria-haspopup="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#6b3f1d" stroke-width="2.6" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-            <span>Menu</span>
-          </button>
-          <div class="menu-group" id="menuGroup">
-          <button class="icon-btn" id="soundBtn" aria-label="Nyalakan atau matikan suara">
-            <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="#6b3f1d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z" fill="#ffd45c"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.2 6a9 9 0 0 1 0 12"/></svg>
-            <svg id="soundIconOff" viewBox="0 0 24 24" fill="none" stroke="#6b3f1d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M11 5L6 9H3v6h3l5 4z" fill="#e8e0d0"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>
-            <span id="soundLabel">Suara</span>
-          </button>
-          <button class="icon-btn" id="pauseBtn" aria-label="Jeda permainan">
-            <svg viewBox="0 0 24 24" fill="#ffd45c" stroke="#6b3f1d" stroke-width="2.2" stroke-linecap="round"><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg>
-            <span>Jeda</span>
-          </button>
-          <button class="icon-btn" id="settingsBtn" aria-label="Buka pengaturan">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#6b3f1d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2" fill="#ffd45c"/><path d="M19 12a7 7 0 0 0-.14-1.4l2-1.55-2-3.46-2.36.95A7 7 0 0 0 14.1 5.1L13.72 2.6h-3.44L9.9 5.1a7 7 0 0 0-2.4 1.44l-2.36-.95-2 3.46 2 1.55a7 7 0 0 0 0 2.8l-2 1.55 2 3.46 2.36-.95a7 7 0 0 0 2.4 1.44l.38 2.5h3.44l.38-2.5a7 7 0 0 0 2.4-1.44l2.36.95 2-3.46-2-1.55c.1-.45.14-.92.14-1.4z"/></svg>
-            <span>Atur</span>
-          </button>
-          </div>
-          <button class="icon-btn" id="shakeBtn" aria-label="Guncang papan agar kue yang susah menumpuk bisa bergeser dan menyatu">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#6b3f1d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="7" width="8" height="10" rx="3.5" fill="#ffb38a"/><path d="M4.5 9.5L2.8 12l1.7 2.5M19.5 9.5l1.7 2.5-1.7 2.5"/></svg>
-            <span id="shakeLabel">Shake</span>
-          </button>
-        </div>
-
-        <!-- BOARD -->
-        <div class="board-shell">
-          <div class="board-frame" id="boardFrame">
-            <canvas id="game" width="420" height="600"></canvas>
-
-            <svg class="hand" id="handTut" viewBox="0 0 64 64" aria-hidden="true" hidden>
-              <path d="M32 4c3 0 5 2 5 5v14l2-1c1-3 3-5 6-5 3 0 5 2 5 5v2c2-1 5 0 6 2 1 2 1 4 0 6l-6 13c-3 7-8 11-15 11h-3c-6 0-10-3-13-8L9 33c-1-2 0-5 2-6 2-1 4 0 6 2l3 4V11c0-3 2-5 5-5s5 2 5 5V9c0-3 1-5 2-5z" fill="#fff" stroke="#6b3f1d" stroke-width="3" stroke-linejoin="round"/>
-            </svg>
-
-            <!-- PAUSE -->
-            <div class="overlay" id="pauseOverlay" hidden>
-              <h2>Istirahat Dulu</h2>
-              <p>Permainan dijeda. Santai, kuenya nggak ke mana-mana kok.</p>
-              <button class="big-btn green" id="resumeBtn">LANJUT MAIN</button>
-              <button class="ghost-btn" id="restartFromPauseBtn">Ulang dari Awal</button>
-            </div>
-
-            <!-- GAME OVER -->
-            <div class="overlay" id="overOverlay" hidden>
-              <h2>Waduh, Kuenya Penuh!</h2>
-              <div>
-                <div class="final-score" id="finalScore">0</div>
-                <div class="final-best">Skor Akhir · Terbaik: <span id="finalBest">0</span></div>
-              </div>
-              <button class="big-btn" id="againBtn">MAIN LAGI</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- RIGHT PANEL -->
-        <div class="panel panel-right">
-          <div class="card" id="scoreCard">
-            <div class="label">Skor</div>
-            <div class="value" id="scoreVal">0</div>
-          </div>
-          <div class="card" id="bestCard">
-            <div class="label">Terbaik</div>
-            <div class="value small" id="bestVal">0</div>
-          </div>
-          <div class="card combo-card" id="comboCard">
-            <div class="label">Kombo</div>
-            <div class="value small" id="comboVal">—</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- EVOLUTION BAR -->
-      <div class="evo">
-        <div class="evo-title">Urutan Evolusi Kue</div>
-        <div class="evo-track" id="evoTrack"></div>
-      </div>
-
-      <p class="hint">Geser untuk mengarahkan · ketuk / lepaskan untuk menjatuhkan kue · tombol Shake mengguncang tumpukan (jeda 60 detik)</p>
-    </div>
-
-    <!-- SETTINGS MODAL -->
-    <div class="modal-back" id="settingsModal" hidden>
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-        <h3 id="settingsTitle">Pengaturan</h3>
-        <p>Atur cara mainmu. Mode Santai cocok buat perjalanan mudik yang panjang — main terus tanpa game over.</p>
-        <div class="setting-row">
-          <div class="txt"><b>Mode Santai</b><span>Tanpa game over, main sepuasnya</span></div>
-          <label class="switch">
-            <input type="checkbox" id="relaxedToggle" />
-            <span class="track"></span>
-          </label>
-        </div>
-        <div class="setting-row">
-          <div class="txt"><b>Musik &amp; Suara</b><span>Efek suara dan musik latar Lebaran</span></div>
-          <label class="switch">
-            <input type="checkbox" id="soundToggle" checked />
-            <span class="track"></span>
-          </label>
-        </div>
-        <div class="row-btns">
-          <button class="ghost-btn" id="restartBtn">Mulai Ulang</button>
-          <button class="big-btn green" id="closeSettingsBtn" style="font-size:16px;padding:10px 18px;min-height:46px;">Selesai</button>
-        </div>
+        <b class="tip" id="tip" hidden>Ketuk kue yang mau dipukul</b>
       </div>
     </div>
 
-    <script src="js/game.js"></script>
-  </body>
+    <div class="tools">
+      <button class="tool" id="hammerBtn" aria-label="Palu: hancurkan satu kue" aria-pressed="false">
+        <svg viewBox="0 0 100 100">
+          <g fill="none" stroke-linecap="round"><path d="M50 14a36 36 0 1 0 .1 0M50 5v18M50 77v18M5 50h18M77 50h18" stroke="#5b2b16" stroke-width="11" /><path d="M50 14a36 36 0 1 0 .1 0M50 5v18M50 77v18M5 50h18M77 50h18" stroke="#ffc233" stroke-width="5.5" /></g>
+          <image href="images/mini-nastar.png" x="17" y="36" width="46" height="45" />
+          <g transform="rotate(38 62 42)" stroke="#5b2b16" stroke-width="4" stroke-linejoin="round"><path d="M57 50h11l2 42H55z" fill="#d98a4b" /><rect x="36" y="17" width="53" height="35" rx="13" fill="#f4e3c3" /><path d="M54 17h17v35H54z" fill="#e5352f" /></g>
+        </svg>
+        <span>Palu</span><i id="hammerCount">2x</i>
+      </button>
+      <button class="tool" id="shakeBtn" aria-label="Goyang: guncang isi kotak">
+        <svg viewBox="0 0 100 100">
+          <path d="M12 30q8 8 0 16t0 16 0 14M88 26q-8 8 0 16t0 16 0 14" fill="none" stroke="#e5352f" stroke-width="6" stroke-linecap="round" />
+          <image href="images/toples-kue-lebaran.png" x="19" y="9" width="65" height="82" transform="rotate(-10 50 50)" />
+        </svg>
+        <span>Goyang</span><i id="shakeCount">Siap</i>
+      </button>
+    </div>
+
+    <div class="evo" id="evo" role="img" aria-label="Urutan kue dari Mini Nastar sampai Hampers Lebaran"></div>
+  </main>
+
+  <!-- ================= BERANDA ================= -->
+  <section class="home" id="home">
+    <h1><svg class="logo" role="img" aria-label="Kue Tumpuk"><use href="#logo" /></svg></h1>
+    <div class="pile" aria-hidden="true">
+      <img src="images/kue-semprit.png" alt="" style="--x:3;--y:0;--w:36;--r:-8deg" />
+      <img src="images/toples-kue-lebaran.png" alt="" style="--x:67;--y:0;--w:32;--r:5deg" />
+      <img src="images/putri-salju.png" alt="" style="--x:12;--y:31;--w:26;--r:10deg" />
+      <img src="images/jumbo-nastar.png" alt="" style="--x:72;--y:39;--w:20;--r:14deg" />
+      <img src="images/hampers-lebaran.png" alt="" style="--x:28;--y:2;--w:46;--r:0deg" />
+      <img src="images/lidah-kucing.png" alt="" style="--x:4;--y:-7;--w:31;--r:4deg" />
+      <img src="images/kastengel.png" alt="" style="--x:66;--y:-7;--w:24;--r:-7deg" />
+      <img src="images/mini-nastar.png" alt="" style="--x:44;--y:-9;--w:14;--r:-12deg" />
+    </div>
+    <div class="home-ui">
+      <p class="home-best" id="homeBestRow" hidden><svg viewBox="0 0 24 20" aria-hidden="true"><use href="#iCrown" /></svg>Terbaik <b id="homeBest">0</b></p>
+      <button class="btn big" id="playBtn">Main</button>
+      <div class="home-small">
+        <button class="round" id="helpBtn" aria-label="Cara main"><b>?</b></button>
+        <button class="round" id="settingsBtn" aria-label="Pengaturan">
+          <svg viewBox="0 0 24 24"><g stroke="#5b2b16" stroke-width="3" stroke-linecap="round"><path d="M4 7h16M4 17h16" /><circle cx="15" cy="7" r="3" fill="#ffc233" stroke-width="2.4" /><circle cx="9" cy="17" r="3" fill="#ffc233" stroke-width="2.4" /></g></svg>
+        </button>
+        <a class="round" href="../index.html" aria-label="Kembali ke daftar game">
+          <svg viewBox="0 0 24 24"><path d="M4 11.5L12 4l8 7.500V20h-5.500v-5h-5v5H4z" fill="#ffc233" stroke="#5b2b16" stroke-width="2.6" stroke-linejoin="round" /></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= POPUP ================= -->
+  <div class="pop" id="pausePop" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
+    <div class="sheet" tabindex="-1">
+      <h2 id="pauseTitle"><span class="if-pause">Jeda</span><span class="if-home">Pengaturan</span></h2>
+      <label class="row"><span>Suara</span><input type="checkbox" id="soundToggle" /><i></i></label>
+      <label class="row"><span>Musik</span><input type="checkbox" id="musicToggle" /><i></i></label>
+      <label class="row"><span>Mode Santai<small>Main terus tanpa kalah</small></span><input type="checkbox" id="relaxedToggle" /><i></i></label>
+      <button class="btn" id="resumeBtn"><span class="if-pause">Lanjut</span><span class="if-home">Selesai</span></button>
+      <div class="pair if-pause">
+        <button class="btn soft" id="restartBtn">Ulangi</button>
+        <button class="btn soft" id="homeBtn">Beranda</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pop" id="helpPop" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+    <div class="sheet" tabindex="-1">
+      <h2 id="helpTitle">Cara Main</h2>
+      <div class="sum" role="img" aria-label="Dua Mini Nastar menjadi satu Jumbo Nastar">
+        <img src="images/mini-nastar.png" alt="" /><b>+</b><img src="images/mini-nastar.png" alt="" /><b>=</b><img class="xl" src="images/jumbo-nastar.png" alt="" />
+      </div>
+      <p>Geser untuk mengarahkan, lepas untuk menjatuhkan. Dua kue yang sama menyatu jadi kue yang lebih besar, sampai jadi Hampers Lebaran.</p>
+      <p><b>Palu</b> menghancurkan satu kue. <b>Goyang</b> mengguncang isi kotak, siap lagi setelah 60 detik.</p>
+      <p>Kue yang diam di atas garis selama 3 detik membuat permainan selesai.</p>
+      <button class="btn" id="helpClose">Mengerti</button>
+    </div>
+  </div>
+
+  <div class="pop" id="overPop" role="dialog" aria-modal="true" aria-labelledby="overTitle" hidden>
+    <div class="sheet" tabindex="-1">
+      <h2 id="overTitle">Kuenya Penuh!</h2>
+      <div class="top-cookie"><img id="topImg" alt="" /><span>Kue terbesar<b id="topName"></b></span></div>
+      <div class="final" id="finalScore">0</div>
+      <p class="final-best"><svg viewBox="0 0 24 20" aria-hidden="true"><use href="#iCrown" /></svg>Terbaik <b id="finalBest">0</b></p>
+      <button class="btn" id="againBtn">Main Lagi</button>
+      <button class="btn soft" id="overHomeBtn">Beranda</button>
+    </div>
+  </div>
+
+  <script src="js/matter.min.js"></script>
+  <script src="js/game.js"></script>
+</body>
 </html>
