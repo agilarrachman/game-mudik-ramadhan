@@ -5,7 +5,8 @@
 
   /* ============ KONFIGURASI ============ */
   var W=420, H=600;                 /* ukuran dunia; canvas diskalakan dari sini */
-  var DROP_Y=70, DANGER_Y=124, FLOOR_Y=H-4, WALL_T=80;
+  var TOP=24;                       /* ruang gambar di atas kotak untuk tali lentera */
+  var DANGER_Y=124, FLOOR_Y=H-4, WALL_T=80;
   var STEP=1000/120;                /* langkah fisika tetap, tidak ikut fps HP */
   var MAX_CATCHUP=70;               /* ms yang boleh dikejar dalam satu frame */
   var DROP_DELAY=0.34, OVER_AFTER=3, SHAKE_WAIT=60, HAMMER_START=2, HAMMER_MAX=3;
@@ -134,9 +135,9 @@
     game.style.setProperty("--bh",Math.round(bw*H/W)+"px");
     var cw=Math.round(bw*Math.min(window.devicePixelRatio||1,maxDpr));
     if(cw!==canvas.width){
-      canvas.width=cw; canvas.height=Math.round(cw*H/W); K=cw/W;
+      canvas.width=cw; canvas.height=Math.round(cw*(H+TOP)/W); K=cw/W;
       LEVELS.forEach(function(L){ L.sprite=null; });
-      dropper=null;
+      cap=null;
     }
     dirty=true;
   }
@@ -292,12 +293,14 @@
 
   /* ============ MAIN ============ */
   function dropX(){ var h=LEVELS[current].w/2+5; return clamp(aimX,h,W-h); }
+  /* sisi atas semua kue menggantung hampir sejajar di bawah tudung */
+  function dropY(){ return Math.max(62,33+LEVELS[current].h/2); }
   function drop(){
     if(mode!=="play") return;
     /* Tap saat jeda antar-kue disimpan lalu dijalankan, tidak dibuang. */
     if(cooldown>0){ queued=true; return; }
     queued=false;
-    var b=makeCookie(current,dropX(),DROP_Y,false);
+    var b=makeCookie(current,dropX(),dropY(),false);
     Body.setVelocity(b,{x:0,y:5});
     sfx.drop();
     current=next; next=randDrop(); showNext();
@@ -415,7 +418,7 @@
   /* ============ KONTROL ============ */
   function toWorld(e){
     var r=canvas.getBoundingClientRect();
-    return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};
+    return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*(H+TOP)-TOP};
   }
   var pressId=null;
   field.addEventListener("pointerdown",function(e){
@@ -515,31 +518,34 @@
     }
     ctx.closePath(); ctx.fill();
   }
-  /* awan + bulan sabit yang membawa kue; dicetak sekali seperti sprite */
-  var dropper=null;
-  function makeDropper(){
+  /* Tudung lentera tempat kue menggantung: bagian atas lantern-green.png
+     (baris 0-240), dipotong mengikuti lengkung bawah pita emasnya; talinya
+     memudar ke atas. Dicetak sekali seperti sprite. */
+  var CAP_W=50, CAP_SRC=240, CAP_H=CAP_W*CAP_SRC/194, cap=null, capY=null, capImg=new Image();
+  capImg.src="images/lantern-green.png";
+  function makeCap(){
+    if(!capImg.complete||!capImg.naturalWidth) return null;
     var c=document.createElement("canvas"), g=c.getContext("2d");
-    c.width=Math.ceil(132*K); c.height=Math.ceil(64*K); g.scale(K,K);
-    g.lineJoin="round"; g.strokeStyle="#5b2b16"; g.lineWidth=2.4;
-    g.beginPath(); g.arc(98,22,17,-0.35*Math.PI,0.95*Math.PI);
-    g.quadraticCurveTo(99,31,105.7,6.9); g.closePath();
-    g.fillStyle="#ffc233"; g.fill(); g.stroke();
-    function cloud(){
-      g.beginPath(); g.moveTo(22,56);
-      g.bezierCurveTo(4,56,4,36,20,35); g.bezierCurveTo(20,20,40,16,48,26);
-      g.bezierCurveTo(56,10,84,12,86,30); g.bezierCurveTo(98,24,112,32,110,40);
-      g.bezierCurveTo(124,42,122,56,108,56); g.closePath();
+    c.width=Math.ceil(CAP_W*K); c.height=Math.ceil(CAP_H*K);
+    g.imageSmoothingQuality="high";
+    var q=c.width/194;
+    g.beginPath(); g.moveTo(0,0); g.lineTo(0,CAP_SRC*q);
+    for(var px=0;px<=194;px+=2){
+      var u=Math.abs(px-97)/97;
+      g.lineTo(px*q,(u>0.87?CAP_SRC:221+20*Math.pow(u,6))*q);
     }
-    cloud(); g.fillStyle="#fff"; g.fill();
-    g.save(); g.clip(); g.fillStyle="#cdeaf5"; g.fillRect(0,47,132,12); g.restore();
-    cloud(); g.stroke();
+    g.lineTo(194*q,0); g.clip();
+    g.drawImage(capImg,0,0,capImg.naturalWidth,CAP_SRC,0,0,c.width,c.height);
+    var f=g.createLinearGradient(0,0,0,c.height*0.22);
+    f.addColorStop(0,"rgba(0,0,0,0)"); f.addColorStop(1,"#000");
+    g.globalCompositeOperation="destination-in"; g.fillStyle=f; g.fillRect(0,0,c.width,c.height);
     return c;
   }
   function ease(t){ var u=t-1; return 1+2.7*u*u*u+1.7*u*u; }
 
   function draw(now,alpha,dt){
     var i, c, b, L, s;
-    function base(){ ctx.setTransform(K,0,0,K,0,0); }
+    function base(){ ctx.setTransform(K,0,0,K,0,TOP*K); }
     ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,canvas.width,canvas.height); base();
 
     /* garis batas: samar, makin merah saat tumpukan mendekat */
@@ -551,17 +557,20 @@
     if(mode==="play"&&!targeting){
       var x=dropX(), ready=cooldown<=0;
       L=LEVELS[current];
-      if(!dropper) dropper=makeDropper();
+      var y=dropY(), top=y-L.h/2;
+      capY=capY===null?top:capY+(top-capY)*Math.min(1,dt*16);
+      if(!cap) cap=makeCap();
       if(ready){
         ctx.globalAlpha=0.75; ctx.strokeStyle="#fff"; ctx.lineWidth=4; ctx.setLineDash([1,13]);
-        ctx.beginPath(); ctx.moveTo(x,DROP_Y+L.h/2+10); ctx.lineTo(x,FLOOR_Y-8); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x,y+L.h/2+10); ctx.lineTo(x,FLOOR_Y-8); ctx.stroke();
       }
-      ctx.globalAlpha=1; ctx.drawImage(dropper,x-66,2,132,64);
+      ctx.globalAlpha=1;
       s=sprite(current);
       if(ready&&s){
         var z=0.5+0.5*ease(previewT);
-        ctx.drawImage(s,x-L.w*z/2,DROP_Y-L.h*z/2,L.w*z,L.h*z);
+        ctx.drawImage(s,x-L.w*z/2,top,L.w*z,L.h*z); /* tumbuh dari bawah tudung */
       }
+      if(cap) ctx.drawImage(cap,x-CAP_W/2,capY+9-CAP_H,CAP_W,CAP_H);
     }
     ctx.setLineDash([]); ctx.globalAlpha=1;
 
