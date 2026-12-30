@@ -82,8 +82,10 @@ O.start=function(st,room){
 O.reveal=function(st,id,mut,rarity){var o=st.op;o.mode='open';o.t=0;o.poke=9;tint(o,rarity);var m=V.itemMesh(id,mut);m.castShadow=false;put(o.item,m);st.rot=0;return o;};
 /* Pratinjau tenang dengan cahaya mengorbit (detail katalog, layar tamat) */
 O.glow=function(st,mesh,rarity,scale){var o=prep(st);o.mode='glow';o.t=0;o.poke=9;put(o.box,null);put(o.foot,null);tint(o,rarity);mesh.castShadow=false;mesh.scale.setScalar(scale||1);put(o.item,mesh);st.rot=0;return o;};
+/* Disiapkan di sela waktu senggang, supaya hadiah pertama terbuka tanpa tersendat */
+O.warm=function(st){prep(st);[1,2,3,4].forEach(function(r){put(st.op.box,boxOf(r).g);st.op.foot.add(V.pedestal(r));});FX.compileStage(st);put(st.op.box,null);put(st.op.foot,null);FX.clearStage(st);};
 function tick(dt,st){
-  var o=st.op,t=(o.t+=dt),u=o.rays.material.uniforms,H=st.cv.height,R=1.55,spd=2.1,w=.085,op=1,k=1;
+  var o=st.op,t=(o.t+=dt),u=o.rays.material.uniforms,H=st.H||300,R=1.55,spd=2.1,w=.085,op=1,k=1;
   o.k+=dt;u.t.value=o.k;o.sp.material.uniforms.t.value=o.k;o.poke+=dt;
   [o.sp,o.bu].forEach(function(p){p.material.uniforms.px.value=H*1.9;});
   if(o.mode==='shake'){

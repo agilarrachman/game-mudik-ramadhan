@@ -212,12 +212,15 @@ function bodyPart(b,o){
 }
 
 /* ---------- Rakit karakter ---------- */
+var bentuk=new Map();
 V.makeHuman=function(o,ghost){ /* ghost: memudar saat menutupi kamera (dipakai bot) */
-  var sk=V.skeleton(DEF),b=new V.Builder(sk.map);
-  bodyPart(b,o);headPart(b,o);if(o.head==='hijab')hijab(b,o);
-  [1,-1].forEach(function(s){armPart(b,s,o);legPart(b,s,o);});
-  var mat=V.clay({rim:.45,fade:!!ghost}),mesh=V.skinned(b,sk,mat,3.4,1.8),g=new T.Group();g.add(mesh);
-  g.userData.rig=new HumanRig(sk.by,mat,o);g.userData.tris=b.tris();
+  var sk=V.skeleton(DEF),geo=bentuk.get(o);
+  if(!geo){var b=new V.Builder(sk.map); /* sekali dipahat, dipakai pemain, bot, potret, dan jendela Character */
+    bodyPart(b,o);headPart(b,o);if(o.head==='hijab')hijab(b,o);
+    [1,-1].forEach(function(s){armPart(b,s,o);legPart(b,s,o);});
+    geo=b.geo();geo.userData.tris=b.tris();bentuk.set(o,geo);}
+  var mat=V.clay({rim:.45,fade:!!ghost}),mesh=V.skinned(geo,sk,mat,3.4,1.8),g=new T.Group();g.add(mesh);
+  g.userData.rig=new HumanRig(sk.by,mat,o);g.userData.tris=geo.userData.tris;
   g.userData.headTop=o.head==='kummah'?3.53:(o.head==='hijab'?3.36:3.39);
   return g;
 };
