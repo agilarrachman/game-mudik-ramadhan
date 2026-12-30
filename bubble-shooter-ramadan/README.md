@@ -193,7 +193,11 @@ Ctrl+F di VS Code.
 - Latar selalu memenuhi layar. Semak di tepi bawah (`--hedge`) menempel di
   dasar layar, dan warna dasar halaman (`--ground`) sama dengan warna semaknya,
   jadi ruang di luar halaman (misalnya di balik bilah browser HP) terlihat
-  menyambung. Kalau salah satu warnanya diganti, ganti keduanya.
+  menyambung. Kalau salah satu warnanya diganti, ganti keduanya. Safari di
+  iPhone mewarnai area jam dan bilah alamat dari `background` milik
+  `#homeOverlay` dan halaman, jadi keduanya harus tetap `var(--ground)`.
+- Untuk ukuran menurut tinggi layar pakai `var(--vh)`, bukan `vh`. Di HP, `vh`
+  tidak menghitung bilah browser sehingga popup bisa terpotong di bawah.
 - Warna, font, dan motif UI: variabel di `:root` pada `css/style.css`
   (`--ink` garis cokelat, `--plank` kayu, `--cream`, `--leaf`, `--gold`,
   `--grain` serat kayu, `--sprout` tunas daun). Satu perubahan di sana berlaku

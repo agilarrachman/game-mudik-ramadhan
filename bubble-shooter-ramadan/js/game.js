@@ -695,8 +695,6 @@ function winGame(){
   document.getElementById('winBest').textContent=best.toLocaleString('id-ID');
   document.getElementById('winCoins').textContent='+'+runCoins.toLocaleString('id-ID');
   document.getElementById('winSaldo').textContent=coins.toLocaleString('id-ID');
-  document.getElementById('winNextInfo').textContent='Main lagi — tantangannya makin seru dan bonusnya makin besar! ('+
-    totalRowsFor(loopLevel)+' baris, bonus +'+winBonusFor(loopLevel)+' koin)';
   updateHUD();
   setTimeout(function(){document.getElementById('winOverlay').hidden=false;},1700);
 }
@@ -1136,7 +1134,7 @@ function updateHUD(){
 var OUTLINE='#6b3a20';
 var scene=null,clouds=[];
 var homeOpen=true;
-function unit(){return Math.max(.56,Math.min(1.3,W/390));}
+function unit(){return Math.max(.46,Math.min(1.3,W/390));}
 /* garis kaki anak, bedug, dan dasar launcher */
 function groundY(){return launcher.y+70*unit();}
 /* Letak gambar latar bg-game. Satuannya piksel sketsa 1586×992: punggung
