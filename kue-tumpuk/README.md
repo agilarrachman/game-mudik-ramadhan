@@ -67,3 +67,5 @@ lidah-kucing-board.png, toples-kue-lebaran-board.png,
 hampers-lebaran-board.png.
 Lampu gantung (2 kiri, 2 kanan): lantern-gold.png, lantern-diamond.png,
 lantern-brown.png, lantern-green.png.
+Bagian atas lantern-green.png juga dipakai sebagai tudung pembawa kue di
+papan (`makeCap()` di game.js).

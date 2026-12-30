@@ -72,13 +72,13 @@ body:not([data-mode=home]) .home{ display:none; }
 .score>span{ display:inline-flex; align-items:center; gap:5px; margin-top:2px; font-weight:900; font-size:15px; line-height:1.2; }
 .score svg,.home-best svg,.final-best svg{ width:20px; height:17px; }
 .score i{ font-style:normal; }
-.score em{
-  position:absolute; left:50%; top:100%; z-index:3; white-space:nowrap; padding:3px 12px 4px; margin-top:2px;
+.combo{
+  position:absolute; left:10px; top:24%; z-index:3; pointer-events:none; white-space:nowrap; padding:3px 12px 4px;
   font:400 16px/1.2 var(--title); color:#fff; background:#e5352f; border:3px solid var(--ink); border-radius:12px;
-  transform:translateX(-50%) rotate(-3deg);
+  transform:rotate(-4deg);
 }
-.score em.hit{ animation:hit .28s ease-out; }
-@keyframes hit{ from{ transform:translateX(-50%) rotate(-3deg) scale(1.5); } }
+.combo.hit{ animation:hit .28s ease-out; }
+@keyframes hit{ from{ transform:rotate(-4deg) scale(1.4); } }
 .next{ justify-self:end; width:72px; text-align:center; }
 .next img{
   display:block; width:56px; height:56px; margin:0 auto; padding:7px; object-fit:contain; border-radius:50%;
@@ -89,7 +89,7 @@ body:not([data-mode=home]) .home{ display:none; }
 /* kotak kaca: bibirnya sejajar garis batas di canvas */
 .field{ grid-area:field; width:100%; height:100%; display:grid; place-items:center; padding:0 10px 20px; cursor:pointer; }
 .board{ position:relative; width:var(--bw,300px); height:var(--bh,428px); }
-.board canvas{ position:absolute; inset:0; width:100%; height:100%; }
+.board canvas{ position:absolute; left:0; top:-4%; width:100%; height:104%; } /* 4% = TOP/H di game.js */
 .glass{
   position:absolute; left:-9px; right:-9px; top:17%; bottom:-9px;
   background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.74));
@@ -211,7 +211,6 @@ body[data-mode=home] .if-pause,body:not([data-mode=home]) .if-home{ display:none
   .tool:disabled{ box-shadow:inset 0 -9px 0 #b3c2bb,0 5px 0 var(--ink); }
   .tool svg{ width:98px; height:98px; margin:0; } .tool span{ font-size:20px; margin-bottom:9px; } .tool i{ font-size:17px; }
   .evo{ max-width:640px; height:62px; padding:6px 20px; border-radius:31px; }
-  .score{ margin-bottom:22px; }
   .home h1{ width:min(46vw,500px,54vh); } .pile{ width:min(44vw,430px,40vh); }
   .land,body[data-mode=home] .land{ height:auto; min-height:60%; bottom:-3vw; }
   .l1{ left:2%; } .l2{ left:8.5%; } .l3{ right:8.5%; } .l4{ right:2%; }
@@ -229,4 +228,4 @@ body[data-mode=home] .if-pause,body:not([data-mode=home]) .if-home{ display:none
 }
 /* lampu gantung menabrak skor di HP, jadi hanya tampil di beranda */
 @media (max-aspect-ratio:1/1){ body:not([data-mode=home]) .lamp{ display:none; } }
-@media (prefers-reduced-motion:reduce){ .lamp,.tutorial svg,.sheet,.score em.hit,.shaking{ animation:none; } }
+@media (prefers-reduced-motion:reduce){ .lamp,.tutorial svg,.sheet,.combo.hit,.shaking{ animation:none; } }
