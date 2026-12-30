@@ -9,6 +9,11 @@
 "use strict";
 var T=THREE;
 var V=window.V3={};
+/* HP & tablet: bentuk lebih ringan, bayangan lebih hemat (lihat juga `perf` di game.js).
+   V.lod = pengali jumlah sisi benda bulat; dunia memakai LOD_DUNIA, karakter & barang tetap 1. */
+V.lite=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);V.lod=1;V.LOD_DUNIA=V.lite?.68:1;
+V.withLod=function(k,fn){var o=V.lod;V.lod=k;try{return fn();}finally{V.lod=o;}};
+function sisi(n,min){return V.lod<1&&n>min?Math.max(min,Math.round(n*(n>30?Math.min(1,V.lod+.14):V.lod))):n;}
 
 /* ---------- Palet bersama ---------- */
 V.PAL={
@@ -86,18 +91,18 @@ G.box=function(w,h,d,b){
     for(s1=-1;s1<=1;s1+=2)for(s2=-1;s2<=1;s2+=2)for(s3=-1;s3<=1;s3+=2){var s=[s1,s2,s3];tri(idx(s,0),idx(s,1),idx(s,2),s);}
     var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setIndex(ix);return g;});
 };
-G.ball=function(ws,hs){ws=ws||14;hs=hs||10;return cached('s'+ws+','+hs,function(){return new T.SphereGeometry(1,ws,hs);});};
-G.lathe=function(pts,seg,a0,a1){return cached('l'+JSON.stringify(pts)+seg+a0+a1,function(){return new T.LatheGeometry(pts.map(function(p){return new T.Vector2(Math.max(p[0],0),p[1]);}),seg||16,a0||0,a1||Math.PI*2);});};
+G.ball=function(ws,hs){ws=sisi(ws||14,8);hs=sisi(hs||10,6);return cached('s'+ws+','+hs,function(){return new T.SphereGeometry(1,ws,hs);});};
+G.lathe=function(pts,seg,a0,a1){seg=sisi(seg||16,9);return cached('l'+JSON.stringify(pts)+seg+a0+a1,function(){return new T.LatheGeometry(pts.map(function(p){return new T.Vector2(Math.max(p[0],0),p[1]);}),seg||16,a0||0,a1||Math.PI*2);});};
 G.cyl=function(rt,rb,h,seg,bev){
   bev=Math.min(bev==null?.05:bev,h*.3,Math.max(rt,rb)*.5);var H=h/2,p=[[0,-H],[Math.max(rb-bev,0),-H],[rb,-H+bev],[rt,H-bev],[Math.max(rt-bev,0),H],[0,H]];
   return G.lathe(p,seg||14);
 };
 G.plain=function(w,h,d){return cached('pb'+[w,h,d].join(),function(){return new T.BoxGeometry(w,h,d);});};
-G.cone=function(r,h,seg){return cached('c'+r+','+h+','+seg,function(){return new T.ConeGeometry(r,h,seg||10);});};
-G.torus=function(r,t,a,b,arc){return cached('t'+[r,t,a,b,arc].join(),function(){return new T.TorusGeometry(r,t,a||8,b||20,arc||Math.PI*2);});};
+G.cone=function(r,h,seg){seg=sisi(seg||10,8);return cached('c'+r+','+h+','+seg,function(){return new T.ConeGeometry(r,h,seg||10);});};
+G.torus=function(r,t,a,b,arc){a=sisi(a||8,5);b=sisi(b||20,10);return cached('t'+[r,t,a,b,arc].join(),function(){return new T.TorusGeometry(r,t,a||8,b||20,arc||Math.PI*2);});};
 G.tube=function(pts,r,seg,rs,taper){
   /* Tabung melengkung meruncing — dipakai untuk tanduk, ekor, tali, dan lengkungan gerbang. */
-  var cv=new T.CatmullRomCurve3(pts.map(function(p){return new T.Vector3(p[0],p[1],p[2]);}));seg=seg||16;rs=rs||8;
+  var cv=new T.CatmullRomCurve3(pts.map(function(p){return new T.Vector3(p[0],p[1],p[2]);}));seg=sisi(seg||16,8);rs=sisi(rs||8,5);
   var g=new T.TubeGeometry(cv,seg,1,rs,false),P=g.attributes.position,c=new T.Vector3(),N=g.attributes.normal;
   var rf=typeof r==='function'?r:function(t){return taper==null?r:V.lerp(r,taper,t);};
   for(var i=0;i<=seg;i++){cv.getPointAt(i/seg,c);var rr=rf(i/seg);for(var j=0;j<=rs;j++){var k=i*(rs+1)+j;P.setXYZ(k,c.x+N.getX(k)*rr,c.y+N.getY(k)*rr,c.z+N.getZ(k)*rr);}}
@@ -193,7 +198,7 @@ V.castOnly=function(mesh){var g=mesh.geometry,n=g.userData.cast,all=g.index.coun
    dilebur halus, lalu diubah jadi mesh dengan surface nets. Normal diambil dari
    gradien SDF, jadi permukaannya mulus walau jumlah segitiganya kecil. */
 V.sculpt=function(prims,o){
-  o=o||{};var cell=o.cell||.09,pad=cell*2.5,np=prims.length,i,j,k;
+  o=o||{};var cell=(o.cell||.09)*(V.lite?1.22:1),pad=cell*2.5,np=prims.length,i,j,k;
   var L=prims.map(function(p){
     var q={t:p.t||'e',k:p.k==null?.12:p.k,kc:p.kc==null?.06:p.kc,sub:!!p.sub,c:new T.Color(p.c==null?0xffffff:p.c),s:p.s||[.7,0,0],b:p.b,bw:p.bw||1,nc:!!p.nc,paint:p.paint||0};
     if(q.t==='e'){q.x=p.p[0];q.y=p.p[1];q.z=p.p[2];var r=typeof p.r==='number'?[p.r,p.r,p.r]:p.r;q.rx=r[0];q.ry=r[1];q.rz=r[2];
@@ -283,7 +288,7 @@ V.skeleton=function(def){
   return {map:map,bones:bones,by:by,root:bones[0],world:w};
 };
 V.skinned=function(builder,sk,mat,radius,cy){
-  var geo=builder.geo(),mesh=new T.SkinnedMesh(geo,mat);
+  var geo=builder.isBufferGeometry?builder:builder.geo(),mesh=new T.SkinnedMesh(geo,mat);
   mesh.add(sk.root);mesh.updateMatrixWorld(true);mesh.bind(new T.Skeleton(sk.bones));
   mesh.boundingSphere=new T.Sphere(new T.Vector3(0,cy||2,0),radius||4);
   mesh.castShadow=true;mesh.receiveShadow=true;return mesh;

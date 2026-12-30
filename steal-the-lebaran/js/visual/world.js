@@ -124,12 +124,14 @@ function floor(par,tex,x,z,w,d,tile,y,o){
 
 /* ============ Chunk: builder + dekal satu zona ============ */
 function Chunk(par,z0,z1){this.z0=z0;this.z1=z1;this.b=this.big=new V.Builder();this.small=new V.Builder();this.big.hasSway=this.small.hasSway=true;this.d=new Decals();this.g=new T.Group();par.add(this.g);W.chunks.push(this);}
-var worldMat=null;
+var worldMat=null,farMat=null;
 /* Bangunan besar (big) selalu tampak; properti kecil (small) disembunyikan kalau pemain jauh. */
 Chunk.prototype.props=function(){this.b=this.small;return this.b;};
 Chunk.prototype.mesh=function(b){if(!b.p.length)return null;var m=new T.Mesh(b.geo(),worldMat);m.castShadow=true;m.receiveShadow=true;V.castOnly(m);this.g.add(m);this.tris=(this.tris||0)+b.tris();return m;};
 Chunk.prototype.build=function(){this.mB=this.mesh(this.big);this.mS=this.mesh(this.small);this.d.build(this.g);this.b=this.big=this.small=this.d=null;};
-Chunk.prototype.cull=function(z){if(this.z0==null)return;var d=z>this.z1?z-this.z1:(z<this.z0?this.z0-z:0);if(this.mS){this.mS.visible=d<(W.near||36);this.mS.castShadow=d<13&&this.sh!==0;}if(this.mB)this.mB.castShadow=d<17;};
+/* Area yang jauh dari kamera & pemain memakai farMat: material yang sama tanpa `discard`.
+   GPU HP bisa melewati piksel yang tertutup, jadi jauh lebih ringan. */
+Chunk.prototype.cull=function(z,cz){if(this.z0==null)return;var m=this.z1>Math.min(z,cz)-9.5&&this.z0<Math.max(z,cz)+9.5?worldMat:farMat;if(this.mB)this.mB.material=m;if(this.mS)this.mS.material=m;var d=z>this.z1?z-this.z1:(z<this.z0?this.z0-z:0);if(this.mS){this.mS.visible=d<(W.near||36);this.mS.castShadow=d<13&&this.sh!==0;}if(this.mB)this.mB.castShadow=d<17;};
 function solid(x,z,r){W.colliders.push({x:x,z:z,r:r});}
 
 /* ---------- Versi ringan untuk dekorasi massal ---------- */
@@ -299,11 +301,11 @@ function sign(par,x,y,z,w,h,o){
 var signs=[],signV=new T.Vector3(),blankTx=null;
 /* Di HP, papan nama gerbang yang lewat di belakang HUD dikosongkan tulisannya supaya tidak bertumpuk.
    top = batas bawah HUD dalam piksel; 0 = semua tulisan tampil. */
-V.fadeSigns=function(cam,top,dt){
+V.fadeSigns=function(cam,top,dt,layar){
   /* papan nama penjaga memudar kalau penjaganya terlalu dekat dengan kamera */
   (V.tags||[]).forEach(function(t){t.getWorldPosition(signV);var o=V.clamp((signV.distanceTo(cam.position)-7)/4,0,1);t.material.opacity=o;if(o<.02)t.visible=false;});
   for(var i=0;i<signs.length;i++){var s=signs[i],m=s.mesh,to=1;if(!s.gate)continue;
-    if(top){m.getWorldPosition(signV);signV.y-=s.h*.5;signV.project(cam);if(signV.z<1&&(.5-signV.y*.5)*innerHeight<top+34)to=0;}
+    if(top){m.getWorldPosition(signV);signV.y-=s.h*.5;signV.project(cam);if(signV.z<1&&(.5-signV.y*.5)*layar<top+34)to=0;}
     if(s.a===to)continue;s.a=Math.abs(s.a-to)<.02?to:V.damp(s.a,to,12,dt);m.material.opacity=s.a;
     if(!s.blank){if(!blankTx){blankTx=new T.CanvasTexture(V.canvas(1024,244,function(c,w,h){V.plank(c,w,h,'#ffc02e');}));blankTx.colorSpace=T.SRGBColorSpace;}
       s.blank=new T.Mesh(m.geometry,new T.MeshBasicMaterial({map:blankTx,transparent:true,fog:true}));s.blank.position.set(0,0,-.02);m.add(s.blank);}
@@ -506,7 +508,7 @@ function lockGate(par,room,b,info,signObj){
 
 /* ============ Bangun semuanya ============ */
 W.build=function(scene,secretGroup,secretCover,ROOMS,BOUNDARIES){
-  worldMat=V.clay({sway:true,rim:.16,fade:true});W.worldMat=worldMat;
+  worldMat=V.clay({sway:true,rim:.16,fade:true});farMat=V.clay({sway:true,rim:.16});W.worldMat=worldMat;V.lod=V.LOD_DUNIA;
   W.sky=skyDome();scene.add(W.sky);
   buildSafe(scene);buildR1(scene);buildR2(scene);buildR3(scene);
   buildR4(secretGroup);buildCliff(secretCover);buildFar(scene);buildClouds(scene);
@@ -516,8 +518,9 @@ W.build=function(scene,secretGroup,secretCover,ROOMS,BOUNDARIES){
     signFrame(c.b,0,9.35,b.z-1.05,8.4,2.0,th,PI);sign(c.g,0,9.35,b.z-1.12,8.4,2.0,{title:ROOMS[b.north-2].name,sub:'KE ZONA AMAN',state:ROOMS[b.north-2].short,accent:'#12a08f',bg:'#1d2650',ry:PI});
     var g=lockGate(par,room,b,info,s);g.lockText=room.secret?'BUTUH 15 KATALOG':'AMANKAN '+room.unlock+' BARANG';W.gates[room.id]=g;c.build();});
   if(document.fonts&&document.fonts.ready){var rd=function(){signs.forEach(function(s){s.redraw({});});};document.fonts.ready.then(rd);if(document.fonts.load)Promise.all([document.fonts.load('40px "Titan One"'),document.fonts.load('700 40px Poppins')]).then(rd,function(){});}
+  V.lod=1;
   /* cahaya */
-  W.hemi=new T.HemisphereLight(0xffffff,0xffffff,1);scene.add(W.hemi);W.sun=new T.DirectionalLight(0xffffff,2);W.sun.castShadow=true;var sc=W.sun.shadow.camera;sc.left=-34;sc.right=34;sc.top=34;sc.bottom=-34;sc.near=10;sc.far=130;W.sun.shadow.mapSize.set(2048,2048);W.sun.shadow.bias=-.0006;W.sun.shadow.normalBias=.045;scene.add(W.sun);scene.add(W.sun.target);
+  W.hemi=new T.HemisphereLight(0xffffff,0xffffff,1);scene.add(W.hemi);W.sun=new T.DirectionalLight(0xffffff,2);W.sun.castShadow=true;var sc=W.sun.shadow.camera;var ls=W.shadowHalf=V.lite?27:34,px=V.lite?1024:2048;sc.left=-ls;sc.right=ls;sc.top=ls;sc.bottom=-ls;sc.near=10;sc.far=130;W.sun.shadow.mapSize.set(px,px);W.sun.shadow.bias=-.0006;W.sun.shadow.normalBias=.045;scene.add(W.sun);scene.add(W.sun.target);
   scene.fog=new T.Fog(0xffffff,50,180);W.scene=scene;W.cur=null;W.setMood(0,true);
 };
 /* Suasana: semua warna dilebur, jadi perpindahan ruangan terasa seperti perjalanan. */
@@ -532,11 +535,14 @@ W.blend=function(k){
 W.update=function(dt,t,p,cam,vh){
   W.blend(1-Math.exp(-2.2*dt));W.sky.position.copy(cam.position);
   /* bayangan mengikuti pemain, dikunci ke texel supaya tidak bergetar */
-  var tx=68/2048*4,cx=Math.round(p.x/tx)*tx,cz=Math.round((p.z-8)/tx)*tx;W.sun.target.position.set(cx,0,cz);W.sun.position.set(cx-22,46,cz+30);
+  var tx=W.shadowHalf*2/W.sun.shadow.mapSize.x*4,cx=Math.round(p.x/tx)*tx,cz=Math.round((p.z-8)/tx)*tx;W.sun.target.position.set(cx,0,cz);W.sun.position.set(cx-22,46,cz+30);
   if(W.haloMat)W.haloMat.uniforms.uScale.value=vh*.62;
   for(var i=0;i<W.tick.length;i++)W.tick[i](dt,t);
-  for(i=0;i<W.chunks.length;i++)W.chunks[i].cull(p.z);
+  for(i=0;i<W.chunks.length;i++)W.chunks[i].cull(p.z,cam.position.z);
 };
+/* Saat layar muat: pasang satu versi material ke semua area & tampilkan semua properti kecil,
+   supaya data 3D-nya sudah terkirim ke GPU sebelum pemain berjalan ke sana. */
+W.warm=function(near){W.chunks.forEach(function(c){[c.mB,c.mS].forEach(function(m){if(m){m.material=near?worldMat:farMat;m.visible=true;}});});};
 /* ---------- Tabrakan ringan dengan properti padat ---------- */
 W.push=function(p,r){
   var hit=false;for(var i=0;i<W.colliders.length;i++){var c=W.colliders[i],dx=p.x-c.x,dz=p.z-c.z,R=c.r+r,d2=dx*dx+dz*dz;if(d2<R*R){var d=Math.sqrt(d2)||.001,k=R-d;dx/=d;dz/=d;var s=(p.x*c.z-p.z*c.x)>=0?1:-1;p.x+=dx*k-dz*k*.35*s;p.z+=dz*k+dx*k*.35*s;hit=true;}}return hit;
@@ -545,10 +551,10 @@ W.free=function(x,z,r){for(var i=0;i<W.colliders.length;i++){var c=W.colliders[i
 /* ---------- Alas barang per ruangan & alas etalase ---------- */
 var ped={};
 V.pedestal=function(id){
-  if(!ped[id]){var th=TH[id],b=new V.Builder(),gl=th.glow;
+  if(!ped[id])V.withLod(V.LOD_DUNIA,function(){var th=TH[id],b=new V.Builder(),gl=th.glow,a;
     if(id===1){b.cyl(.72,.8,.55,0,.27,0,0xb9793c,{seg:16,c2:0x7a4a22,r:.85});b.cyl(.62,.62,.06,0,.57,0,0xf0d09a,{seg:16,bev:.02});for(var i=0;i<3;i++)b.torus(.2+i*.15,.018,0,.605,0,0xc99a5a,{rx:PI/2,a:4,seg:18});for(i=0;i<5;i++){var a=i*1.25;b.ball(.11,Math.cos(a)*.86,.09,Math.sin(a)*.86,i%2?0x6fc84f:0xff9ac0,{ws:7,hs:5});}}
     else{b.cyl(.95,1.0,.18,0,.09,0,th.plinth,{seg:id===4?6:8,bev:.04});b.lathe([[0,.15],[.62,.15],[.5,.26],[.42,.38],[.5,.5],[.7,.56],[.72,.64],[0,.64]],0,0,0,th.wall,{seg:18,c2:th.wallD,r:.45});b.torus(.7,.05,0,.6,0,th.trim,{rx:PI/2,a:6,seg:24,m:.7,r:.3});for(i=0;i<4;i++){a=i*PI/2+PI/4;if(id===2)b.add(crysGeo(),{x:Math.cos(a)*.86,y:.14,z:Math.sin(a)*.86,rz:-Math.cos(a)*.3,rx:Math.sin(a)*.3,sx:.1,sy:.5,sz:.1,c:0x9ff0ff,c2:0x2f8ff0,e:.5,r:.12});if(id===3)b.ball(.12,Math.cos(a)*.86,.26,Math.sin(a)*.86,0xffd45a,{m:.8,r:.25,ws:10,hs:8});if(id===4)b.add(G.star(5,.17,.08,.05,.02),{x:Math.cos(a)*.88,y:.34,z:Math.sin(a)*.88,ry:-a+PI/2,c:0xffe08a,e:.9});}}
-    b.torus(.92,.035,0,.66,0,gl,{rx:PI/2,a:5,seg:30,e:1.1});ped[id]=b.geo();}
+    b.torus(.92,.035,0,.66,0,gl,{rx:PI/2,a:5,seg:30,e:1.1});ped[id]=b.geo();});
   var m=new T.Mesh(ped[id],V._pedMat||(V._pedMat=V.clay({rim:.3})));m.castShadow=true;m.receiveShadow=true;return m;
 };
 V.standMesh=function(big){var k=big?'S1':'S0';if(!ped[k]){var b=new V.Builder();b.lathe([[0,0],[.7,0],[.74,.12],[.5,.26],[.34,.5],[.34,.72],[.52,.9],[.68,.98],[.7,1.1],[0,1.1]],0,.3,0,big?0xffc93c:0xfff0d2,{seg:20,c2:big?0xd98a10:0xe0c08a,m:big?.6:0,r:big?.3:.5});b.torus(.68,.05,0,1.36,0,big?0xffffff:0xffc93c,{rx:PI/2,a:6,seg:24,m:.6,r:.3});b.torus(.36,.05,0,.92,0,0x23a79a,{rx:PI/2,a:6,seg:18});ped[k]=b.geo();}

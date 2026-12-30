@@ -132,7 +132,7 @@ function extras(b,mut){
 }
 var cache={},mats={};
 V.itemGeo=function(id,mut){
-  mut=mut||'basic';var k=id+'_'+mut;if(cache[k])return cache[k];
+  mut=mut||'basic';var k=id+'_'+mut+(V.lod<1?'_ringan':'');if(cache[k])return cache[k];
   var b=new V.Builder();(MODEL[id]||MODEL.giftbox)(b);
   if(mut!=='basic'){var g0=b.geo();recolor(g0,mut);var b2=new V.Builder();b2.add(g0,{vc:true});extras(b2,mut);return (cache[k]=b2.geo());}
   return (cache[k]=b.geo());

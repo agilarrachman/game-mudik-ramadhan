@@ -5,6 +5,22 @@ terjaga, kabur dari **Penjaga Jahat** (monster golem batu bersayap), sampai ke
 Safe Zone, lalu buka hadiah. Versi ini hasil split file dari export artifact
 terbaru — lihat riwayat perubahan di bawah untuk apa yang berubah di tiap ronde.
 
+## Perubahan 2026-12-30 (v34: gambar tajam & gerak mulus di HP)
+
+- **Tidak buram lagi.** `perf` di `js/game.js` dulu menurunkan resolusi setiap kali fps rendah. Safari
+  membatasi game web ke 30 fps di Mode Daya Rendah, jadi resolusinya jatuh ke 0,96x dan tidak naik lagi.
+  Sekarang versi ringan dicoba sebentar (`perf.uji`); kalau fps tidak ikut naik, kualitas penuh dikembalikan.
+  Resolusi HP 2,25x dan tidak pernah di bawah 1,6x.
+- **Jendela & buka hadiah.** Pratinjau 3D punya kanvas WebGL sendiri (`SR` di `js/visual/fx.js`), tidak
+  lagi disalin dari kanvas dunia tiap frame. Selama jendela terbuka di HP, dunia digambar 1 dari 4 frame.
+- **Tidak tersendat saat pertama kali.** `hangatkan()` mengirim shader, tekstur, dan bentuk ke GPU di layar
+  muat. Ikon, potret, dan adegan hadiah dicicil (`FX.cicil`) hanya saat pemain diam.
+- **Dunia lebih ringan di HP** (`V.lite`): sisi benda bulat lebih sedikit (`V.LOD_DUNIA`), bayangan 1024px
+  tiap 2 frame, dan area jauh memakai `farMat` tanpa `discard`. Desktop tidak berubah.
+- **Sinyal lemah.** Gambar katalog memakai `.webp` (2,3 MB jadi 0,3 MB) dan siluet `_gelap.webp`. File `.png`
+  asli tetap ada sebagai sumber. Kalau file game gagal terunduh, halaman memuat ulang sendiri sampai 3x.
+  Menambah barang baru berarti membuat ketiga file itu.
+
 ## Perubahan 2026-12-29 (v33: perbaikan UI di HP)
 
 - **Gambar hadiah tidak kepotong lagi di Safari iPhone.** `canvas.stage3d` sekarang

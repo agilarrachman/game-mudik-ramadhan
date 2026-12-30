@@ -117,23 +117,26 @@ var GD={m:.8,r:.26},IC={
 };
 var icg={};function iconGeo(k){if(!icg[k]){var b=new V.Builder();IC[k](b);icg[k]=b.geo();}return icg[k];}
 
-/* ============ Studio kecil untuk ikon & pratinjau ============ */
+/* ============ Studio kecil untuk ikon & pratinjau ============
+   Studio punya kanvas WebGL sendiri (SR). Dulu pratinjau digambar di kanvas dunia lalu disalin
+   ke kanvas 2D tiap frame, dan salinan itu yang membuat jendela terasa berat di Safari. */
+var SR=null,srW=0,srH=0;
+function studioR(){
+  if(SR)return SR;SR=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});SR.debug.checkShaderErrors=false;SR.setPixelRatio(1);SR.setClearColor(0,0);
+  SR.outputColorSpace=T.SRGBColorSpace;SR.toneMapping=R.toneMapping;SR.toneMappingExposure=R.toneMappingExposure;SR.domElement.className='stage3d hidup';
+  var pm=new T.PMREMGenerator(SR);env=pm.fromScene(new T.RoomEnvironment(),.04).texture;pm.dispose();return SR;
+}
+function studioSize(w,h){studioR();if(w!==srW||h!==srH){srW=w;srH=h;SR.setSize(w,h,false);}return SR;}
 function Studio(){
-  var s=new T.Scene();s.environment=env;s.environmentIntensity=.62;s.add(new T.HemisphereLight(0xf4f8ff,0xd9b98c,.95));var d=new T.DirectionalLight(0xfff3dc,2.15);d.position.set(3,6,6);s.add(d);var d2=new T.DirectionalLight(0xbfd8ff,1.1);d2.position.set(-5,3,-4);s.add(d2);
+  studioR();var s=new T.Scene();s.environment=env;s.environmentIntensity=.62;s.add(new T.HemisphereLight(0xf4f8ff,0xd9b98c,.95));var d=new T.DirectionalLight(0xfff3dc,2.15);d.position.set(3,6,6);s.add(d);var d2=new T.DirectionalLight(0xbfd8ff,1.1);d2.position.set(-5,3,-4);s.add(d2);
   var c=new T.PerspectiveCamera(28,1,.1,60);this.s=s;this.c=c;
 }
 var studio=null;
-/* Gambar scene ke pojok kanvas utama lalu salin ke kanvas 2D tujuan. */
-function shoot(s,c,ctx,w,h){
-  var el=R.domElement,pr=R.getPixelRatio();w=Math.min(w,el.width);h=Math.min(h,el.height);
-  R.setViewport(0,0,w/pr,h/pr);R.setScissor(0,0,w/pr,h/pr);R.setScissorTest(true);var sh=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;R.setClearColor(0,0);R.render(s,c);R.shadowMap.autoUpdate=sh;R.setScissorTest(false);
-  R.setViewport(0,0,el.width/pr,el.height/pr);ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.drawImage(el,0,el.height-h,w,h,0,0,ctx.canvas.width,ctx.canvas.height);
-}
 var shots={};
 function snap(key,obj,cx,cy,cz,tx,ty,tz,sz,fov){
   if(shots[key])return shots[key];if(!studio)studio=new Studio();
   studio.s.add(obj);studio.c.fov=fov||28;studio.c.aspect=1;studio.c.position.set(cx,cy,cz);studio.c.lookAt(tx,ty,tz);studio.c.updateProjectionMatrix();
-  var cv=document.createElement('canvas');cv.width=cv.height=sz||160;var w=Math.min(320,R.domElement.width,R.domElement.height),x=cv.getContext('2d');x.imageSmoothingQuality='high';shoot(studio.s,studio.c,x,w,w);studio.s.remove(obj);
+  var cv=document.createElement('canvas');cv.width=cv.height=sz||(V.lite?224:176);var w=Math.max(320,cv.width),x=cv.getContext('2d');x.imageSmoothingQuality='high';studioSize(w,w).render(studio.s,studio.c);x.drawImage(SR.domElement,0,0,w,w,0,0,cv.width,cv.height);studio.s.remove(obj);
   return (shots[key]=cv.toDataURL('image/png'));
 }
 var im=null,ICD={crown:4.8,coin:4.8,shoe:5.0,bolt:5.4,chest:5.3,lock:5.6,trophy:5.2,clover:5.1,bin:4.9,home:5.6};
@@ -145,9 +148,10 @@ FX.icon=function(k){
 };
 FX.portrait=function(i){var k='h:'+i;if(shots[k])return shots[k];var h=V.makeHuman(V.OUTFITS[i]);h.rotation.y=.32;h.userData.rig.wave=false;for(var n=0;n<4;n++)h.userData.rig.update(.05,{speed:0,turn:0,carry:false});var u=snap(k,h,0,2.75,6.3,0,2.45,0,192,27);drop(h);return u;};
 FX.fullBody=function(i){var k='b:'+i;if(shots[k])return shots[k];var h=V.makeHuman(V.OUTFITS[i]);h.rotation.y=.35;h.userData.rig.wave=true;for(var n=0;n<9;n++)h.userData.rig.update(.05,{speed:0,turn:0,carry:false});var u=snap(k,h,0,2.5,9.6,0,1.8,0,256,27);drop(h);return u;};
-FX.guard=function(id){var k='g:'+id;if(shots[k])return shots[k];var m=V.makeGuardian(id),H=m.height;m.group.rotation.y=.28;for(var n=0;n<8;n++)m.anim.update(.05,{speed:0,state:'patrol'});
-  var f=[0,[.84,1.35,.70],[.84,1.35,.70],[.86,1.45,.70],[.86,1.5,.72]][id],u=snap(k,m.group,0,H*f[0],H*f[1],0,H*f[2],0,256,30);drop(m.group);return u;};
-function drop(o){o.traverse(function(q){if(q.isSkinnedMesh){q.geometry.dispose();q.material.dispose();q.skeleton.dispose();}});}
+/* m = penjaga yang baru dibuat untuk dunia: dipotret dulu, jadi tidak perlu dipahat dua kali */
+FX.guard=function(id,m){var k='g:'+id,own=!m;if(shots[k])return shots[k];m=m||V.makeGuardian(id);var H=m.height;m.group.rotation.y=.28;for(var n=0;n<8;n++)m.anim.update(.05,{speed:0,state:'patrol'});
+  var f=[0,[.84,1.35,.70],[.84,1.35,.70],[.86,1.45,.70],[.86,1.5,.72]][id],u=snap(k,m.group,0,H*f[0],H*f[1],0,H*f[2],0,256,30);m.group.rotation.y=0;if(own)drop(m.group);return u;};
+function drop(o){o.traverse(function(q){if(q.isSkinnedMesh){q.material.dispose();q.skeleton.dispose();}});}
 FX.fillIcons=function(root){(root||document).querySelectorAll('[data-ic]').forEach(function(e){var k=e.getAttribute('data-ic');if(e.tagName==='IMG'&&!e.getAttribute('src'))e.src=FX.icon(k);});};
 FX.img=function(k,cls){return '<img class="ic3 '+(cls||'')+'" src="'+FX.icon(k)+'" alt="">';};
 
@@ -157,8 +161,8 @@ FX.dropMesh=function(o){drop(o);};FX.iconMesh=function(k){return new T.Mesh(icon
 var stages=[];
 FX.stage=function(host,opt){
   /* host: elemen DOM; pratinjau bisa diputar dengan menyeret */
-  opt=opt||{};var cv=host.querySelector('canvas.stage3d');if(!cv){cv=document.createElement('canvas');cv.className='stage3d';host.appendChild(cv);}
-  var st=host._stage;if(!st){st=host._stage={host:host,cv:cv,ctx:cv.getContext('2d'),st:new Studio(),rot:0,vr:0,t:0,obj:null,root:new T.Group(),scale:1,sv:0,ts:1};st.st.s.add(st.root);stages.push(st);
+  opt=opt||{};var cv=host.querySelector('canvas.stage3d');if(!cv){cv=document.createElement('canvas');cv.className='stage3d';cv.width=cv.height=1;host.appendChild(cv);}
+  var st=host._stage;if(!st){st=host._stage={host:host,box:host.closest('.modal,.panel'),cv:cv,seq:0,H:0,st:new Studio(),rot:0,vr:0,t:0,obj:null,root:new T.Group(),scale:1,sv:0,ts:1};st.st.s.add(st.root);stages.push(st);
     var id=null,lx=0;cv.addEventListener('pointerdown',function(e){id=e.pointerId;lx=e.clientX;cv.setPointerCapture(id);e.stopPropagation();});cv.addEventListener('pointermove',function(e){if(e.pointerId!==id)return;st.vr=(e.clientX-lx)*.9;st.rot+=(e.clientX-lx)*.012;lx=e.clientX;});function up(e){if(e.pointerId===id)id=null;}cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);st.drag=function(){return id!==null;};}
   st.cv=cv;return st;
 };
@@ -166,11 +170,15 @@ FX.setItem=function(st,id,mut,o){o=o||{};clear(st);var m=V.itemMesh(id,mut);if(o
 FX.setIcon=function(st,k){clear(st);var m=new T.Mesh(iconGeo(k),V.clay({rim:.7}));st.obj=m;st.kind='item';st.root.add(m);st.rot=-.6;st.spin=.8;st.st.c.position.set(0,.5,k==='shoe'?5.6:6.4);st.st.c.lookAt(0,0,0);st.pop();return m;};
 FX.setHuman=function(st,i){clear(st);var h=V.makeHuman(V.OUTFITS[i]);st.obj=h;st.kind='human';st.root.add(h);st.rot=.35;st.spin=0;st.st.c.position.set(0,2.5,9.6);st.st.c.lookAt(0,1.82,0);h.userData.rig.wave=true;st.pop();return h;};
 FX.clearStage=function(st){clear(st);};
-function clear(st){if(!st.pop)st.pop=function(){st.scale=.55;st.sv=0;};if(st.obj){st.root.remove(st.obj);if(st.kind==='human')drop(st.obj);st.obj=null;}st.shake=0;st.host.classList.remove('empty');}
+var seq=0;
+function clear(st){st.seq=++seq;if(!st.pop)st.pop=function(){st.scale=.55;st.sv=0;};if(st.obj){st.root.remove(st.obj);if(st.kind==='human')drop(st.obj);st.obj=null;}st.shake=0;st.host.classList.remove('empty');}
 var dk=null;function darkMat(){if(!dk){dk=new T.MeshBasicMaterial({color:0x39406b});}return dk;}
+/* Kanvas studio dipindah ke relung yang sedang terbuka; hanya satu pratinjau hidup pada satu waktu. */
 FX.renderStages=function(dt){
-  for(var i=0;i<stages.length;i++){var s=stages[i];if(!s.obj||!s.host.offsetParent)continue;s.t+=dt;
-    var w=s.cv.clientWidth,h=s.cv.clientHeight,pr=Math.min(1.6,window.devicePixelRatio||1);if(!w||!h)continue;var W=Math.round(w*pr),H=Math.round(h*pr);if(s.cv.width!==W||s.cv.height!==H){s.cv.width=W;s.cv.height=H;}
+  for(var i=0,s=null;i<stages.length;i++){var q=stages[i],cl=q.box&&q.box.classList;if(q.obj&&cl&&(cl.contains('open')||cl.contains('on'))&&(!s||q.seq>s.seq))s=q;}
+  if(s){s.t+=dt;
+    var w=s.cv.clientWidth,h=s.cv.clientHeight,pr=Math.min(V.lite?2.25:1.75,window.devicePixelRatio||1);if(!w||!h)return;var W=Math.round(w*pr),H=s.H=Math.round(h*pr);
+    if(studioR().domElement.parentNode!==s.host)s.host.insertBefore(SR.domElement,s.cv);studioSize(W,H);
     s.sv+=((s.ts-s.scale)*190-s.sv*15)*dt;s.scale+=s.sv*dt;if(!s.drag())s.rot+=(s.spin||0)*dt;
     if(s.tick&&s.kind==='open'){s.root.scale.setScalar(1);s.root.rotation.y=0;s.root.position.set(0,0,0);s.root.rotation.z=0;s.tick(dt,s);}
     else{s.root.scale.setScalar(Math.max(.01,s.scale));s.root.rotation.y=s.rot;}
@@ -178,6 +186,18 @@ FX.renderStages=function(dt){
     else if(s.kind==='human')s.obj.userData.rig.update(dt,{speed:0,turn:0,carry:false});
     else{s.root.position.y=Math.sin(s.t*2)*.05;s.root.rotation.z=s.shake?Math.sin(s.t*38)*.16*s.shake:0;s.root.position.x=s.shake?Math.sin(s.t*31)*.07*s.shake:0;}
     var c=s.st.c;if(c.aspect!==W/H){c.aspect=W/H;c.updateProjectionMatrix();}
-    var k=Math.min(1,R.domElement.width/W,R.domElement.height/H);shoot(s.st.s,c,s.ctx,Math.round(W*k),Math.round(H*k));}
+    SR.render(s.st.s,c);}
+};
+FX.compileStage=function(st){studioR().compile(st.st.s,st.st.c);studioSize(64,64).render(st.st.s,st.st.c);};
+/* Potret karakter diisi satu per satu, jadi jendela Character langsung terbuka walau potretnya belum siap */
+FX.fillPortraits=function(root){
+  var l=[].slice.call(root.querySelectorAll('img[data-p]')).filter(function(e){var u=shots['h:'+e.getAttribute('data-p')];if(u)e.src=u;return !u;});
+  (function next(){var e=l.shift();if(!e||!e.isConnected)return;e.src=FX.portrait(+e.getAttribute('data-p'));setTimeout(next,40);})();
+};
+/* Pekerjaan berat yang tersisa dicicil saat pemain diam. sibuk() = true berarti tunggu dulu. */
+FX.cicil=function(sibuk,extra){
+  function ikon(l){return l.filter(function(k){return !shots['i:'+k];}).map(function(k){return function(){FX.icon(k);};});}
+  var q=ikon(V.BASE_IDS||[]).concat(extra||[],ikon(Object.keys(IC)),V.OUTFITS.map(function(o,i){return function(){FX.portrait(i);};}));
+  (function go(){if(!q.length)return;if(!sibuk())q.shift()();setTimeout(go,sibuk()?400:90);})();
 };
 })();
